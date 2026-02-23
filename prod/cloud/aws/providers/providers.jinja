@@ -1,0 +1,56 @@
+
+#-------------------------------------------------------------------------------
+# Providers
+#-------------------------------------------------------------------------------
+{% set prefix = 'aws_' + pod_name_underscores -%}
+
+{% for av in salt['pillar.get'](pod_name + ':AVAILABILITY_ZONES') %}
+{% set av_underscores = av.replace('-', '_') -%}
+{% set pod_region = av[:-1] -%}
+{% set short_region = salt['pillar.get']('aws_info:regions:' + pod_region + ':short_name', '') -%}
+
+#-------------------------------------------------------------------------------
+#  {{ av }}
+#-------------------------------------------------------------------------------
+{% set key_name = salt['pillar.get'](pod_name + ':KEYPAIR') -%}
+{% set ssh_interface = salt['pillar.get'](pod_name + ':ssh_interface') -%}
+{% if client_group == 'pubmy' -%}
+{% set subnet_key = 'db-' + av -%}
+{% else -%}
+{% set subnet_key = 'app-' + av -%}
+{% endif -%}
+
+{{ prefix }}_{{ av_underscores }}:
+  minion:
+    master:
+    {%- for master in salt_masters %}
+      - {{ master }} {% endfor %}
+  location: {{ pod_region }}
+  availability_zone: {{ av }}
+  driver: ec2
+  id: {{ key_id }}
+  key: '{{ key }}'
+  private_key: /etc/salt/keys/aws/{{ key_name }}.pem
+  keyname: {{ key_name }}
+  grains:   # initial grain settings for all nodes
+    first_boot: __FIRST_BOOT__
+    first_state: __FIRST_STATE__
+    pod_availability_zone: {{ av }}
+  {% if ssh_interface == 'public' -%}
+  ssh_interface: public
+  {% else -%}
+  ssh_interface: private_ips
+  {% endif -%}
+  network_interfaces:
+    - DeviceIndex: 0
+      allocate_new_eip: True
+      SubnetId: {{ salt['pillar.get'](pod_name + ':SUBNETS:' + subnet_key + ':SUBNET_ID') }}  # app-subnet {{ av }}
+      SecurityGroupId:
+        {% for sg in salt['pillar.get'](pod_name + ':SECURITY_GROUPS') -%}
+        {% if sg == 'allow-all-inside_vpc' or
+              sg == 'allow-all-symphony_office' or
+              sg == 'allow-ssh-salt' -%}
+          - {{ salt['pillar.get'](pod_name + ':SECURITY_GROUPS:' + sg + ':SGRP_ID') }}   # {{ sg }}
+        {% endif -%}
+        {% endfor %}
+{% endfor %}

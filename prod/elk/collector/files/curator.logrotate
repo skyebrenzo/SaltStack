@@ -1,0 +1,9 @@
+/data/curator/*.log {
+        daily
+        rotate 7
+        maxsize 1G
+        copytruncate
+        compress
+        missingok
+        notifempty
+}

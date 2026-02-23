@@ -1,0 +1,100 @@
+1) If you get into a scenario where after a kernal update or someother maintenance you cannot get back onto the instance after it restart. Yes i know this is alot of steps and we should have this under terraform unfortunatley were not there yet. 
+2) Open up the gce console for the instnace 
+3) Copy all the tags for the instance
+ie.
+allow-80-443-8444-all-ips, allow-restricted-infra, allow-restricted-salt-master, allow-restricted-symphony-office, cobr-na-prod-chat-glb-1, cobr-na-prod-chat-glb-1-allow-22-whitelisted-ips, cobr-na-prod-chat-glb-1-allow-80-443-8444-whitelisted-ips, cobr-na-prod-chat-glb-1-allow-all-inside-subnet
+
+
+4) Copy all the instance tags somewhere
+
+ie 
+   hz-cluster-1252	hz-node
+5) Write down what region and zone the instance was located in
+6) Delete the instance but do not delete any of the disks associated including the boot disk
+7) Create a new instance with the same name in the same region and zone
+  - When creating a new instance select new instance for boot disk select from the centos 7 from the os images tab 
+  - set the boot size to 30gb
+  -  On the network tab select the same network as the previous instance
+  -  Apply the same network tags from copy and pasting all of them at same time wont work on the ui apply one at a time
+  - Apply the same instance lablels 
+  - On the disks menu attach all the old disks in the following order
+     1) data
+     2) data2
+     3) data3
+     4) boot 
+
+8) Once the new instance is created it will probably use get the same ip address as the previouis instance
+9) Ssh onto the host
+10) sudo yum install https://repo.saltstack.com/yum/redhat/salt-repo-latest-2.el7.noarch.rpm 
+11) sudo yum -y install salt-minion
+12) mount old boot
+   cd /
+   mkdir oldboot
+   mount /sde /oldboot
+13) cd /etc/salt/
+14) cp /oldboot/etc/salt/grains .  
+15) edit grains and make sure kafka grains are no longer there
+15)  cd minion.d
+16) cp  /oldboot/etc/salt/minion.d/* .
+17) vi /etc/salt/minion
+    - uncomment id:
+    change to id: hostname    ---- this very important to set this to the hostname of the instance
+18) Before starting salt remove the old host key from salt
+     - salt-key -d hostname
+19) start salt minion on host
+20) Accept key on salt master
+21) salt-key -a hostname
+22) mount previous drives
+   -  cd /  
+   - mkdir /data
+   - mdkir /data2
+   - mdkir /data3
+   - mount /dev/sdb /data
+   - mount /dev/sdc /data2
+   - mount /data/sdd /data3
+23) salt-call state.sls recover_gce_instnace.step1.sls   --- Will take a bit
+24) Inspect Permsissions on /data very important or shit wont start right
+  Run manual permssions update
+        chown -R hbase:hbase /data/hbase
+        chown -R hadoop:hadoop /data/hadoop
+        chown -R hadoop:hadoop /data/dfs
+        chown -R elasticsearch:elasticsearch /data/elasticsearch
+        chown -R tomcat:tomcat /data/tomcat
+        chown -R solr:solr /data/solr
+        chown -R mongod:mongod /data/mongo
+        chown -R centos:centos /data/images
+        chown -R centos:centos /data/bin
+        chwon -R centos:centos /data/dcm
+
+
+example of what permissions
+drwxrwxrwx.  5 centos        centos           50 Oct 12 01:44 backups
+drwxr-xr-x.  2 centos        centos         4096 Feb  9 03:42 bin
+drwxr-x---.  2 centos        centos         4096 Dec 10 01:38 certs
+drwxr-xr-x.  2 centos        centos         4096 Dec  9 08:33 dcm
+drwxr-xr-x.  4 hadoop        hadoop           24 Oct 25 03:44 dfs
+drwxr-xr-x.  5 elasticsearch elasticsearch    40 Sep 24  2015 elasticsearch
+drwxr-xr-x.  4 root          root             60 Jan 17 00:51 google-fluentd
+drwxr-xr-x.  9 hadoop        hadoop         4096 May  8  2015 hadoop
+drwxr-xr-x.  6 hbase         hbase          4096 Jun  9  2015 hbase
+drwxr-xr-x.  3 centos        centos           67 Oct 25 03:39 images
+drwxr-xr-x.  2 root          root             40 Jan  9 18:48 jolokia
+drwxr-x---.  4 solr          hbase            30 Oct 25 03:43 kafka
+drwxr-xr-x.  7 root          root             99 Oct 25 04:08 kibana
+drwxr-x---.  2 hadoop        zookeeper        29 Oct 12 01:35 logs
+drwxr-xr-x.  8 logstash      logstash       4096 Oct 25 03:51 logstash
+drwxr-xr-x.  6 mongod        mongod           53 Oct 10 18:57 mongo
+drwxr-xr-x.  5 nginx         nginx            42 Oct 25 04:08 nginx
+drwxr-xr-x.  3 sensu         sensu            16 Dec 14 23:36 sensu
+drwxr-xr-x.  5 root          root             42 Oct 25 03:50 sftp
+drwxr-xr-x.  7 solr          solr             73 May  8  2015 solr
+drwxrwxr-x.  3 ibridge       ibridge          15 Apr  4  2017 symphony
+drwxr-xr-x.  3 sensu         google-fluentd   16 Oct 12 01:32 telegraf
+drwxr-xr-x. 10 tomcat        tomcat          102 Apr  5  2017 tomcat
+drwxr-xr-x. 15 root          root           4096 Nov 30 00:32 utils
+drwxr-xr-x.  4 xpod          xpod           8192 Feb  9 00:00 xpod
+drwxr-xr-x.  4 zookeeper     zookeeper        30 Jun 17  2017 zookeeper
+25) run step2
+run symphony.upgrade
+
+26) Inspect logs on startup of hadoop/hbase/solr/mongo/tomcat to make sure these services came up clean and you didnt h

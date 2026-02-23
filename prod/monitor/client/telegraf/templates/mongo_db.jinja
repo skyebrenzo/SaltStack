@@ -1,0 +1,11 @@
+{% from 'common/env_vars.sls' import stype, hostname -%}
+{% if stype == 'mongo' or 'mongo' in stype -%}
+  {% from 'common/jolokia.sls' import mongodb -%}
+
+  {% import "monitor/client/telegraf/templates/base/procstat_body.jinja" as proc -%}
+  {{ proc.write(mongodb) }}
+
+  {% import "monitor/client/telegraf/templates/base/mongo_db.jinja" as builder -%}
+  {{ builder.build_conf() }}
+
+{%  endif -%}

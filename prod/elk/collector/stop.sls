@@ -1,0 +1,2 @@
+logstash:
+  service.dead: []

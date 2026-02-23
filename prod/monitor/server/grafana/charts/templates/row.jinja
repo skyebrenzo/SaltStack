@@ -1,0 +1,30 @@
+{% macro graph(type) -%}
+{% set envFile = "monitor/server/grafana/charts/definition/%s_env_vars.sls" % type %}
+{% from envFile import row -%}
+
+
+  "rows": [
+  {% for row_title in row.rowTitles %}
+    {
+      "collapse": false,
+      "height": 250,
+      {% import "monitor/server/grafana/charts/templates/panel.jinja" as panel -%}
+      {{ panel.graphpanel(row_title, type) }}
+      "repeat": null,
+      "repeatIteration": null,
+      "repeatRowId": null,
+      "showTitle": true,
+      "title": "{{ row_title }}",
+      "titleSize": "h6"
+    }
+    {% if not loop.last %}
+            ,
+    {% endif %}
+  {% endfor %}
+    ],
+
+
+
+{% endmacro -%}
+
+{#  #}

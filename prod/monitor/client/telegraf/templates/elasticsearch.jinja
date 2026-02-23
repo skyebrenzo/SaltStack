@@ -1,0 +1,11 @@
+{% from 'common/env_vars.sls' import stype -%}
+{% if stype == 'elasticsearch' or 'elasticsearch' in stype -%}
+  {% from 'common/jolokia.sls' import elasticsearch -%}
+
+  {% import "monitor/client/telegraf/templates/base/procstat_body.jinja" as proc -%}
+  {{ proc.write(elasticsearch) }}
+
+  {% import "monitor/client/telegraf/templates/base/elasticsearch.jinja" as builder -%}
+  {{ builder.build_conf() }}
+
+{%  endif -%}

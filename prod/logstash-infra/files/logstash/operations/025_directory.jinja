@@ -1,0 +1,20 @@
+filter {
+  if "markit-directory-api-all.log" == [source] or "markit-directory-internal-api-all.log" == [source] {
+    grok {
+        match => ["message" , "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{JAVACLASS:class}\]%{SPACE}%{GREEDYDATA:logmsg}" ]
+    }
+  }
+}
+output {
+  if "markit-directory-api-all.log" == [source] or "markit-directory-internal-api-all.log" == [source] {
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "directory-%{+YYYY.MM.dd}"
+    }
+  }
+}
+
+

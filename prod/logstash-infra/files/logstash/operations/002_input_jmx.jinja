@@ -1,0 +1,9 @@
+input {
+    jmx {
+        path => "{{ mbean_config_path }}"
+        # 10 seconds
+        polling_frequency => {{ polling_frequency }}
+        type => "metrics"
+        nb_thread => {{ number_of_workers }}
+    }
+}

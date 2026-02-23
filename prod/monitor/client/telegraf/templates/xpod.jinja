@@ -1,0 +1,28 @@
+{% from 'common/env_vars.sls' import stype, hostname -%}
+  {% if stype == 'xpod' or 'xpod' in stype -%}
+    {% set xpod_server = salt['grains.get']('xpod_server', False) %}
+      {% if xpod_server -%}
+            {% from 'common/jolokia.sls' import xpod_server_jolokia -%}
+
+            {% import "monitor/client/telegraf/templates/base/procstat_body.jinja" as proc -%}
+            {{ proc.write(xpod_server_jolokia) }}
+
+            {% import "monitor/client/telegraf/templates/base/metrics_header.jinja" as header -%}
+            {{ header.write(hostname, xpod_server_jolokia) }}
+      {% else -%}
+            {% from 'common/jolokia.sls' import xpod_client_jolokia -%}
+
+            {% import "monitor/client/telegraf/templates/base/procstat_body.jinja" as proc -%}
+            {{ proc.write(xpod_client_jolokia) }}
+
+            {% import "monitor/client/telegraf/templates/base/metrics_header.jinja" as header -%}
+            {{ header.write(hostname, xpod_client_jolokia) }}
+      {% endif -%}
+
+  {% import "monitor/client/telegraf/templates/metrics/jvm_metrics.jinja" as jvm -%}
+  {{ jvm.metrics() }}
+
+  {% import "monitor/client/telegraf/templates/metrics/xpod_metrics.jinja" as xpod -%}
+  {{ xpod.metrics() }}
+
+{%  endif -%}

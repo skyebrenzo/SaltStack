@@ -1,0 +1,26 @@
+filter {
+  if "localhost_access.log" == [source] {
+    if "multiline" not in [tags] {
+      grok {
+        match => { "message" => "%{COMMONAPACHELOG}" }
+      }
+       date { 
+        match => ["timestamp", "dd/MMM/yyyy:HH:mm:ss Z"]
+      }
+      mutate {
+        convert => {"response" => "integer"}
+      }
+    }
+  } 
+}
+output {
+  if "localhost_access.log" == [source] {
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "catalinaaccess-%{+YYYY.MM.dd}"
+    }
+  }
+}

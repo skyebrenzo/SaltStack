@@ -1,0 +1,47 @@
+{%- from 'common/env_vars.sls' import hostname, env -%}
+#!/bin/bash
+
+# Color definition
+WHITE="\033[97m"
+WHITE_B="\033[107m"
+RED="\033[31m"
+RED_B="\033[41m"
+YELLOW="\033[33m"
+GREEN="\033[32m"
+BLUE="\033[34m"
+BOLD="\033[1m"
+NC="\033[0m"
+
+# MOTD text, displayed after login
+echo -e ""
+{% if env == 'prod' -%}
+echo -e "${RED_B}${YELLOW} WARNING PROD WARNING PROD WARNING PROD ${NC}"
+echo -e "${WHITE_B}${BLUE} -------------------------------------- ${NC}"
+echo -e "${WHITE_B}${BLUE}    Symphony ${RED}Production${BLUE} Environment     ${NC}"
+echo -e "${WHITE_B}${BLUE} -------------------------------------- ${NC}"
+echo -e "${RED_B}${YELLOW} WARNING PROD WARNING PROD WARNING PROD ${NC}"
+{% elif env == 'uat' -%}
+echo -e " -------------------------------- "
+echo -e "     Symphony ${YELLOW}UAT${NC} Environment "
+echo -e " -------------------------------- "
+{% elif env == 'stage' -%}
+echo -e " ---------------------------------- "
+echo -e "     Symphony ${YELLOW}STAGE${NC} Environment"
+echo -e " ---------------------------------- "
+{% elif env == 'qa' -%}
+echo -e " ------------------------------- "
+echo -e "     Symphony ${YELLOW}QA${NC} Environment"
+echo -e " ------------------------------- "
+{% elif env == 'dev' -%}
+echo -e " -------------------------------- "
+echo -e "     Symphony ${YELLOW}Dev${NC} Environment     "
+echo -e " -------------------------------- "
+{% else -%}
+echo -e " -------------------------------------- "
+echo -e "     Symphony Monitored Environment     "
+echo -e " -------------------------------------- "
+{%- endif %}
+echo -e "${NC}" 
+echo -e "You are on ${RED_B}${WHITE} `hostname -s` ${NC}"
+echo -e "Logged in as ${YELLOW}${USER}${NC} at `date`${NC}"
+echo -e "${NC}"

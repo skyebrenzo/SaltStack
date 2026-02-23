@@ -1,0 +1,25 @@
+tickTime=5000
+dataDir={{ zk_data_dir }}
+dataLogDir={{ zk_trans_dir }}
+clientPort=2181
+initLimit=5
+syncLimit=2
+{% if zk_dyn_config == False %}
+{% for zk in zk_list -%}
+{% set server = 'server' + '.' + loop.index|string -%}
+{{ server }}={{ zk }}.{{ domain }}:{{ zk_ports }}
+{% endfor -%}
+{% endif %}
+minSessionTimeout=15000
+maxSessionTimeout=200000
+maxClientCnxns=0
+vm.swappiness = 0
+autopurge.snapRetainCount=3
+autopurge.purgeInterval=1
+fsync.warningthresholdms=1000
+{% if zk_dyn_config == True %}
+4lw.commands.whitelist=srvr, ruok, mntr, stat, cons
+standaloneEnabled=false
+reconfigEnabled=true
+dynamicConfigFile=/data/zookeeper/config/dyn-zoo.cfg
+{% endif %}

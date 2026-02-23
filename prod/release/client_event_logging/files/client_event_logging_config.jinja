@@ -1,0 +1,30 @@
+var isAllowed = '{{ isClientEventLoggingAllowed }}' == 'True'
+
+function updateClientEventLoggingFlag() {
+    db.companyconfiguration.update({configurationType: "podInfo"}, {$set: {"config.clientEventLoggingAllowed": isAllowed}});
+}
+
+function checkClientEventLoggingAllowed() {
+    var hasOnlyOnePodInfo = db.companyconfiguration.count({configurationType: "podInfo"}) == 1;
+    var verifiedValue = db.companyconfiguration.findOne({configurationType: "podInfo"}).config.clientEventLoggingAllowed == isAllowed;
+    return hasOnlyOnePodInfo && verifiedValue;
+}
+
+updateClientEventLoggingFlag();
+try {
+    if (!checkClientEventLoggingAllowed()) {
+        printjson({
+            response: false,
+            msg: "'companyconfiguration' collection doesn't contains 'podInfo' document, with clientEventLoggingAllowed =" + isAllowed,
+            data: null
+        });
+    } else {
+        printjson({
+            response: true,
+            msg: "'client event logging has been correctly set per the pillar client_logging_allowed which is currently evaluated to " + isAllowed,
+            data: null
+        });
+    }
+} catch (e) {
+    print("Update error ", e);
+}

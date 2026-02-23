@@ -1,0 +1,16 @@
+[Unit]
+Description=Markit Directory API - Symphony Build
+After=network.target
+
+[Service]
+User=directoryapi
+Group=directoryapi
+SyslogIdentifier=directoryapi
+LimitNOFILE=65535
+ExecStart=/opt/markit-directory-api/bin/directory-api.sh
+Environment="DIR_API_SERVER_OPTS={{ dir_api_server_opts or '' }}"
+Environment="ENV_SALT={{ env or '' }}"
+Environment="ENV_PROVIDER={{ cloud_provider or '' }}"
+
+[Install]
+WantedBy=multi-user.target

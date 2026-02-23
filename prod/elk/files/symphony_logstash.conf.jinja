@@ -1,0 +1,100 @@
+input {
+    file {
+        path => [ '{{symphony_onprem_log}}' ]
+        sincedb_path => '/data/logstash/sincedbs/symphony-onprem'
+        type => [ 'symphony-onprem' ]
+        exclude => "*.gz"
+        start_position => "beginning"
+        codec => multiline {
+            pattern => "^%{TIMESTAMP_ISO8601}"
+            negate => true
+            what => "previous"
+        }
+    }
+    file {
+        path => [ '{{symphony_cecl_server_log}}' ]
+        sincedb_path => '/data/logstash/sincedbs/symphony-cecl-server'
+        type => [ 'symphony-cecl-server' ]
+        exclude => "*.gz"
+        start_position => "beginning"
+        codec => multiline {
+            pattern => "^%{TIMESTAMP_ISO8601}"
+            negate => true
+            what => "previous"
+        }
+    }
+    file {
+        path => [ '{{symphony_client_logs_log}}' ]
+        sincedb_path => '/data/logstash/sincedbs/symphony-client-logs'
+        type => [ 'symphony-client-logs' ]
+        exclude => "*.gz"
+        start_position => "beginning"
+    }
+    file {
+        path => [ '{{symphony_client_events_log}}' ]
+        sincedb_path => '/data/logstash/sincedbs/symphony-client-events'
+        type => [ 'symphony-client-events' ]
+        exclude => "*.gz"
+        start_position => "beginning"
+    }
+}
+
+filter {
+    if [type] == "symphony-client-logs" {
+        grok {
+            patterns_dir => '/data/logstash/patterns'
+            match => [ "message", "%{GREEDYDATA:logmsg}" ]
+        }
+    }
+    if [type] == "symphony-client-events" {
+        grok {
+            patterns_dir => '/data/logstash/patterns'
+            match => [ "message", "%{GREEDYDATA:logmsg}" ]
+        }
+    }
+    if [type] == "symphony-onprem" {
+        grok {
+            patterns_dir => '/data/logstash/patterns'
+            match => [ "message", "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}%{USERNAME:clientId}%{SPACE}\[%{JAVACLASS:class}\]%{SPACE}%{GREEDYDATA:logmsg}" ]
+        }
+        date {
+            match => [ "timestamp", "yyyy-MM-dd HH:mm:ss,SSS" ]
+        }
+    }
+    if [type] == "symphony-cecl-server" {
+        grok{
+            patterns_dir => '/data/logstash/patterns'
+            match => [ "message" , "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{JAVACLASS:class}\]%{SPACE}%{GREEDYDATA:logmsg}" ]
+        }
+        date{
+            match => [ "timestamp","yyyy-MM-dd HH:mm:ss,SSS" ]
+        }
+    }
+}
+
+output {
+    if [type] == "symphony-onprem" {
+        elasticsearch {
+            hosts => {{elk_hosts|json}}
+            index => "symphony-onprem"
+        }
+    }
+    if [type] == "symphony-cecl-server" {
+        elasticsearch {
+            hosts => {{elk_hosts|json}}
+            index => "symphony-cecl-server"
+        }
+    }
+    if [type] == "symphony-client-logs" {
+        elasticsearch {
+            hosts => {{elk_hosts|json}}
+            index => "symphony-client-logs"
+        }
+    }
+    if [type] == "symphony-client-events" {
+        elasticsearch {
+            hosts => {{elk_hosts|json}}
+            index => "symphony-client-events"
+        }
+    }
+}

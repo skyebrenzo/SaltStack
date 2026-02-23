@@ -1,0 +1,6 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval -%}
+init_config:
+  is_jmx: true
+  collect_default_metrics: true
+{% import "monitor/datadog/files/templates/base.jinja" as header -%}
+  {{ header.write(hostname,solr_port,service_name,min_collection_interval) }}

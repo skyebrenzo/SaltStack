@@ -1,0 +1,6 @@
+MONGO_LOG %{TIMESTAMP_ISO8601:timestamp}(?m)%{GREEDYDATA:event}%{SPACE}\[%{DATA:component}\] %{GREEDYDATA:mongomsg}
+MONGONTW %{DATA} %{IP}:%{POSINT} #%{NUMBER:total_conn} \(%{NUMBER:active_conn_count}%{SPACE}connections now open\)
+MONGO_QUERY \{ (?<={ ).*(?= } ntoreturn:) \}
+MONGO_SLOWQUERY %{WORD} %{MONGO_WORDDASH:database}\.%{MONGO_WORDDASH:collection} %{WORD}: %{MONGO_QUERY:query} %{WORD}:%{NONNEGINT:ntoreturn} %{WORD}:%{NONNEGINT:ntoskip} %{WORD}:%{NONNEGINT:nscanned}.*nreturned:%{NONNEGINT:nreturned}..+ (?<duration>[0-9]+)ms
+MONGO_WORDDASH \b[\w-]+\b
+MONGOEHN %{TIMESTAMP_ISO8601:timestamp} (?m)%{GREEDYDATA:event} \[conn%{NUMBER:connection}\] %{SPACE}%{WORD:command} %{NOTSPACE:database} %{WORD}: %{WORD} \{ %{GREEDYDATA:statement} \} %{NOTSPACE:elapsedTime}ms

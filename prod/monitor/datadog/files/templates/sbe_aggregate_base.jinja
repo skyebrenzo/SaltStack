@@ -1,0 +1,17 @@
+{% macro write(sbe_check,hostname,domain,min_collection_interval) -%}
+    - url: {{ sbe_check.url.format(hostname=hostname,domain=domain) }}
+      name: {{ sbe_check.name }}
+      {% if sbe_check.includes is defined -%}
+      includes: {{ sbe_check.includes }}
+      {% else -%}
+      includes: []
+      {% endif -%}
+      {% if sbe_check.excludes is defined -%}
+      excludes: {{ sbe_check.excludes }}
+      {% else -%}
+      excludes: []
+      {% endif -%}
+      min_collection_interval: {{ min_collection_interval }}
+      tags:
+        - service:{{ sbe_check.name }}
+{%  endmacro %}

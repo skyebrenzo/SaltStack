@@ -1,0 +1,26 @@
+var pod_name = '{{pod_vanity_name}}'
+var count_audio = db.users.find({ 'entitlement': { $elemMatch: { 'name': 'canUseInternalAudio', value: true } } }).count()
+var count_video = db.users.find({ 'entitlement': { $elemMatch: { 'name': 'canUseInternalVideo', value: true } } }).count()
+var count_SS = db.users.find({ 'entitlement': { $elemMatch: { 'name': 'canProjectInternalScreenShare', value: true } } }).count()
+var count_SV = db.users.find({ 'entitlement': { $elemMatch: { 'name': 'canViewInternalScreenShare', value: true } } }).count()
+var rtc_audio = db.companyconfiguration.find({ "config.featureRtcAudio": {$exists: true} }, { _id: 0, "config.featureRtcAudio": 1 })
+var rtc_video = db.companyconfiguration.find({ "config.featureRtcVideo": {$exists: true} }, { _id: 0, "config.featureRtcVideo": 1 })
+var rtc_SS = db.companyconfiguration.find({ "config.featureRtcScreenSharing": {$exists: true} }, { _id: 0, "config.featureRtcScreenSharing": 1 })
+
+
+var users = db.users.count()
+printjson({
+    response: true,
+    msg: "webRtc user-status",
+    data: {
+      Usercount: users,
+      Pod_name: pod_name,
+      Audio_Active: rtc_audio.pretty(),
+      Video_Active: rtc_video.pretty(),
+      SS_Active: rtc_SS.pretty(),
+      Audio: count_audio + " / " + users,
+      Video: count_video + " / " + users,
+      ScreenShareProject: count_SS + " / " + users,
+      ScreenShareView: count_SV + " / " + users,
+    }
+});

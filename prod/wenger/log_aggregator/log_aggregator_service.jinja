@@ -1,0 +1,13 @@
+[Unit]
+Description=Log Aggregator Service
+After=network.target
+
+[Service]
+Type=simple
+User=centos
+Environment="ENV={{ pod_env }}" "ZKADDRESS={{ zk_quorum }}" "KEYSTORE={{ keystore }}" "TRUSTSTORE={{ truststore }}"
+ExecStart=/bin/bash -c "cd {{ wenger_dir }}; ./sbin/wenger.sh log-aggregator"
+Restart=on-abort
+
+[Install]
+WantedBy=multi-user.target

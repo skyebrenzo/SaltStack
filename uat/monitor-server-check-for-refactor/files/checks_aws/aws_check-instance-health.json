@@ -1,0 +1,14 @@
+{
+	"checks": {
+		"aws_check-instance-health": {
+			"command": "check-instance-health.rb -r {{ ec2_region }}",
+			"subscribers": [
+				"monitor-server"
+			],
+			"handlers": [
+				"pagerduty"
+			],
+			"interval": 60
+		}
+	}
+}

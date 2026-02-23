@@ -1,0 +1,79 @@
+
+#------------------------------------------------------------------------------
+# Profiles
+#------------------------------------------------------------------------------
+
+{% set app = 'xpod' -%}
+
+{% for av in salt['pillar.get'](pod_name + ':AVAILABILITY_ZONES') -%}
+
+{% set idx = loop.index|string -%}
+{% set av_underscores = av.replace("-", "_") -%}
+
+{% set av_region = av[:-1] -%}
+{% set short_region = salt['pillar.get']('aws_info:regions:' + av_region + ':short_name') -%}
+
+{% set profile_base = pod_name_underscores + '_' + short_region -%}
+{% set profile_app = profile_base + '_' + idx + '_' + app -%}
+{% set profile_app_base = profile_base + '_base_' + app -%}
+{% set provider = 'aws_' + pod_name_underscores + '_' + av_underscores -%}
+
+#------------------------------------------------------------------------------
+# Servers - {{ av }}
+#------------------------------------------------------------------------------
+{{ profile_app }}:
+  extends: {{ profile_app_base }}
+  provider: {{ provider }}
+
+{% endfor -%}
+
+{% for av in salt['pillar.get'](pod_name + ':AVAILABILITY_ZONES')[0:1] -%}
+
+{% set av_underscores = av.replace("-", "_") -%}
+
+{% set av_region = av[:-1] -%}
+{% set short_region = salt['pillar.get']('aws_info:regions:' + av_region + ':short_name') -%}
+
+{% set profile_base = pod_name_underscores + '_' + short_region -%}
+{% set profile_app_base = profile_base + '_base_' + app -%}
+{% set pod_region = av_region -%}
+{% set ami_image = salt['pillar.get']('aws_info:regions:' + av_region + ':ami_centos7') -%}
+{% set provider = 'aws_' + pod_name_underscores + '_' + av_underscores -%}
+
+#------------------------------------------------------------------------------
+# Base Profiles - {{ pod_region }}
+#------------------------------------------------------------------------------
+{{ profile_app_base }}:
+  provider: {{ provider }}   # should be overridden by extending profile
+  image: {{ ami_image }}
+  size: m4.large
+  ssh_username: centos
+  rename_on_destroy: True
+  ebs_optimized: True
+  {% if pod_env != 'prod' -%}
+    del_root_vol_on_destroy: True
+  del_all_vols_on_destroy: True
+  {% endif -%}
+  block_device_mappings:
+    - DeviceName: /dev/sda1
+      Ebs.VolumeSize: 15
+      Ebs.VolumeType: gp2
+  volumes:
+    - { size: 20, device: /dev/xvdf, type: gp2 }
+  grains:
+    user: centos
+    group: centos
+    client_short: {{ client_short }}
+    client_group: {{ client_group }}
+    env: {{ pod_env }}
+    pod_env: {{ pod_env }}
+    pod_type: {{ pod_type }}
+    pod_region: {{ pod_region }}
+    pod_logical_region: {{ pod_logical_region }}
+    pod_instance: {{ pod_instance }}
+    pod_name: {{ pod_name }}
+    stype: {{ app }}
+    sroles:
+      - {{ app }}
+{% endfor %}
+

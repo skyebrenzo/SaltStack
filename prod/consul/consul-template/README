@@ -1,0 +1,15 @@
+
+Consul Template
+
+Generating Tomcat Config Files
+
+conf/environment.sh
+ - ssh test-salt1
+ - consul-template config file is: /data/consul-template/conf/tomcat.hcl
+ - make sure you have valid vault.token in config file
+ - the config file also specifies the template in/out files for environment.sh
+ - e.g. template file is: /data/consul-template/templates/tomcat/environment.ctmpl
+ - run the following to execute one time (in production it will run as a daemon):
+ - /opt/consul/bin/consul-template -config=/data/consul-template/conf/tomcat.hcl -once
+ - check the generated file at: /data/tomcat/config/environment.sh
+

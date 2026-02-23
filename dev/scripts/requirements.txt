@@ -1,0 +1,7 @@
+pymongo==2.5.2
+sendgrid==3.6.0
+elasticsearch==5.0.0
+crypto==1.4.1
+boto==2.25.0
+boto3==1.4.0
+botocore==1.4.57

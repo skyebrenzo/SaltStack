@@ -1,0 +1,16 @@
+[Unit]
+Description=ElasticSearch 1.4.2
+After=network.target
+
+[Service]
+User=elasticsearch
+Group=elasticsearch
+SyslogIdentifier=elasticsearch
+EnvironmentFile={{ environment_props }}
+WorkingDirectory={{ install_dir }}
+LimitNOFILE=65535
+ExecStart=/bin/bash -c "{{ install_dir }}/bin/elasticsearch -Des.max-open-files=true"
+
+[Install]
+WantedBy=multi-user.target
+

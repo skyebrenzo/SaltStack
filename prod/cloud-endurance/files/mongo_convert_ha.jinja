@@ -1,0 +1,3 @@
+{% for mongo in mongo_replicas_list -%}
+rs.add( { host: "{{ mongo }}.{{ domain }}:27017", priority: 0 } )
+{% endfor -%}

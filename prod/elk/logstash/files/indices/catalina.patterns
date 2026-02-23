@@ -1,0 +1,6 @@
+CATALINA_TIME %{MONTHDAY}\-%{MONTH}-%{YEAR}%{SPACE}%{HOUR}:%{MINUTE}:%{SECOND}.%{INT}
+XPODTHREAD ^(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{DATA:class}\] \(%{PROG:consumer}\)\s*%{LOGLEVEL:threadlevel} %{WORD:termination_type}: threadID: %{DATA:thread_id} msgID: %{DATA:msgID} fromPod: %{NUMBER:from_pod} podDistributionList: \[%{NUMBER:pod_distro}\]$
+XPODGENERAL ^(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{DATA:class}\] \(%{PROG:consumer}\)\s*%{GREEDYDATA:logmsg}$
+XPODGENERALKV ^(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{DATA:class}\] \(%{PROG:consumer}\)\s*{%{GREEDYDATA:logmsgkv}}$
+XPODCAMEL ^(%{TIMESTAMP_ISO8601:timestamp}) %{LOGLEVEL:loglevel}\s*\[%{DATA:class}\]\s*\(%{PROG:consumer}\)\s* %{LOGLEVEL:threadloglevel} HANDLE CAMEL INT streamId %{DATA:stream_id}\s* messageId %{DATA:message_id} %{GREEDYDATA:logmsg}$
+XPODDROPPED ^(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{DATA:class}\] \(%{PROG:consumer}\)\s*%{LOGLEVEL:threadlevel} %{DATA:termination_type}: threadID: %{DATA:thread_id} msgID: %{DATA:msgID} fromPod: %{NUMBER:from_pod} podDistributionList: \[%{DATA:pod_distro}\]$

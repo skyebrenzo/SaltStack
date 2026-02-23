@@ -1,0 +1,44 @@
+{% from 'common/env_vars.sls' import pod_name -%}
+filter {
+  if "livecurrent.log" == [source] or "error-livecurrent.log" == [source] or "xpod/symphony.log" == [source] {
+    grok {
+      match => ["message" , "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{JAVACLASS:class}\]%{SPACE}%{GREEDYDATA:logmsg}" ]
+    }
+  } else if "xpod/symphony.log" == [source] {
+    grok {
+      match => ["message" , "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{JAVACLASS:class}\]%{SPACE}%{GREEDYDATA:logmsg}" ]
+    }
+    date {
+      match => ["timestamp","yyyy-MM-dd HH:mm:ss,SSS" ]
+    }
+    {% if pod_name == 'jpm-na-prod-chat-glb-2' or 'jpm-na-prod-chat-glb-2' in pod_name -%}
+	if [message] =~ /SOCIALMESSAGE/ and [message]!~ /"from pod: 1011"/ {
+        mutate{
+                add_tag => ["cloudwatch"]
+                add_field => { "jpmalert" => "true"}
+        }
+        }
+    {% endif -%}
+  }
+}
+output {
+  if "livecurrent.log" == [source] or "error-livecurrent.log" == [source] or "xpod/symphony.log" == [source] {
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "app-%{+YYYY.MM.dd}"
+    }
+  }
+  {% if pod_name == 'jpm-na-prod-chat-glb-2' or 'jpm-na-prod-chat-glb-2' in pod_name -%}
+  #if cloudwatch in tags send to cloudwatch
+  if "cloudwatch" in [tags] {
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+  }
+  {% endif -%}
+}
+
+

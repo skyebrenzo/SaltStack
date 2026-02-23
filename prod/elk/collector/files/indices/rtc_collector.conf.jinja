@@ -1,0 +1,37 @@
+input {
+  pipeline {
+    address => "rtcevents"
+  }
+}
+
+filter {
+  if [message] =~ "\tat" {
+    grok {
+      patterns_dir => [ "/data/logstash/patterns" ]
+      match => { "message" => "(?m)%{STACKTRACE}" }
+      add_tag => ["stacktrace"]
+    }
+  }
+  if [type] == "freeswitch" {
+    grok {
+      patterns_dir => [ "/data/logstash/patterns" ]
+      match => { "message" => "(?m)%{FS_LINE}"}
+    }
+    date {
+      # 2019-01-23 17:10:38.426019
+      # NOTE that the last three digits are cut off by the timestamp pattern since the date parse plugin can't handle micro seconds
+      match => ["timestamp", "yyyy-MM-dd HH:mm:ss.SSS"]
+    }
+  }
+}
+output {
+  elasticsearch {
+    id => "rtc-{{ env }}"
+    hosts => ['{{elastic_cloud_url}}']
+    index => "%{pipeline}-%{+xxxx.ww}"
+    manage_template => true
+    template_name => "bulk-template"
+    template => "{{ template_dir }}bulk-template.json"
+    template_overwrite => true
+  }
+}

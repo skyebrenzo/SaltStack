@@ -1,0 +1,34 @@
+{% from 'common/env_vars.sls' import env,stype,pod_name %}
+
+{% set healthcheck = salt['cmd.shell']("curl -s localhost:9600/_node/stats/pipelines | jq '.pipelines[].reloads.last_error'") %}
+
+{% for result in [healthcheck] %}
+  {%- if 'backtrace' in result %}
+elk_logstash_healthcheck:
+  cmd.run:
+    - name: echo "{{pod_name}} has error in pipeline.logstash will do FULL_RESTART to clear errors"
+
+elk_logstash_force_fixup:
+  cmd.run:
+    - name: "service logstash stop; sleep 1; service logstash start"
+
+    {%- if 'compile_sources' in result %}
+include:
+  - elk.logstash.config
+    {% endif %}
+
+elk_logstash_print:
+  cmd.run:
+    - name: echo "[{{ result|regex_replace('[^\w\d]', ' ')|json }}]"
+
+  {% else %}
+elk_logstash_healthy_donot:
+  cmd.run:
+    - name: echo "{{pod_name}} has no errors in pipeline, nothing to do"
+
+elk_logstash_output:
+  cmd.run:
+    - name: echo "[{{ result|regex_replace('[^\w\d]', ' ')|json }}"
+
+  {% endif %}
+{% endfor %}

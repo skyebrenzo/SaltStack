@@ -1,0 +1,26 @@
+input {
+  kinesis {
+    kinesis_stream_name => "{{ kinesis_stream_metrics }}"
+    region =>  "{{ region }}"
+    application_name => "{{ kinesis_stream_metrics }}"
+    checkpoint_interval_seconds =>  "{{ kinesis_ckeckpoint_interval_seconds }}"
+
+    access_key => "{{ aws_access_key }}"
+    secret_key => "{{ aws_secret_key }}"
+
+    codec => plain { }
+  }
+
+  kinesis {
+    kinesis_stream_name => "{{ kinesis_stream_ops }}"
+    region =>  "{{ region }}"
+    application_name => "{{ kinesis_stream_ops }}"
+    checkpoint_interval_seconds =>  "{{ kinesis_ckeckpoint_interval_seconds }}"
+
+    access_key => "{{ aws_access_key }}"
+    secret_key => "{{ aws_secret_key }}"
+
+    codec => plain { }
+  }
+
+}

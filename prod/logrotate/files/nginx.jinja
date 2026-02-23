@@ -1,0 +1,16 @@
+{{ logs }} {
+    create 0644 {{ user }} {{ group }}
+    daily
+    rotate 30
+    maxsize 100M
+    missingok
+    dateext
+    dateformat -%Y%m%d.%s
+    notifempty
+    compress
+    delaycompress
+    sharedscripts
+    postrotate
+        /bin/kill -USR1 `cat /run/nginx.pid 2>/dev/null` 2>/dev/null || true
+    endscript
+}

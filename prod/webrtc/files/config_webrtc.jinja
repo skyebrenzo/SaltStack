@@ -1,0 +1,52 @@
+function containsWebRtcSettingsProperty() {
+    return db.companyconfiguration.find({
+        configurationType: "webRtcSettings"
+    }).count() > 0;
+}
+
+
+// `config.jitsiSettings.callStatsID` and `config.jitsiSettings.callStatsSecret`
+// are kept defined to empty strings to keep the backward compatibility with mobile client:
+// https://github.com/SymphonyOSF/SAndroid-Client-App/blob/08b286d5b764b7b64e1abb271ab0b297906c7693/library/src/main/java/com/symphony/android/core/api/request/rtc/MeetSettingsRequest.java#L100-L101
+function updateWebRtcSettings() {
+    db.companyconfiguration.update({
+        configurationType: "webRtcSettings"
+    }, {
+        $set: {
+            "config.maxGroupSize": '{{ maxParticipants or '' }}',
+            "config.jitsiSettings.hosts.domain": '{{ hostsDomain or '' }}',
+            "config.jitsiSettings.clientNode": 'https://symphony.com',
+            "config.jitsiSettings.v2ConferenceServiceUrl": '{{ v2ConferenceServiceUrl or '' }}',
+            "config.jitsiSettings.callStatsID": '',
+            "config.jitsiSettings.callStatsSecret": '',
+            "config.jitsiSettings.signalingAppId": '{{ signalingAppId or '' }}',
+            "config.jitsiSettings.keyStoreName": '{{ keyStoreName or '' }}',
+            "config.jitsiSettings.keyStorePassword": '{{ keyStorePassword or '' }}',
+            "config.featureSettings.auditTrail": {{ auditTrail|lower }},
+            "config.featureSettings.contentExport": {{ contentExport|lower }},
+            "config.featureSettings.largeMeetings": {{ largeMeetings|lower }},
+            "config.featureSettings.organizerLess": {{ organizerLess|lower }},
+            "config.featureSettings.maxParticipants": {{ maxParticipants }},
+            "config.featureSettings.maxParticipantsForLargeMeetings": {{ maxParticipantsForLargeMeetings }},
+        }
+    });
+}
+
+try {
+    if (!containsWebRtcSettingsProperty()) {
+        printjson({
+            response: false,
+            msg: "'companyconfiguration' collection doesn't contains 'webRtcSettings' document, webRtc can't be enabled",
+            data: null
+        });
+    } else {
+        updateWebRtcSettings();
+        printjson({
+            response: true,
+            msg: "WebRTC is set up",
+            data: null
+        });
+    }
+} catch (e) {
+    print("Update error ", e);
+}

@@ -1,0 +1,24 @@
+{
+  "filters": {
+    "alert_only_first_event": {
+      "negate": false,
+      "attributes": {
+        "occurrences": "eval: value == 1"
+      }
+    },
+    "alert_only_every_other_event": {
+      "negate": false,
+      "attributes": {
+        "occurrences": "eval: value % 2 == 0"
+      }
+    },
+    "pass_directory_log_alerts": {
+      "negate": false,
+      "attributes": {
+        "check": {
+          "name": "eval: value == ('2_5_service_ensemble_errorlog' || '2_5_service_ensemble_replicationlog')"
+        }
+      }
+    }
+  }
+}

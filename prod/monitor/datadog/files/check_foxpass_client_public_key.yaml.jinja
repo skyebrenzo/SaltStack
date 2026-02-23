@@ -1,0 +1,9 @@
+instances:
+    - name: check_foxpass_client_public_key
+      min_collection_interval: 3600
+      cloud_provider: {{ cloud_provider }}
+      foxpass_api_key: {{ foxpass_api_key }}
+      foxpass_api_url: {{ foxpass_api_url }}
+      foxpass_user: {{ foxpass_user }} 
+      tags:
+        - 'service:{{ service_name }}'

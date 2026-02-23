@@ -1,0 +1,14 @@
+{
+	"checks": {
+		"aws_check-subnet-ip-consumption": {
+			"command": "check-subnet-ip-consumption.rb -r {{ ec2_region }}",
+			"subscribers": [
+				"monitor-server"
+			],
+			"handlers": [
+				"pagerduty"
+			],
+			"interval": 60
+		}
+	}
+}

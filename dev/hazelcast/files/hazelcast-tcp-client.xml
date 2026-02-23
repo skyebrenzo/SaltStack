@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hazelcast-client xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://www.hazelcast.com/schema/client-config
+                                      https://hazelcast.com/schema/client-config/hazelcast-client-config-3.6.xsd"
+                  xmlns="http://www.hazelcast.com/schema/client-config">
+
+    <import resource="hazelcast-client-config.xml"/>
+
+    <network>
+        <cluster-members>
+            {%- for i in hazelcasts %}
+            <address>{{ i }}</address>
+            {%- endfor %}
+        </cluster-members>
+        <aws enabled="false">
+        </aws>
+
+        <!-- Integer.MAX_VALUE is a good approximation of infinity -->
+        <connection-attempt-limit>2147483647</connection-attempt-limit>
+        <connection-attempt-period>20000</connection-attempt-period>
+
+    </network>
+
+</hazelcast-client>

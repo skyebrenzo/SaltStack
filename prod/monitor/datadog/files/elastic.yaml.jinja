@@ -1,0 +1,16 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval -%}
+init_config:
+    service: {{ service_name }}
+
+instances:
+
+    ## @param url - string - required
+    ## The URL where elasticsearch accepts HTTP requests. This is used to
+    ## fetch statistics from the nodes and information about the cluster health.
+    #
+    - url: http://localhost:{{ elastic_port }}
+      index_stats: true
+      pshard_stats: true
+      min_collection_interval: {{ min_collection_interval }}
+
+

@@ -1,0 +1,37 @@
+input {
+  pipeline {
+    id => "salt-ingest"
+    address => "saltevents"
+  }
+}
+filter {
+  if [type] == "minion" {
+    grok {
+      patterns_dir => ['/data/logstash/patterns']
+      match => { "message" =>  ["%{SALTUSERSTATE}","%{SALTLOGEND}", "%{SALTLOGSTATE}" ] }
+    }
+    if "_grokparsefailure" in [tags] {
+      grok {
+        patterns_dir => ['/data/logstash/patterns']
+        match => { "message" =>  "%{SALTLOGBASE}" }
+        remove_tag => ["_grokparsefailure"]
+        add_tag => ["salt_logbase"]
+      }
+    }
+    mutate {
+      convert => ["state_duration", "float"]
+    }
+  }
+}
+output {
+  if [type] == "salt" {
+    elasticsearch {
+      hosts => ['{{elastic_cloud_url}}']
+      index => "saltevents-%{+xxxx.ww}"
+      manage_template => true
+      template_name => "heavy-template"
+      template => "{{ template_dir }}heavy-template.json"
+      template_overwrite => true
+    }
+  }
+}

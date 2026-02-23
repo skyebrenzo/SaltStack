@@ -1,0 +1,22 @@
+filter {
+  if "catalina.log" == [source] {
+    grok{
+      patterns_dir => {{ patterns_dir }}
+      match => ["message", "(?m)%{CATALINA_TIME:timestamp}%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{GREEDYDATA:method}\]%{SPACE}%{JAVACLASS:class}", "message", "%{CATALINA_TIME:timestamp}%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{GREEDYDATA:method}\]%{SPACE}%{JAVACLASS:class}" ]
+    }
+    date{
+      match => ["timestamp","dd-MMM-yyyy HH:mm:ss.SSS" ]
+    }
+  } 
+}
+output {
+  if "catalina.log" == [source] {
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "catalina-%{+YYYY.MM.dd}"
+    }
+  }  
+}

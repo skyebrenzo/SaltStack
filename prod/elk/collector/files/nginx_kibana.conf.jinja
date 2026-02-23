@@ -1,0 +1,43 @@
+# Nginx proxy for Elasticsearch + Kibana
+#
+# Kibana
+server {
+  listen                443 ssl;
+
+  server_name           localhost;
+  access_log            {{ logs_dir }}/kibana-access.log;
+  error_log             {{ logs_dir }}/kibana-error.log;
+
+  ssl on;
+  ssl_protocols  TLSv1 TLSv1.1 TLSv1.2; # Remove SSLv3 because of security hole!
+#  ssl_ciphers  ALL:!ADH:!EXPORT56:RC4+RSA:+HIGH:+MEDIUM:+LOW:+SSLv2:+EXP;
+  ssl_ciphers 'EECDH+AESGCM:EDH+AESGCM:AES256+EECDH:AES256+EDH';
+  ssl_prefer_server_ciphers   on;
+  ssl_certificate {{ ssl_cert }};
+  ssl_certificate_key {{ ssl_key }};
+  resolver {{ nameserver }};
+set $proxy_pass_url {{ kibana_cloud_url }};
+
+
+location ~ (/app|/bundles|/es_admin|/plugins|/api|/ui|/elasticsearch|/built_assets|/translations|/src) {
+       proxy_pass          $proxy_pass_url;
+       proxy_set_header    Host $host;
+       proxy_set_header    X-Real-IP $remote_addr;
+       proxy_set_header    X-Forwarded-For $proxy_add_x_forwarded_for;
+       proxy_set_header    X-Forwarded-Proto $scheme;
+       proxy_set_header    X-Forwarded-Host $http_host;
+       proxy_set_header    Authorization "";
+  }
+  # redirect /dashboard
+location = /dashboard {
+      rewrite ^ /_plugin/kibana/#/dashboard/My-Dashboard?_g=(refreshInterval:(display:'1%20minute',section:2,value:60000),time:(from:now-7d,mode:quick,to:now)) redirect;
+    }
+
+
+location / {
+  proxy_pass $proxy_pass_url/_plugin/kibana/;
+  proxy_pass_request_headers off;
+  proxy_redirect $proxy_pass_url/_plugin/kibana/ https://kibana.{{env}}.symphony.com;
+}
+
+}

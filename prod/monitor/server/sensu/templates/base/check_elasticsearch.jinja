@@ -1,0 +1,18 @@
+{% macro write(check) -%}
+  "{{ check.label }}": {
+   {% if check.name == 'elasticsearch_cluster_status' -%}
+   "command": "/etc/sensu/plugins/symphony/check-es-cluster.rb"
+   {% elif check.name == 'elk_cluster_status' -%}
+   "command": "/etc/sensu/plugins/symphony/check-http.rb  --hostname :::address::: --port {{ check.port }} --request-uri {{ check.uri }}"
+   {% elif (check.name == 'elasticsearch_matrics' or check.name == 'elk_metrics')   -%}
+   "command": "/etc/sensu/plugins/symphony/check-es-metrics.rb --scheme :::path_prefix:::.:::name:::{{check.process_name}}"
+   {% elif check.name == 'elasticsearch_heap_usage' -%}
+   "command": "/etc/sensu/plugins/symphony/check-elasticsearch-heap.rb -h localhost -P -w :::monitor.es_heap_size_warn::: -c :::monitor.es_heap_size_crit:::"
+   {% elif check.name == 'elasticsearch_node_status' -%}
+   "command": "/etc/sensu/plugins/symphony/check-es-node.rb -h localhost"
+   {% elif check.name == 'elasticsearch_shard_allocation_status' -%}
+   "command": "/etc/sensu/plugins/symphony/check-es-shard-allocation-status.rb -a"
+   {% elif check.name == 'elasticsearch_circuit_breaker_status' -%}
+   "command": "/etc/sensu/plugins/symphony/check-es-circuit-breakers.rb -h localhost"
+   {% endif -%}
+{% endmacro -%}

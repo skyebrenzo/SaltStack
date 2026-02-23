@@ -1,0 +1,8 @@
+- pipeline.id: enselk
+  queue.type: persisted
+  queue.drain: false
+  queue.checkpoint.writes: 50
+  queue.max_events: 100
+  dead_letter_queue.enable: false
+  path.config: "/data/logstash/conf.d/markit-directory.conf"
+  path.queue: "/data/logstash/queue/"

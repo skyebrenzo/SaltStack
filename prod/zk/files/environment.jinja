@@ -1,0 +1,6 @@
+JAVA_MIN_HEAP="{{ min_heap_size }}"
+JAVA_MAX_HEAP="{{ max_heap_size }}"
+JMX="-Dcom.sun.management.jmxremote"
+JMX_LOCAL="-Dcom.sun.management.jmxremote.local.only=false -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.port=19010 -Dcom.sun.management.jmxremote.ssl=true"
+LOG_DIR="-Dzookeeper.log.dir={{ zk_logs_dir }}"
+LOG_LEVEL="-Dzookeeper.root.logger=INFO,ROLLINGFILE"

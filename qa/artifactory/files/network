@@ -1,0 +1,5 @@
+{% from 'artifactory/files/vars.jinja' import fqdn with context %}
+
+NETWORKING=yes
+NOZEROCONF=yes
+HOSTNAME={{ fqdn }}

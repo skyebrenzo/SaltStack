@@ -1,0 +1,4 @@
+{% macro write(check) -%}
+    "{{ check.label }}": {
+      "command": "/etc/sensu/plugins/symphony/check-http.rb --hostname :::name:::.symphony.com --port 8443 -s -k --request-uri {{ check.uri }} -n '\"status\":\"DOWN\"'"
+{% endmacro -%}

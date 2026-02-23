@@ -1,0 +1,10 @@
+127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4
+::1         localhost localhost.localdomain localhost6 localhost6.localdomain6
+
+10.97.3.13      dev12-w-aha1.symphony.com dev12-w-aha1
+10.97.3.36      dev12-w-aha2.symphony.com dev12-w-aha2
+10.97.4.58      dev12-w-aha3.symphony.com dev12-w-aha3
+
+52.11.139.0      dev-salt.symphony.com dev-salt
+52.1.224.221     prod-salt.symphony.com prod-salt
+

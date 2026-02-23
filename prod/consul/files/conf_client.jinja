@@ -1,0 +1,19 @@
+{
+  "datacenter": "{{ datacenter }}",
+  "node_name": "{{ node_name }}",
+  "data_dir": "{{ data_dir }}",
+  "enable_syslog": true,
+  "log_level": "{{ log_level }}",
+  "encrypt": "{{ encrypt_key }}",
+  "client_addr": "{{ client_ip }}",
+  "acl_token": "{{ client_token }}",
+  "bind_addr": "{{ bind_ip }}",
+  "retry_join": ["{{ consul_server }}"],
+
+  "key_file": "{{ key_file }}",
+  "cert_file": "{{ cert_file }}",
+  "ca_file": "{{ ca_file }}",
+  "verify_incoming_rpc": true,
+  "verify_incoming_https": false,
+  "verify_outgoing": true
+}

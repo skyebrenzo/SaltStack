@@ -1,0 +1,50 @@
+input {
+    file {
+        path => [ '/data/tomcat/logs/symphony-client-events.log' ]
+        sincedb_path => '/data/logstash/sincedbs/symphony-client-events'
+        type => "business-info"
+        exclude => "*.gz"
+        start_position => "end"
+        add_field => {
+            pod_name => "{{ pod_name }}"
+            pod_id => "{{ pod_eid }}"
+            source => 'symphony-client-events'
+        }
+    }
+}
+
+filter {
+    if [type] == 'business-info' {
+        mutate {
+           gsub => [
+              'message', '^{', '{"pod_name":"{{ pod_name }}","pod_id":"{{ pod_eid }}",'
+           ]
+        }
+    }
+}
+
+output {
+  {% if env == 'stage' %}
+      google_pubsub {
+        project_id => "{{stage_perf_project_id}}"
+        topic => "{{stage_pubsub_bi_topic}}"
+        json_key_file => "/data/logstash/es_templates/perf-gce-stage.json"
+        # Options for configuring the upload
+        message_count_threshold => 1000
+        delay_threshold_secs => 15
+        request_byte_threshold => "10MB"
+        codec => line { format => "%{message}" }
+      }
+  {% else %}
+      google_pubsub {
+        project_id => "{{perf_project_id}}"
+        topic => "{{pubsub_bi_topic}}"
+        json_key_file => "/data/logstash/es_templates/perf-gce.json"
+        # Options for configuring the upload
+        message_count_threshold => 1000
+        delay_threshold_secs => 15
+        request_byte_threshold => "10MB"
+        codec => line { format => "%{message}" }
+      }
+{% endif %}
+  }

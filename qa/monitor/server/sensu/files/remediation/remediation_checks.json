@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "0_google_fluentd_remediation_check": {
+       "command": "sudo systemctl restart google-fluentd; sleep 1; systemctl status google-fluentd| grep running > /dev/null; code=$?; if [ $code == 0 ]; then result='google-fluentd Restart OK'; else result='google-fluentd Restart Failed'; fi; echo `date +%Y-%m-%d_%H:%M:%S`: $result >> /data/sensu/log/remediation.log; sh -c \"echo $code\"",
+       "handlers": [],
+       "subscribers": [],
+       "standalone": false,
+       "publish": false
+    },
+    "0_telegraf_remediation_check": {
+       "command": "sudo systemctl restart telegraf; sleep 1; systemctl status telegraf | grep running > /dev/null; code=$?; if [ $code == 0 ]; then result='telegraf Restart OK'; else result='telegraf Restart Failed'; fi; echo `date +%Y-%m-%d_%H:%M:%S`: $result >> /data/sensu/log/remediation.log; sh -c \"echo $code\"",
+       "handlers": [],
+       "subscribers": [],
+       "standalone": false,
+       "publish": false
+    } ,
+    "0_ntpd_remediation_check": {
+       "command": "sudo systemctl restart ntpd; sleep 1; systemctl status ntpd | grep running > /dev/null; code=$?; if [ $code == 0 ]; then result='ntpd Restart OK'; else result='ntpd Restart Failed'; fi; echo `date +%Y-%m-%d_%H:%M:%S`: $result >> /data/sensu/log/remediation.log; sh -c \"echo $code\"",
+       "handlers": [],
+       "subscribers": [],
+       "standalone": false,
+       "publish": false
+    }
+  }
+}

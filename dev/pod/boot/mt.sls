@@ -1,0 +1,11 @@
+include:
+  - security.perms.umask
+  - security.perms.zk
+  - security.perms.mongo
+  - security.perms.logstash
+  - mt-hazelcast.stop
+  - mt-hazelcast.config
+  - pod.boot.zk
+  - pod.boot.mongo
+  - symphony.install_hzserver
+  - mt-hazelcast.start

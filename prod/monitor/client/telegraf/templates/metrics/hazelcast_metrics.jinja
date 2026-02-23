@@ -1,0 +1,29 @@
+{#  Enable metrics -#}
+{#  { "mbean": "", "name": "", "label": "" }, #}
+
+{% from 'common/env_vars.sls' import sym_vers_minor, pod_name -%}
+{% set hz_pod_name = salt['grains.get']('pod_name') -%}
+{% set ver = salt ['pillar.get']('%s:vers_minor' % hz_pod_name, sym_vers_minor) -%}
+
+{% macro metrics(hostname) -%}
+{% if ver >= 50 -%}
+    {%  set hz_host =  "hz-%s.symphony.com" % hostname -%}
+    {%  set hz_class = "javax.cache" -%}
+    {%  set hz_mbean = "%s:CacheManager=hazelcast,type=CacheStatistics,Cache=" % hz_class -%}
+{% else -%}
+    {%  set hz_host =  "hz-%s.symphony.com" % hostname -%}
+    {%  set hz_class =  "com.hazelcast:instance=%s" % hz_host -%}
+    {%  set hz_mbean =  "%s,type=IMap,name=" % hz_class -%}
+{% endif -%}
+    {%  set hz_metrics = [
+      { "mbean": "javax.cache:CacheManager=hazelcast,type=CacheStatistics,Cache=*", "tag": "Cache" },
+      { "mbean": "com.hazelcast:instance=%s,type=IMap,name=*" % hz_host, "tag":  "name" },
+      { "mbean": "com.hazelcast:instance=%s,type=IQueue,name=*" % hz_host, "tag":  "name" },
+      { "mbean": "com.hazelcast:instance=%s,name=%s,type=HazelcastInstance.ConnectionManager" % (hz_host,hz_host) }
+    ] -%}
+
+  {% import "monitor/client/telegraf/templates/base/metrics_body.jinja" as builder -%}
+  {{ builder.build_conf(hz_metrics, 'hz') }}
+
+{%  endmacro -%}
+

@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "mysql_status": {
+      "command": "/etc/sensu/plugins/symphony/check-mysql-alive.rb --host=127.0.0.1 -p performance -u performance -d information_schema",
+      "subscribers": [
+        "mysql"
+      ],
+      "interval": 60,
+      "enable_deprecated_filtering": "true"
+    }
+  }
+}

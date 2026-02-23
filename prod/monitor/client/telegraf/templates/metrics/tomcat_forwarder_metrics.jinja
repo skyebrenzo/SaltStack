@@ -1,0 +1,38 @@
+{% macro forwarder_conf() -%}
+
+{% set fwd_mbean_root = "metrics:name=forwarder" %}
+{% set fwd_mbean_vals  = ["bag","envelope","publish","request", "message"] %}
+
+{% import "monitor/client/telegraf/templates/metrics/metrics_attributes.jinja" as builder -%}
+
+{% for fwd_mbean_val in fwd_mbean_vals -%}
+
+  {% if fwd_mbean_val == "envelope" -%}
+    {% set fwd_mbean_leafs = ["time", "meter", "error"] -%}
+  {% elif fwd_mbean_val == "publish" or fwd_mbean_val == "request" or fwd_mbean_val == "message" -%}
+    {% set fwd_mbean_leafs = ["time"] -%}
+  {% else -%}
+    {% set fwd_mbean_leafs = ["time", "meter", "size", "error"] -%}
+  {% endif -%}
+
+  {% for fwd_mbean_leaf in fwd_mbean_leafs -%}
+     {% set mbean = fwd_mbean_root + "." + fwd_mbean_val + "." + fwd_mbean_leaf  -%}
+
+     {% set attr_name = ["75thPercentile","99thPercentile"] -%}
+     {% if fwd_mbean_leaf == "meter" -%}
+       {% set attr_name = ["FiveMinuteRate"] -%}
+     {% elif fwd_mbean_leaf == "size" -%}
+       {% set attr_name = ["75thPercentile","99thPercentile"] -%}
+     {% elif fwd_mbean_leaf == "error" -%}
+       {% set attr_name = ["FiveMinuteRate"] -%}
+     {% endif %}
+
+     {% set mbean_name = "forwarder_" + fwd_mbean_val + "_" + fwd_mbean_leaf -%}
+
+    {{ builder.build_conf(mbean_name, mbean, attr_name ) }}
+
+  {% endfor -%}
+
+{% endfor -%}
+
+{% endmacro %}

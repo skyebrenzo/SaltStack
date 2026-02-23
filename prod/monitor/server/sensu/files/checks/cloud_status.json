@@ -1,0 +1,21 @@
+{
+  "checks": {
+    "gce_status": {
+      "command": "python /opt/sensu/util/check-cloud-status.py gce",
+      "subscribers": [
+        "cloud-status"
+      ],
+      "handlers": [ "handler-logger", "handler-pagerduty" ],
+      "interval": 300
+    },
+
+    "aws_status": {
+      "command": "python /opt/sensu/util/check-cloud-status.py aws",
+      "subscribers": [
+        "cloud-status"
+      ],
+      "handlers": [ "handler-logger", "handler-pagerduty" ],
+      "interval": 300
+    }
+  }
+}

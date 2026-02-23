@@ -1,0 +1,15 @@
+{% from 'monitor/common/inc.sls' import monitoring_host, sensu_rabbit_password -%}
+
+{
+  "rabbitmq": {
+    "ssl": {
+      "cert_chain_file": "/etc/sensu/ssl/cert.pem",
+      "private_key_file": "/etc/sensu/ssl/key.pem"
+    },
+    "host": "{{ monitoring_host }}",
+    "port": 5671,
+    "vhost": "/sensu",
+    "user": "sensu",
+    "password": "{{ sensu_rabbit_password }}"
+  }
+}

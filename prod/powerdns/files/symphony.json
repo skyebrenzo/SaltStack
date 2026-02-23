@@ -1,0 +1,27 @@
+{
+    "comments": [
+        {
+            "account": "symphony",
+            "content": "symphony internal zone",
+            "name": "uhuh",
+            "type": "dunno"
+        }
+    ],
+    "kind": "Master",
+    "soa_edit_api" : "EPOCH",
+    "masters": [],
+    "name": "symphony.com.",
+    "nameservers": [
+        "ns1.symphony.com.",
+        "ns2.symphony.com."
+    ],
+    "records": [
+        {
+            "content": "ns.symphony.com. hostmaster.symphony.com. 1 1800 900 604800 86400",
+            "disabled": false,
+            "name": "symphony.com",
+            "ttl": 86400,
+            "type": "SOA"
+        }
+    ]
+}

@@ -1,0 +1,41 @@
+{% macro templatelist (type) -%}
+{% set envFile = "monitor/server/grafana/charts/definition/%s_env_vars.sls" % type %}
+{% from envFile import dashboard %}
+{% from 'common/env_vars.sls' import env -%}
+
+"templating": {
+  "list": [
+  {% for templatelist in dashboard.templating %}
+    {% if templatelist.includeAll is not defined %}
+    {% set includeAll = "false" %}
+    {% else %}
+    {% set includeAll = templatelist.includeAll %}
+    {% endif %}
+    {
+      "allValue": null,
+	  "current": {},
+      "datasource": "telegraf",
+      "hide": 0,
+      "includeAll": {{ includeAll }},
+      "label": "{{ templatelist.label }}",
+      "multi": false,
+      "name": "{{ templatelist.name }}",
+      "options": [],
+      "query": "{{ templatelist.query }}",
+      "refresh": 1,
+      "regex": "",
+      "sort": {{ templatelist.sort }},
+      "tagValuesQuery": "",
+      "tags": [],
+      "tagsQuery": "",
+      "type": "query",
+      "useTags": false
+    }
+    {% if not loop.last %}
+    ,
+    {% endif %}
+  {% endfor %}
+  ]
+},
+
+{% endmacro -%}

@@ -1,0 +1,50 @@
+{% macro app_metrics(builder) -%}
+{# metrics based on ESMA 238 #}
+{% set method_get = "GET" -%}
+{% set method_post = "POST" -%}
+{% set metric_root = "metrics:name=" -%}
+{% set apps = ["datafeed.HealthCheck","dataquery.HealthCheck" "datafeed.presence.query",
+               "datafeed.push.stream","dataquery.api.v3.messages.thread", "dataquery.bootstrap",
+               "dataquery.conversations", "esquery.admin.users", "index.HealthCheck",
+               "ingestor.HealthCheck", "keystore.HealthCheck","keystore.clientCerts.cek",
+               "keystore.clientCerts.one", "keystore.foreign_wrapped_keys_v2_service",
+               "keystore.keyInfo.account", "keystore.keyInfo.content", "keystore.local_wrapped_keys_v2_service",
+               "keystore.wrappedAccountKeys.one", "login.HealthCheck", "login.checkauth",
+               "login.get_keymanager_data", "login.refresh_token", "login.resolveuser",
+               "login.salt","maestro.HealthCheck","maestro.admin.companyconfig.SSO",
+               "maestro.admin.entitlements.defaults", "maestro.admin.entitlements.info",
+               "maestro.admin.entitlements.masteroverrides", "maestro.admin.users",
+               "maestro.admin.v2.assignableRoles", "maestro.admin.v2.podConfigs.podInfo",
+               "maestro.admin.v2.roles", "maestro.admin.v2.temporaryauthorization.me.status",
+               "maestro.aliases", "maestro.clientdata.get.symphonyPrime",
+               "maestro.immanager.im","maestro.public.podEntitlements","maestro.public.podInfo",
+               "maestro.v2.2fas","maestro.v2.entitlements","messagestore.HealthCheck",
+               "search.ContextualSearch","search.HealthCheck","search.Search","webcontroller.HealthCheck",
+               "webcontroller.HealthCheck.aggregated", "webcontroller.admin.audit_trail.users",
+               "webcontroller.admin.companyconfig.SSO","webcontroller.admin.entitlements.defaults.",
+               "webcontroller.admin.entitlements.info.","webcontroller.admin.entitlements.masteroverrides.",
+               "webcontroller.admin.users", "webcontroller.admin.v2.assignableRoles.","webcontroller.admin.v2.barrier.config",
+               "webcontroller.admin.v2.disclaimers" ,"webcontroller.admin.v2.disclaimers.","webcontroller.admin.v2.disclaimers.config",
+               "webcontroller.admin.v2.groups.", "webcontroller.admin.v2.podConfigs.podInfo","webcontroller.admin.v2.policies.",
+               "webcontroller.admin.v2.roles.", "webcontroller.admin.v2.temporaryauthorization.me.status",
+               "webcontroller.attachment.supported_mime_types", "webcontroller.maestro.Account",
+               "webcontroller.userconnections","webcontroller.userprofiles", "webcontroller.v2.version-requirement"
+               ] -%}
+{% for app in apps -%}
+
+  {% set app_root_healthcheck = metric_root + method_get +"." + app -%}
+  {% set app_root_dateMax = metric_root + method_get +"." + app + ".DateMaxThreads" -%}
+  {% set app_root_maxThread = metric_root + method_get +"." + app + ".MaxThreads" -%}
+  {% set app_root_thread = metric_root + method_get +"." + app + ".Threads" -%}
+
+  {% set metrics =  [
+    { "mbean": app_root_healthcheck, "name": "", "label":  "healthcheck" },
+    { "mbean": app_root_dateMax, "name": "", "label":  "healthcheckdatemaxthread" },
+    { "mbean": app_root_maxThread, "name": "", "label":  "healthcheckmaxthread" },
+    { "mbean": app_root_thread, "name": "", "label":  "healthcheckthread" }
+  ] -%}
+  {% set app_renamed = app | replace(".", "_") -%}
+  {{ builder.build_conf(metrics, app_renamed ) }}
+{% endfor -%}
+
+{% endmacro -%}

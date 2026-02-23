@@ -1,0 +1,15 @@
+{% from 'monitor/datadog/inc.sls' import  min_collection_interval-%}
+init_config:
+
+instances:
+    - pipeline: audit-all
+      url: http://localhost:9600/_node/stats/pipelines/
+      min_collection_interval: {{ min_collection_interval }}
+      tags:
+        - 'service:logstash-audit-pipeline'
+    - pipeline: business-info
+      url: http://localhost:9600/_node/stats/pipelines/
+      min_collection_interval: {{ min_collection_interval }}
+      tags:
+        - 'service:logstash-bi-pipeline'
+

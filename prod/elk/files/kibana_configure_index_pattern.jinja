@@ -1,0 +1,72 @@
+#!/bin/bash
+
+#-----------------------------------------------------
+# auto-configure Kibana index pattern for the specified components.
+# If the index already exists, it will be overwriten. 
+#-----------------------------------------------------
+
+#-----------------------------------------------------
+# Verify logstash service is up by....checking that there
+# is a process listening on port 9200
+#-----------------------------------------------------
+echo '' | nc -t -w2 -v 127.0.0.1 9200
+if [ ! $? == 0 ];then
+   echo " cannot reach logstash service [9200] at remote server: 127.0.0.1"
+   echo
+   exit 1
+fi
+
+#-----------------------------------------------------
+# Verify kibana service is up by....checking that there
+# is a process listening on port 5601
+#-----------------------------------------------------
+echo '' | nc -t -w2 -v 127.0.0.1 5601
+if [ ! $? == 0 ];then
+   echo " cannot reach kibana service [5601] at remote server: 127.0.0.1"
+   echo
+   exit 1
+fi
+
+#-----------------------------------------------------
+# list of current index patterns supported in logstash
+#-----------------------------------------------------
+indices="audit-all apache tomcat hbase mongo solr zookeeper hadoop xpod kafka catalina nginxerror nginxaccess
+         reporting symphony-client-logs symphony-client-events symphony-onprem logstash ops reporting
+         integration_bridge_catalina integration_bridge_access_logs integration_bridge
+"
+
+#-----------------------------------------------------
+# Cycle through each index and create it or overwrite it
+# if it already exists
+#-----------------------------------------------------
+for index in $indices; do
+   data=`cat <<-quote
+'{"title":"kafka","timeFieldName":"@timestamp","customFormats":"{}","fields":"[{\"type\":\"string\",\"indexed\":true,\"analyzed\":true,\"doc_values\":false,\"name\":\"tags\",\"count\":0,\"scripted\":false},{\"type\":\"string\",\"indexed\":true,\"analyzed\":true,\"doc_values\":false,\"name\":\"loglevel\",\"count\":0,\"scripted\":false},{\"type\":\"string\",\"indexed\":true,\"analyzed\":true,\"doc_values\":false,\"name\":\"host\",\"count\":0,\"scripted\":false},{\"type\":\"string\",\"indexed\":false,\"analyzed\":false,\"name\":\"_source\",\"count\":0,\"scripted\":false},{\"type\":\"string\",\"indexed\":false,\"analyzed\":false,\"name\":\"_index\",\"count\":0,\"scripted\":false},{\"type\":\"string\",\"indexed\":true,\"analyzed\":true,\"doc_values\":false,\"name\":\"class\",\"count\":0,\"scripted\":false},{\"type\":\"string\",\"indexed\":true,\"analyzed\":true,\"doc_values\":false,\"name\":\"type\",\"count\":0,\"scripted\":false},{\"type\":\"string\",\"indexed\":true,\"analyzed\":true,\"doc_values\":false,\"name\":\"@version\",\"count\":0,\"scripted\":false},{\"type\":\"string\",\"indexed\":true,\"analyzed\":true,\"doc_values\":false,\"name\":\"timestamp\",\"count\":0,\"scripted\":false},{\"type\":\"string\",\"indexed\":true,\"analyzed\":true,\"doc_values\":false,\"name\":\"message\",\"count\":0,\"scripted\":false},{\"type\":\"string\",\"indexed\":true,\"analyzed\":false,\"name\":\"_type\",\"count\":0,\"scripted\":false},{\"type\":\"date\",\"indexed\":true,\"analyzed\":false,\"doc_values\":false,\"name\":\"@timestamp\",\"count\":0,\"scripted\":false},{\"type\":\"string\",\"indexed\":false,\"analyzed\":false,\"name\":\"_id\",\"count\":0,\"scripted\":false},{\"type\":\"string\",\"indexed\":true,\"analyzed\":true,\"doc_values\":false,\"name\":\"logmsg\",\"count\":0,\"scripted\":false},{\"type\":\"string\",\"indexed\":true,\"analyzed\":true,\"doc_values\":false,\"name\":\"path\",\"count\":0,\"scripted\":false}]"}'
+quote`
+
+    # delelte existing indices
+    delete_call="curl -XDELETE http://127.0.0.1:5601/elasticsearch/.kibana/index-pattern/$index"
+    echo $delete_call | bash
+    
+    sleep 1
+    
+    curl_call="curl -XPUT http://127.0.0.1:9200/.kibana/index-pattern/$index -d $data"
+    echo $curl_call | bash
+    echo
+done
+
+# read kibana version
+VERSION=`curl -XGET "http://127.0.0.1:5601/#/settings/about?_g=()" 2>? | egrep 'window.KIBANA_VERSION' | awk -F '=' '{print $2}' | awk -F "'" '{print $2}'`
+
+# read kibana build number
+BUILD_NUM=`curl -XGET "http://127.0.0.1:5601/#/settings/about?_g=()" 2>? | egrep 'window.KIBANA_BUILD_NUM=' | awk -F '=' '{print $2}' | awk -F "'" '{print $2}'`
+
+#compose http data for setting tomcat as the default index
+data=`cat <<-quote
+'{"doc":{"buildNum":$BUILD_NUM,"defaultIndex":"tomcat"}}'
+quote`
+
+update_call="curl -XPOST http://127.0.0.1:5601/elasticsearch/.kibana/config/$VERSION/_update -d $data"
+echo $update_call | bash
+
+# end 

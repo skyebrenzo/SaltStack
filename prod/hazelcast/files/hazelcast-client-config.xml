@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hazelcast-client xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://www.hazelcast.com/schema/client-config
+                                      https://hazelcast.com/schema/client-config/hazelcast-client-config-3.6.xsd"
+                  xmlns="http://www.hazelcast.com/schema/client-config">
+
+    <properties>
+        <!-- The frequency of heartbeat messages sent by the clients to members. -->
+        <property name="hazelcast.client.heartbeat.interval">10000</property>
+
+        <!-- Timeout for the heartbeat messages sent by the client to members.
+             If no messages pass between client and member within the given time
+             via this property in milliseconds, the connection will be closed. -->
+        <property name="hazelcast.client.heartbeat.timeout">30000</property>
+
+        <!-- Time to give up the invocation when a member in the member list is not reachable. -->
+        <property name="hazelcast.client.invocation.timeout.seconds">20</property>
+    </properties>
+
+</hazelcast-client>

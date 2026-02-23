@@ -1,0 +1,8 @@
+#!/bin/bash
+
+NODE_NAME=$1
+
+echo "elasticsearch decom on: $NODE_NAME"
+curl -XPUT localhost:9200/_cluster/settings -d '{"transient" :{"cluster.routing.allocation.exclude._name" : "'$NODE_NAME'"}}'
+echo
+

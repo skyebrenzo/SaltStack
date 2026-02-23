@@ -1,0 +1,14 @@
+{
+	"checks": {
+		"aws_check-ebs-snapshots": {
+			"command": "/etc/sensu/plugins/symphony/check-ebs-snapshots.rb -r {{ ec2_region }} -p 7",
+			"subscribers": [
+				"monitor-server"
+			],
+			"handlers": [
+				"handler-pagerduty"
+			],
+			"interval": 60
+		}
+	}
+}

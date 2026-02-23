@@ -1,0 +1,33 @@
+{% from 'common/env_vars.sls' import env -%}
+
+{%  macro write(check) -%}
+stream
+    |from()
+        .database('fluentd')
+        .retentionPolicy('autogen')
+        .measurement('symlogs')
+        .groupBy('hostname')
+    |eval(lambda: strTrimRight("hostname",'symphony.com'))
+        .as('val')
+        .keep()
+    |window()
+        .period({{check.period}})
+        .every({{check.every}})
+    |alert()
+        .id('{{ check.name }}')
+        .sensu()
+        {% raw -%}
+        .source('{{ index .Fields "val" }}')
+        .message('{{ .ID }} is {{ .Level}} value: {{ index .Fields {% endraw -%}"{{check.metric}}" }}')
+  {% if (env == 'uat' or env == 'prod' or env == 'stage') and ('handler_type' in check) -%}
+    .handlers('{{check.handler_type}}')
+  {% else -%}
+    {% if env == 'dev' or env == 'qa' or env == 'hyperdrive' or env == 'deathstar' -%}
+    .handlers('handler-logger')
+    {%  else -%}
+    .handlers('handler-pagerduty')
+    {% endif -%}
+  {% endif -%}
+        .warn(lambda: "{{check.metric}}" {{check.warn}})
+        .crit(lambda: "{{check.metric}}" {{check.crit}})
+{%  endmacro -%}

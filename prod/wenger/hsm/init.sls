@@ -1,0 +1,4 @@
+
+include:
+  - wenger.hsm.install
+

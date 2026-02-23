@@ -1,0 +1,71 @@
+input {
+  file {
+      path => [ '/data/elasticsearch/log/SYM-INFRA-PROD-ELK-GLB-1*' ]
+      sincedb_path => '/data/logstash/sincedbs/directory-elk'
+      type => "enselk"
+      exclude => "*.gz"
+      start_position => "end"
+      add_field => {
+          pod_name => "{{ pod_name }}"
+          pod_id => "{{ pod_eid }}"
+          source => 'enselk-directory'
+      }
+  }
+  file {
+      path => [ '/data/markit-directory-api/logs/directory-api*' ]
+      sincedb_path => '/data/logstash/sincedbs/directory-markit'
+      type => "directory-logs"
+      exclude => "*.gz"
+      start_position => "beginning"
+      add_field => {
+          pod_name => "{{ pod_name }}"
+          pod_id => "{{ pod_eid }}"
+          source => 'ensrapi-directory'
+        }
+  }
+}
+filter {
+  if [type] == "enselk" {
+    grok {
+      match => [ "message", "\[%{TIMESTAMP_ISO8601:timestamp}\]\[%{DATA:severity}%{SPACE}\]\[%{DATA:source}%{SPACE}\]%{SPACE}(?<message>(.|\r|\n)*)" ]
+      overwrite => [ "message" ]
+    }
+
+    if "_grokparsefailure" not in [tags] {
+      grok {  # regular logs
+        match => [
+          "message", "^\[%{DATA:node}\] %{SPACE}\[%{DATA:index}\]%{SPACE}(?<short_message>(.|\r|\n)*)",
+          "message", "^\[%{DATA:node}\]%{SPACE}(?<short_message>(.|\r|\n)*)" ]
+        tag_on_failure => []
+      }
+
+      grok {  # slow logs
+        match => [ "message", "took\[%{DATA:took}\], took_millis\[%{NUMBER:took_millis}\], types\[%{DATA:types}\], stats\[%{DATA:stats}\], search_type\[%{DATA:search_type}\], total_shards\[%{NUMBER:total_shards}\], source\[%{DATA:source_query}\], extra_source\[%{DATA:extra_source}\]," ]
+        tag_on_failure => []
+        add_tag => [ "elasticsearch-slowlog" ]
+      }
+
+      date { # use timestamp from the log
+        "match" => [ "timestamp", "YYYY-MM-dd HH:mm:ss,SSS" ]
+        target => "@timestamp"
+      }
+
+      mutate {
+        remove_field => [ "timestamp" ]  # remove unused stuff
+      }
+    }
+  }
+  if "ensrapi-directory" == [source] {
+    grok {
+        match => ["message" , "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{JAVACLASS:class}\]%{SPACE}%{GREEDYDATA:logmsg}" ]
+    }
+  }
+}
+output {
+    sqs {
+      access_key_id => "{{logstashv2_sqs_key}}"
+      secret_access_key => "{{logstashv2_sqs_token}}"
+      endpoint => "{{logstashv2_aws_url}}"
+      queue => "{{logstash_queue}}"
+    }
+}

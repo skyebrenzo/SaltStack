@@ -1,0 +1,36 @@
+/var/log/salt/minion {
+    rotate 7
+    daily
+    maxsize 1G
+    missingok
+    dateext
+    dateformat -%Y%m%d-%s
+    notifempty
+    sharedscripts
+    compress
+}
+{% if stype == 'salt-master' or 'salt-master' in stype -%}
+/var/log/salt/master {
+    rotate 7
+    daily
+    maxsize 1G
+    missingok
+    dateext
+    dateformat -%Y%m%d-%s
+    notifempty
+    sharedscripts
+    compress
+}
+
+/var/log/salt/key {
+    rotate 7
+    daily
+    maxsize 1G
+    missingok
+    dateext
+    dateformat -%Y%m%d-%s
+    notifempty
+    sharedscripts
+    compress
+}
+{% endif -%}

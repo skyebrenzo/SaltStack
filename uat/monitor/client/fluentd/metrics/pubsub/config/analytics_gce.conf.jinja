@@ -1,0 +1,150 @@
+<source>
+  @type tail
+  format none
+  rotate_wait 86410
+  path /data/tomcat/logs/symphony-client-logs.log
+  pos_file /var/lib/google-fluentd/pos/symphony-client-logs.pos
+  read_from_head true
+  tag "analytics_symphony-client-logs.log"
+</source>
+
+<filter analytics_symphony-client-logs.log>
+  @type grep
+  <regexp>
+    key message
+    pattern ((?i)"principal":("sfe"|"android"|"ios"))
+  </regexp>
+</filter>
+
+<filter analytics_symphony-client-logs.log>
+  @type record_transformer
+  enable_ruby
+  <record>
+    customer {{ pod_name }}
+    serviceContext '{ "service" : "cloud-log-harvester", "version" : "{{ cloud_log_version or "null" }}" }'
+    source symphony-client-logs.log
+  </record>
+</filter>
+
+<filter analytics_symphony-client-logs.log>
+  @type record_transformer
+  enable_ruby
+  renew_record
+  <record>
+  jsonPayload ${record}
+  resource '{"labels":{"instance_id":"${hostname}","region":"gcp:"},"type":"gcp_instance"}'
+  </record>
+</filter>
+
+<source>
+  @type tail
+  format none
+  rotate_wait 86410
+  path /data/nginx/log/proxy-access.log
+  pos_file /var/lib/google-fluentd/pos/nginx-proxy-access.pos
+  read_from_head true
+  tag "analytics_nginx-proxy-access.log"
+</source>
+
+<filter analytics_nginx-proxy-access.log>
+  @type record_transformer
+  enable_ruby
+  <record>
+    customer {{ pod_name }}
+    serviceContext '{ "service" : "nginx", "version" : "{{ nginx_version or "null" }}" }'
+    source nginx-proxy-access.log
+  </record>
+</filter>
+
+<filter analytics_nginx-proxy-access.log>
+  @type record_transformer
+  enable_ruby
+  renew_record
+  <record>
+  jsonPayload ${record}
+  resource '{"labels":{"instance_id":"${hostname}","region":"gcp:"},"type":"gcp_instance"}'
+  </record>
+</filter>
+
+<source>
+  @type tail
+  format none
+  rotate_wait 86410
+  path /data/markit-directory-api/logs/access-*.log
+  exclude_path ["/data/markit-directory-api/logs/access-2015*.log", "/data/markit-directory-api/logs/access-2016*.log", "/data/markit-directory-api/logs/access-2017*.log", "/data/markit-directory-api/logs/access-2018_01*.log", "/data/markit-directory-api/logs/access-2018_02*.log", "/data/markit-directory-api/logs/access-2018_03*.log"]
+  pos_file /var/lib/google-fluentd/pos/directory-access.pos
+  read_from_head true
+  tag "analytics_directory-access.log"
+</source>
+
+<filter analytics_directory-access.log>
+  @type record_transformer
+  enable_ruby
+  <record>
+    customer {{ pod_name }}
+    serviceContext '{ "principal" : "directory", "service" : "markit-directory-api", "version" : "{{ directory_version or "null" }}" }'
+    source directory-access.log
+  </record>
+</filter>
+
+<filter analytics_directory-access.log>
+  @type record_transformer
+  enable_ruby
+  renew_record
+  <record>
+  jsonPayload ${record}
+  resource '{"labels":{"instance_id":"${hostname}","region":"gcp:"},"type":"gcp_instance"}'
+  </record>
+</filter>
+
+{#
+<source>
+  @type tail
+  format none
+  rotate_wait 86410
+  path /data/tomcat/logs/livecurrent.log
+  pos_file /var/lib/google-fluentd/pos/livecurrent-logs.pos
+  read_from_head true
+  tag "analytics_livecurrent.log"
+</source>
+
+<filter analytics_livecurrent.log>
+  @type record_transformer
+  enable_ruby
+  <record>
+    customer {{ pod_name }}
+    serviceContext '{ "service" : "tomcat", "version" : "{{ tomcat_version or "null" }}" }'
+    source livecurrent-logs.log
+  </record>
+</filter>
+
+<filter analytics_livecurrent.log>
+  @type record_transformer
+  enable_ruby
+  renew_record
+  <record>
+  jsonPayload ${record}
+  resource '{"labels":{"instance_id":"${hostname}","region":"gcp:"},"type":"gcp_instance"}'
+  </record>
+</filter>
+#}
+
+# Configure all sources to output to Google PubSub
+<match analytics_**>
+  @type gcloud_pubsub
+  project {{ performance_analytics_project_id }}
+  key /etc/google/auth/performance_analytics_credentials.json
+  topic {{ pubsub_topic }}
+  max_messages 1000
+  max_total_size 9800000
+  try_flush_interval 0.1
+  format json
+  buffer_type memory
+  buffer_chunk_limit 128m
+  buffer_queue_limit 64
+  flush_interval 60s
+  disable_retry_limit false
+  retry_limit 2
+  retry_wait 1s
+  max_retry_wait 2s
+</match>

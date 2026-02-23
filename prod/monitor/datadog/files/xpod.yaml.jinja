@@ -1,0 +1,17 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval %}
+{% import "monitor/datadog/files/templates/base.jinja" as header -%}
+{% import "monitor/datadog/files/templates/jmx_metrics.jinja" as builder -%}
+  {{ header.write(hostname,jmx_port,service_name,min_collection_interval) }}
+init_config:
+  custom_jar_path:
+    - {{ xpod_jar_location }}
+  is_jmx: true
+  new_gc_metrics: true
+  conf:
+{% set xp_mbeans = [ "com.symphony.jmx:name=CircuitBreaker", "com.symphony.jmx:name=RetryCountMBean","com.symphony.jmx:name=RetryRateMBean" ] %}
+{% set xp_attrs = [
+     { "name": "RetryCount", "label": "cb_retry_count" },
+     { "name": "RetryCount", "label": "retry_count" },
+     { "name": "RateLimit", "label": "rate_limit" }
+]%}
+    {{ builder.write(xp_mbeans,'xpod','com.symphony.jmx',xp_attrs) }}

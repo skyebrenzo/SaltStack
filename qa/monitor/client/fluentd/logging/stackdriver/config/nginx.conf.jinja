@@ -1,0 +1,35 @@
+<source>
+  @type tail
+  format none
+  path /data/nginx/log/access.log
+  pos_file /var/lib/google-fluentd/pos/nginx-access.pos
+  read_from_head true
+  tag "{{ pod_name }}_nginx-access.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/nginx/log/error.log
+  pos_file /var/lib/google-fluentd/pos/nginx-error.pos
+  read_from_head true
+  tag "{{ pod_name }}_nginx-error.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/nginx/log/proxy-access.log
+  pos_file /var/lib/google-fluentd/pos/nginx-proxy-access.pos
+  read_from_head true
+  tag "{{ pod_name }}_nginx-proxy-access.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/nginx/log/proxy-error.log
+  pos_file /var/lib/google-fluentd/pos/nginx-proxy-error.pos
+  read_from_head true
+  tag "{{ pod_name }}_nginx-proxy-error.log"
+</source>

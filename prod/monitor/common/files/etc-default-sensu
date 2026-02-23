@@ -1,0 +1,6 @@
+EMBEDDED_RUBY=true
+LOG_LEVEL=warn
+LOG_DIR=/data/sensu/log
+PID_DIR=/var/run/sensu
+USER=sensu
+SERVICE_MAX_WAIT=30

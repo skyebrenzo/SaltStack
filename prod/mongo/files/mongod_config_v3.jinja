@@ -1,0 +1,19 @@
+storage:
+  dbPath: /data/mongo/data
+systemLog:
+  destination: file
+  path: /data/mongo/logs/mongo.log
+  logAppend: true
+net:
+  http:
+    enabled: true
+    RESTInterfaceEnabled: true
+  ssl:
+    mode: requireSSL
+    PEMKeyFile: /data/mongo/certs/mongodb.pem
+    CAFile: /data/mongo/certs/mongoCA.pem
+    allowConnectionsWithoutCertificates: true
+    allowInvalidCertificates: true
+replication:
+  replSetName: rs0
+

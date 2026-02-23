@@ -1,0 +1,2 @@
+include:
+  - splunk.enterprise.start

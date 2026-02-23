@@ -1,0 +1,5 @@
+{%- macro write( target, response_time, min_collection_interval) %}
+  - host: {{ target }}
+    collect_response_time: {{ response_time| lower }}
+    min_collection_interval: {{ min_collection_interval }}
+{%- endmacro -%}

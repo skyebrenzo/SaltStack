@@ -1,0 +1,16 @@
+
+backend "consul" {
+  address = "{{ consul_ip }}:8500"
+  path = "vault"
+  __comment1__ = "for HA vault, other vault servers redirect to advertise_addr of this server (can be ELB)"
+  __comment2__ = "this does not have anything to do with consul, but only 'stores' this address in consul"
+  advertise_addr = "{{ ha_vault_addr }}:8200"
+}
+
+listener "tcp" {
+  address = "{{ vault_ip }}:8200"
+  tls_disable = 0
+  tls_cert_file = "{{ tls_cert_file }}"
+  tls_key_file = "{{ tls_key_file }}"
+}
+

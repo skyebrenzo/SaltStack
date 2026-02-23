@@ -1,0 +1,89 @@
+<source>
+  @type tail
+  format none
+  path /data/unboundid-ds/logs/access
+  pos_file /var/lib/google-fluentd/pos/ensds-access.pos
+  read_from_head true
+  tag "{{ pod_name }}_ensds-access.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/unboundid-ds/logs/change-notifications.log
+  pos_file /var/lib/google-fluentd/pos/ensds-change-notifications.pos
+  read_from_head true
+  tag "{{ pod_name }}_ensds-change-notifications.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/unboundid-ds/logs/config-audit.log
+  pos_file /var/lib/google-fluentd/pos/ensds-config-audit.pos
+  read_from_head true
+  tag "{{ pod_name }}_ensds-config-audit.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/unboundid-ds/logs/errors
+  pos_file /var/lib/google-fluentd/pos/ensds-errors.pos
+  read_from_head true
+  tag "{{ pod_name }}_ensds-errors.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/unboundid-ds/logs/failed-ops
+  pos_file /var/lib/google-fluentd/pos/ensds-failed-ops.pos
+  read_from_head true
+  tag "{{ pod_name }}_ensds-failed-ops.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/unboundid-ds/logs/ldap-sdk-debug
+  pos_file /var/lib/google-fluentd/pos/ensds-ldap-sdk-debug.pos
+  read_from_head true
+  tag "{{ pod_name }}_ensds-ldap-sdk-debug.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/unboundid-ds/logs/replication
+  pos_file /var/lib/google-fluentd/pos/ensds-replication.pos
+  read_from_head true
+  tag "{{ pod_name }}_ensds-replication.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/unboundid-ds/logs/server.out
+  pos_file /var/lib/google-fluentd/pos/ensds-server-out.pos
+  read_from_head true
+  tag "{{ pod_name }}_ensds-server.out.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/unboundid-ds/logs/server.status
+  pos_file /var/lib/google-fluentd/pos/ensds-server-status.pos
+  read_from_head true
+  tag "{{ pod_name }}_ensds-server-status.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/unboundid-ds/logs/ulimit-num-file-descriptors.out
+  pos_file /var/lib/google-fluentd/pos/ensds-server-ulimit-num-file-descriptors.pos
+  read_from_head true
+  tag "{{ pod_name }}_ensds-ulimit-num-file-descriptors.out.log"
+</source>

@@ -1,0 +1,158 @@
+#this file has redundant inputs for client-events
+#created by salt-elk-logstash#
+input {
+    file {
+        path => [ '{{symphony_onprem_log}}' ]
+        sincedb_path => '/data/logstash/sincedbs/symphony-onprem'
+        type => [ 'symphony-onprem' ]
+        exclude => "*.gz"
+        start_position => "beginning"
+        codec => multiline {
+            pattern => "^%{TIMESTAMP_ISO8601}"
+            negate => true
+            what => "previous"
+        }
+        add_field => {
+            pod_name => "{{ pod_name }}"
+            pod_id => "{{ pod_eid }}"
+            source => 'symphony-onprem'
+        }
+    }
+    file {
+        path => [ '{{symphony_cecl_server_log}}' ]
+        sincedb_path => '/data/logstash/sincedbs/symphony-cecl-server'
+        type => [ 'symphony-cecl-server' ]
+        exclude => "*.gz"
+        start_position => "beginning"
+        codec => multiline {
+            pattern => "^%{TIMESTAMP_ISO8601}"
+            negate => true
+            what => "previous"
+        }
+        add_field => {
+            pod_name => "{{ pod_name }}"
+            pod_id => "{{ pod_eid }}"
+            source => 'symphony-cecl-server'
+        }
+    }
+    file {
+        path => [ '{{symphony_client_logs_log}}' ]
+        sincedb_path => '/data/logstash/sincedbs/symphony-client-logs'
+        type => [ 'symphony-client-logs' ]
+        exclude => "*.gz"
+        start_position => "beginning"
+    }
+}
+
+filter {
+    if [type] == "symphony-client-logs" {
+      json {
+        source => "message"
+      }
+      if [principal] =~ /(?i)dlp-event-listener|CONTAINER-CONNECT|SYMPROX|dlp-api-service/  {
+        mutate {
+          add_tag => "es_metrics"
+          rename => { "type" => "xtype" }
+          remove_field => ["message"]
+          add_field => {
+              group => "{{pod_group}}"
+              client => "{{pod_short}}"
+              ptype => "{{pod_type}}"
+              node_type => "pod"
+              instanceCount => "{{int_count}}"
+              logicalRegion => "{{logical_region}}"
+              env => "{{env}}"
+              hostname => "{{hostname}}.symphony.com"
+          }
+        }
+        ruby {
+           code => 'prin = event.get("[principal]")
+                    sub = event.get("subType")
+                    stype = event.get("xtype")
+                    event.get("[details]").each_entry{|k,v|
+                     if v.is_a? (Numeric)
+                     event.set(prin+"."+stype+"."+sub+".details."+k,v.to_f)
+                     else
+                     event.set(prin+"."+stype+"."+sub+".details."+k,v)
+                     end}'
+        }
+      }
+      if [principal] =~ /(?i)sfe|android|ios|kraken-analytics/ {
+        json {
+          source => "message"
+          target => "[jsonPayload][message]"
+          add_field => {
+            "[jsonPayload][customer]" => "{{ pod_name }}"
+            "[jsonPayload][source]" => "symphony-client-logs.log"
+            "[jsonPayload][serviceContext][service]" => "cloud-log-harvester"
+            "[jsonPayload][serviceContext][version]" => "null"
+            "[jsonPayload][principal]" => "%{[jsonPayload][message][principal]}"
+            "[resource][labels][instance_id]" => "%{host}"
+            "[resource][labels][region]" => "{{ cloud_provider }}:"
+            "[resource][type]" => "{{ cloud_provider }}_instance"
+          }
+          remove_field => ["message", "[jsonPayload][message][message]", "env", "logicalRegion", "@timestamp", "@version", "path", "host"]
+        }
+        ruby {
+          code => "
+            require 'json'
+            event.set('[jsonPayload][message]', event.get('[jsonPayload][message]').to_json)
+          "
+        }
+      }
+      mutate {
+        remove_field => ["message"]
+        add_field => {"type" => "symphony-client-logs" }
+      }
+      if [principal] !~ /(?i)dlp-event-listener|CONTAINER-CONNECT|SYMPROX|dlp-api-service|sfe|android|ios|kraken-analytics/ {
+        drop {}
+      }
+    }
+    if [type] == "symphony-onprem" {
+      grok {
+          patterns_dir => '/data/logstash/patterns'
+          match => [ "message", "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}%{USERNAME:clientId}%{SPACE}\[%{JAVACLASS:class}\]%{SPACE}%{GREEDYDATA:logmsg}" ]
+      }
+      date {
+          match => [ "timestamp", "yyyy-MM-dd HH:mm:ss,SSS" ]
+      }
+
+    }
+    if [type] == "symphony-cecl-server" {
+      grok {
+          patterns_dir => '/data/logstash/patterns'
+          match => [ "message" , "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{JAVACLASS:class}\]%{SPACE}%{GREEDYDATA:logmsg}" ]
+      }
+      date {
+          match => [ "timestamp","yyyy-MM-dd HH:mm:ss,SSS" ]
+      }
+    }
+}
+
+output {
+  if [principal] =~ /(?i)sfe|android|ios|kraken-analytics/ {
+    google_pubsub {
+      project_id => "{{perf_project_id}}"
+      topic => "{{pubsub_topic}}"
+      json_key_file => "/data/logstash/es_templates/perf-gce.json"
+      delay_threshold_secs => 10
+      message_count_threshold => 1000
+    }
+  }
+  if "es_metrics" in [tags] {
+    sqs {
+      access_key_id => "{{logstashv2_sqs_key}}"
+      secret_access_key => "{{logstashv2_sqs_token}}"
+      endpoint => "{{logstashv2_aws_url}}"
+      queue => "{{logstash_symmsg_queue}}"
+    }
+  }
+  else {
+    sqs {
+      access_key_id => "{{logstashv2_sqs_key}}"
+      secret_access_key => "{{logstashv2_sqs_token}}"
+      endpoint => "{{logstashv2_aws_url}}"
+      queue => "{{logstash_queue}}"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+filter {
+   metrics {
+      meter => "events"
+      flush_interval => {{ flush_interval }}
+      add_field => {
+        "type" => "logstashmetrics"
+        "host" => "{{ logstash_consumer_host }}"
+        "pod_name" => "{{ pod_name }}"
+        "source" => "DataPipeline.Logstash.Consumer"
+      }
+    }
+}

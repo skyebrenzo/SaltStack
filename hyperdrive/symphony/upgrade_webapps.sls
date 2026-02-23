@@ -1,0 +1,16 @@
+include:
+  - symphony.stop
+  - symphony.force_stop
+  - symphony.uninstall_apps
+  - common.repo
+  - symphony.install_apps
+  - zk.config_gen2
+  - pod.app_boot.one_time_fix
+  - zk.rm_symphony
+  - zk.config_load
+  - symphony.one_time_fix
+  - release.mongo_scripts
+  - release.hbase_scripts
+  - symphony.cecs
+  - xpod
+  - symphony.start

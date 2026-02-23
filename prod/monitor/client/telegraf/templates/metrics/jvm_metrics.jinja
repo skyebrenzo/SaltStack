@@ -1,0 +1,17 @@
+{% macro metrics() -%}
+  {%  set jvm_metrics = [
+    { "mbean": "java.lang:type=Memory", "name": "HeapMemoryUsage", "label":  "heap_memory_usage" },
+    { "mbean": "java.lang:name=PS Eden Space,type=MemoryPool", "name": "Usage", "label":  "eden" },
+    { "mbean": "java.lang:name=PS Old Gen,type=MemoryPool", "name": "Usage", "label":  "old_gen" },
+    { "mbean": "java.lang:name=PS Perm Gen,type=MemoryPool", "name": "Usage", "label":  "perm_gen" },
+    { "mbean": "java.lang:name=PS Survivor Space,type=MemoryPool", "name": "Usage", "label":  "survivor" },
+    { "mbean": "java.lang:name=Code Cache,type=MemoryPool", "name": "Usage", "label":  "codeCache" },
+    { "mbean": "java.lang:name=PS MarkSweep,type=GarbageCollector", "name": "CollectionCount", "label":  "full_gc_count" },
+    { "mbean": "java.lang:name=PS MarkSweep,type=GarbageCollector", "name": "CollectionTime", "label":  "full_gc_time" },
+    { "mbean": "java.lang:type=Threading", "name": "TotalStartedThreadCount,ThreadCount,DaemonThreadCount,PeakThreadCount", "label":  "thread_count" },
+    { "mbean": "java.lang:type=ClassLoading", "name": "LoadedClassCount,UnloadedClassCount,TotalLoadedClassCount", "label": "class_count" }
+  ] -%}
+
+    {% import "monitor/client/telegraf/templates/base/metrics_body.jinja" as builder -%}
+    {{ builder.build_conf(jvm_metrics, 'jvm') }}
+{%  endmacro -%}

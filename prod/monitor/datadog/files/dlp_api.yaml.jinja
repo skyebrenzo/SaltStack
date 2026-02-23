@@ -1,0 +1,20 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval-%}
+{% import "monitor/datadog/files/templates/base.jinja" as header -%}
+{% import "monitor/datadog/files/templates/jmx_metrics.jinja" as builder -%}
+  {{ header.write(hostname,jmx_port,service_name,min_collection_interval) }}
+
+{% set mbean_meter_metrics = ["metrics:name=DLPVIOLATIONSERVICE_GETDLPVIOLATIONS_SUCCESS", "metrics:name=DLPVIOLATIONSERVICE_GETDLPVIOLATIONS_ERROR", "metrics:name=DLPVIOLATIONSERVICE_GETDLPVIOLATIONS",
+  "metrics:name=INFOSTORAGECONSUMERCALLBACK.MESSAGE_ARRIVED","metrics:name=INFOSTORAGECONSUMERCALLBACK.SUCCESS", "metrics:name=INFOSTORAGECONSUMERCALLBACK.MESSAGE_ARRIVED.ERROR",
+  "metrics:name=VIOLATIONSTORAGECONSUMERCALLBACK.MESSAGE_ARRIVED","metrics:name=VIOLATIONSTORAGECONSUMERCALLBACK.MESSAGE_ARRIVED.ERROR","metrics:name=VIOLATIONSTORAGECONSUMERCALLBACK.SUCCESS"] %}
+
+{%  set mbean_meter_metrics_attr = [
+    { "name": "Count", "label":  "count","type": "gauge" },
+    { "name": "OneMinuteRate", "label":  "one_minute_rate","type": "gauge" },
+    { "name": "FiveMinuteRate", "label":  "five_minute_rate","type": "gauge" },
+    { "name": "FifteenMinuteRate", "label":  "fifteen_minute_rate","type": "gauge" }
+  ] %}
+
+init_config:
+  is_jmx: true
+  conf:
+    {{ builder.write(mbean_meter_metrics,service_name,'metrics',mbean_meter_metrics_attr) }}

@@ -1,0 +1,4 @@
+
+include:
+  - symphony.install
+

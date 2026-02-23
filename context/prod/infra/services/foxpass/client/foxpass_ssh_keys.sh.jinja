@@ -1,0 +1,8 @@
+#!/bin/sh
+
+user="$1"
+secret="{{ foxpass_api_key }}"
+hostname=`hostname`
+if grep -q "^${user}:" /etc/passwd; then exit 1; fi
+curl -s -q -m 5 -f -H "Authorization: Token ${secret}" "https://foxpass.symphony.com/api/sshkeys/?user=${user}&hostname=${hostname}" 2>/dev/null
+exit $?

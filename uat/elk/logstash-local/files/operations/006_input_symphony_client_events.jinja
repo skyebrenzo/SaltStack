@@ -1,0 +1,24 @@
+input {
+    file {
+        path => [ '/data/tomcat/logs/symphony-client-events.log' ]
+        sincedb_path => '/data/logstash/sincedbs/symphony-client-events'
+        type => "business-info"
+        exclude => "*.gz"
+        start_position => "beginning"
+        add_field => {
+            pod_name => "{{ pod_name }}"
+            pod_id => "{{ pod_eid }}"
+            source => 'symphony-client-events.log'
+        }
+    }
+}
+
+filter {
+    if [type] == 'business-info' {
+        mutate {
+           gsub => [
+              "message", "^{", '{"pod_name":"{{ pod_name }}","pod_id":"{{ pod_eid }}",'
+           ]
+        }
+    }
+}

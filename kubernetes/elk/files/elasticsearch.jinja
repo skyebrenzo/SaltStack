@@ -1,0 +1,10 @@
+# paths
+path.data: "{{ data_dir }}"
+path.logs: "{{ log_dir }}"
+
+cluster:
+  name: "{{ clustername|upper() }}"
+
+{% if is_data_node -%}
+bootstrap.mlockall: true
+{% endif -%}

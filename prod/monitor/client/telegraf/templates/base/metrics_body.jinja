@@ -1,0 +1,15 @@
+{# Build a generic entry for jolokia/telegraf #}
+
+{% macro build_conf(data, type) -%}
+  {%  for row in data -%}
+    [[inputs.jolokia2_agent.metric]]
+    name = 'jolokia'
+    mbean = '{{ row.mbean }}'
+    {% if row.tag is defined %}
+    tag_keys = ['{{ row.tag }}']
+    {% elif row.name is defined %}
+    paths = ['{{ row.name }}']
+    field_name = '{{ type }}_{{ row.label }}'
+    {% endif %}
+  {%  endfor -%}
+{% endmacro -%}

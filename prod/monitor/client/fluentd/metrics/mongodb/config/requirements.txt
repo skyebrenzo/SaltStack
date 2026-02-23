@@ -1,0 +1,6 @@
+# Make sure pip and setuptools are updated before installing the following requirements
+# Updating them: pip install pip setuptools -U
+
+pymongo==3.0.2
+google-cloud==0.30.0
+salt==2017.7.4

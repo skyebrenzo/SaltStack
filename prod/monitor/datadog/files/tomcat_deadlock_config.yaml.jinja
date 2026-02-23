@@ -1,0 +1,10 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval %}
+init_config:
+
+instances:
+    - name: check_deadlock
+      url: http://127.0.0.1:8777/jolokia/exec/java.lang:type=Threading/findDeadlockedThreads
+      min_collection_interval: {{ min_collection_interval }}
+      tags:
+        - 'service:{{ service_name }}'
+     

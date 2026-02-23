@@ -1,0 +1,80 @@
+#created by salt-elk-collector#
+input {
+  pipeline {
+    address => "symmetrics"
+  }
+}
+filter {
+    if [type] == "symphony-client-logs" {
+      json {
+        source => "message"
+      }
+      if [principal] =~ /(?i)dlp-event-listener|CONTAINER-CONNECT|SYMPROX|dlp-api-service/  {
+        mutate {
+          add_tag => "es_metrics"
+          rename => { "type" => "xtype" }
+          remove_field => ["message", "beat", "beats_input_codec_plain_applied", "pipeline"]
+        }
+        ruby {
+           code => 'prin = event.get("[principal]")
+                    sub = event.get("subType")
+                    stype = event.get("xtype")
+                    event.get("[details]").each_entry{|k,v|
+                     if v.is_a? (Numeric)
+                     event.set(prin+"."+stype+"."+sub+".details."+k,v.to_f)
+                     else
+                     event.set(prin+"."+stype+"."+sub+".details."+k,v)
+                     end}'
+        }
+      }
+      if [principal] =~ /(?i)sfe|android|ios|kraken-analytics/ {
+        json {
+          source => "message"
+          target => "[jsonPayload][message]"
+          add_field => {
+            "[jsonPayload][customer]" => "%{pod_name}"
+            "[jsonPayload][source]" => "symphony-client-logs.log"
+            "[jsonPayload][serviceContext][service]" => "cloud-log-harvester"
+            "[jsonPayload][serviceContext][version]" => "null"
+            "[jsonPayload][principal]" => "%{[jsonPayload][message][principal]}"
+            "[resource][labels][instance_id]" => "%{host}"
+            "[resource][labels][region]" => "%{cloud_provider}:"
+            "[resource][type]" => "%{cloud_provider}_instance"
+          }
+          remove_field => ["message", "[jsonPayload][message][message]", "env", "logicalRegion", "@timestamp", "@version", "path", "host"]
+        }
+        ruby {
+          code => 'event.set("[jsonPayload][message]", event.get("[jsonPayload][message]").to_json)'
+        }
+      }
+      if [principal] !~ /(?i)dlp-event-listener|CONTAINER-CONNECT|SYMPROX|dlp-api-service|sfe|android|ios|kraken-analytics/ {
+        drop {}
+      }
+    }
+}
+
+output {
+  {# if [principal] =~ /(?i)sfe|android|ios|kraken-analytics/ {
+    google_pubsub {
+      project_id => "{{perf_project_id}}"
+      topic => "{{pubsub_topic}}"
+      json_key_file => "/data/logstash/es_templates/perf-gce.json"
+      delay_threshold_secs => 10
+      message_count_threshold => 1000
+    }
+  } #}
+  if "es_metrics" in [tags] {
+    influxdb {
+      host => "{{ influx_host}}"
+      port => "{{ influx_port}}"
+      user => "{{ influx_user }}"
+      password => "{{influx_pass}}"
+      exclude_fields => ["@timestamp", "offset","input","@version","pod_eid","sequence","prospector","eventId","beat","log","pod_name","pipeline","path", "details","duration","message","host","tags","pricipalVersion"]
+      db => "logger-metrics"
+      measurement => "symlogs"
+      ssl => true
+      send_as_tags => ["hostname","ptype","node_type","xtype","client","logicalRegion","env","component","group","instanceCount","principal"]
+      use_event_fields_for_data_points => "true"
+    }
+  }
+}

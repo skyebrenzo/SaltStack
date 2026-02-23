@@ -1,0 +1,41 @@
+{% macro dlp_conf() -%}
+
+
+ {% set dlp_mbean_root = "metrics:name=" %}
+ {% set dlp_pod_name =  salt['grains.get']('pod_name', '') %}
+ {% set dlp_command_mbean_leafs = ["commandGroup","countBadRequests","countCollapsedRequests","countEmit","countExceptionsThrown","countFailure",
+                                  "countFallbackEmit","countFallbackFailure","countFallbackMissing","countFallbackRejection","countFallbackSuccess",
+                                  "countResponsesFromCache", "countSemaphoreRejected", "countShortCircuited","countSuccess","countThreadPoolRejected",
+                                  "countTimeout", "currentTime", "errorPercentage", "executionSemaphorePermitsInUse" ,"isCircuitBreakerOpen",
+                                  "latencyExecute_mean", "latencyExecute_percentile_25","latencyExecute_percentile_99","latencyExecute_percentile_50",
+                                  "latencyTotal_mean", "latencyTotal_percentile_25","latencyTotal_percentile_99", "latencyTotal_percentile_50",
+                                  "propertyValue_circuitBreakerErrorThresholdPercentage","propertyValue_circuitBreakerForceClosed", "propertyValue_circuitBreakerForceOpen",
+                                  "propertyValue_circuitBreakerRequestVolumeThreshold", "propertyValue_circuitBreakerSleepWindowInMilliseconds",
+                                  "propertyValue_executionIsolationSemaphoreMaxConcurrentRequests","propertyValue_executionIsolationStrategy",
+                                  "propertyValue_executionIsolationThreadTimeoutInMilliseconds", "propertyValue_executionTimeoutInMilliseconds",
+                                  "propertyValue_fallbackIsolationSemaphoreMaxConcurrentRequests", "propertyValue_metricsRollingPercentileEnabled",
+                                  "propertyValue_requestCacheEnabled","propertyValue_requestLogEnabled","propertyValue_rollingStatisticalWindowInMilliseconds",
+                                  "rollingCountBadRequests","rollingCountCollapsedRequests", "rollingCountEmit", "rollingCountExceptionsThrown",
+                                  "rollingCountFailure", "rollingCountFallbackEmit", "rollingCountFallbackFailure", "rollingCountFallbackMissing", "rollingCountFallbackRejection",
+                                  "rollingCountFallbackSuccess", "rollingCountResponsesFromCache", "rollingCountSemaphoreRejected", "rollingCountShortCircuited", "rollingCountSuccess",
+                                  "rollingCountThreadPoolRejected", "rollingCountTimeout", "rollingMaxConcurrentExecutionCount"] %}
+ {% set dlp_command_mbean_vals = ["dlp.SymProxy.validateDLPPolicies", "dlp.SymProxy.validateDLPPolicies.attachment1MBLimit",
+                                  "dlp.SymProxy.validateDLPPolicies.attachment5MBLimit", "dlp.SymProxy.validateDLPPolicies.attachmentMoreThan5MB"] %}
+ {% import "monitor/client/telegraf/templates/base/tomcat_base.jinja" as builder -%}
+
+ {% for dlp_command_mbean_val in dlp_command_mbean_vals -%}
+
+
+   {% for dlp_command_mbean_leaf in dlp_command_mbean_leafs -%}
+      {# sample mbean metrics:name=sym-cop2-dev-chat-glb-1.datafeed.consumer.countEmit #}
+     {% set mbean = dlp_mbean_root + dlp_pod_name + "." + dlp_command_mbean_val +"." + dlp_command_mbean_leaf  -%}
+     {% set attr_name = "" -%}
+     {% set mbean_name = "dlp_" + dlp_command_mbean_val + "_" + dlp_command_mbean_leaf %}
+
+       {{ builder.build_conf(mbean_name, mbean, attr_name ) }}
+
+     {% endfor -%}
+
+  {% endfor -%}
+
+{% endmacro %}

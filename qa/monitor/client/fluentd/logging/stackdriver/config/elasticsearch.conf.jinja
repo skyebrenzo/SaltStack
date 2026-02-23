@@ -1,0 +1,8 @@
+<source>
+  @type tail
+  format none
+  path /data/elasticsearch/log/*.log
+  pos_file /var/lib/google-fluentd/pos/elasticsearch.pos
+  read_from_head true
+  tag "{{ pod_name }}.elasticsearch.log"
+</source>

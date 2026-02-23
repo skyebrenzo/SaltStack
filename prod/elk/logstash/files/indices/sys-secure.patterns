@@ -1,0 +1,49 @@
+SUDO \s*%{USERNAME:sudo_user}\s*:\s*TTY=%{DATA:sudo_tty}\s*;\s*PWD=%{DATA:sudo_pwd}\s*;\s*USER=%{DATA:sudo_targetuser}\s*;\s*COMMAND=%{GREEDYDATA:sudo_command}
+SU \+\s+%{DATA:su_tty}\s+%{USER:su_user}:%{USER:su_targetuser}
+SSH_AUTHFAIL_WRONGUSER Failed %{WORD:ssh_authmethod} for invalid user %{USERNAME:ssh_user} from %{IP:ssh_client_ip} port %{NUMBER:ssh_client_port} (?<ssh_protocol>\w+\d+)
+SSH_AUTHFAIL_WRONGCREDS Failed %{WORD:ssh_authmethod} for %{USERNAME:ssh_user} from %{IP:ssh_client_ip} port %{NUMBER:ssh_client_port} (?<ssh_protocol>\w+\d+)
+SSH_AUTH_SUCCESS Accepted %{WORD:ssh_authmethod} for %{USERNAME:ssh_user} from %{IP:ssh_client_ip} port %{NUMBER:ssh_client_port} (?<ssh_protocol>\w+\d+)(?:: %{WORD:ssh_pubkey_type} %{GREEDYDATA:ssh_pubkey_fingerprint})?
+SSH_DISCONNECT Received disconnect from %{IP:ssh_client_ip} port %{INT:ssh_client_port}.*?:\s+%{GREEDYDATA:ssh_disconnect_reason}
+USERMOD_CHANGE (?<account_action>change) user '%{USER:account_name}' %{WORD:account_attribute}( from '%{DATA:account_from}' to '%{DATA:account_to}')?
+USERMOD_GROUP_MEMBERSHIP (?<account_action>add|delete) '%{USER:account_name}' (?:to|from) %{DATA:account_grouptype} '%{DATA:account_groupname}'
+USERMOD %{USERMOD_CHANGE}|%{USERMOD_GROUP_MEMBERSHIP}
+
+NEW_ACCOUNT new %{DATA:account_type}:\s+%{GREEDYDATA:account_kvdata}
+ACCOUNT_ADD %{NEW_ACCOUNT}|%{USERMOD_GROUP_MEMBERSHIP}
+
+USERDEL_USER (?<account_action>delete) user '%{USER:account_name}'
+USERDEL_GROUP (?<account_action>remove)d %{DATA:account_grouptype} '%{DATA:account_groupname}' owned by '%{DATA:account_groupowner}'
+USERDEL_GROUP_DELUSER (?<account_action>delete) '%{USER:account_name}' from %{DATA:account_grouptype} '%{DATA:account_groupname}'
+USERDEL %{USERDEL_USER}|%{USERDEL_GROUP}|%{USERDEL_GROUP_DELUSER}
+
+GROUPDEL %{DATA:account_type} '%{USER:account_name}' removed( from %{GREEDYDATA:account_repository})?
+PAM_MODULE_NAME pam_\w+
+PAM_MESSAGE_AUTHFAIL authentication failure;\s*%{GREEDYDATA:pam_kvdata}
+PAM_MESSAGE_SESSOPEN session opened for user %{USER:pam_user} by %{DATA:pam_openedby}\(%{GREEDYDATA:pam_kvdata}\)
+PAM_MESSAGE_SESSCLOSED session closed for user %{USER:pam_user}
+PAM_MESSAGE_GENERIC %{GREEDYDATA}
+PAM_MESSAGE %{PAM_MESSAGE_AUTHFAIL}|%{PAM_MESSAGE_SESSOPEN}|%{PAM_MESSAGE_SESSCLOSED}|%{PAM_MESSAGE_GENERIC}
+PAM %{PAM_MODULE_NAME:pam_module}\(%{DATA:pam_service}:%{WORD:pam_module_interface}\): %{PAM_MESSAGE:pam_message}
+
+
+AUDIT type=%{WORD:audit_type} msg=audit\(%{NUMBER:audit_epoch}:%{NUMBER:audit_counter}\): user pid=%{NUMBER:audit_pid} uid=%{NUMBER:audit_uid} auid=%{NUMBER:audit_auid} subj=%{WORD:audit_subject} msg=%{GREEDYDATA:audit_message}
+AUDITLOGIN type=%{WORD:audit_type} msg=audit\(%{NUMBER:audit_epoch}:%{NUMBER:audit_counter}\): login pid=%{NUMBER:audit_pid} uid=%{NUMBER:audit_uid} old auid=%{NUMBER:old_auid} new auid=%{NUMBER:new_auid} old ses=%{NUMBER:old_ses} new ses=%{NUMBER:new_ses}
+AUDITOTHER type=%{WORD:audit_type} msg=audit\(%{NUMBER:audit_epoch}:%{NUMBER:audit_counter}\): table=%{WORD:audit_table} family=%{NUMBER:audit_family} entries=%{NUMBER:audit_entries}
+AUDITCATCHALL type=%{WORD:audit_type} msg=audit\(%{NUMBER:audit_epoch}:%{NUMBER:audit_counter}\): %{GREEDYDATA:audit_rest}
+
+AUDITEXECVE type=%{WORD:audit_type} msg=audit\(%{NUMBER:audit_epoch}:%{NUMBER:audit_counter}\): argc=%{NUMBER:exec_arg_count} a0=\"%{NOTSPACE:exec_command}\"%{GREEDYDATA:exec_arguments}
+AUDITSYSCALL type=%{WORD:audit_type} msg=audit\(%{NUMBER:audit_epoch}:%{NUMBER:audit_counter}\): arch=%{NOTSPACE} syscall=%{NUMBER:syscall_number} success=(?<syscall_sucess>(yes|no)) exit=%{NUMBER:syscall_exit_code} %{GREEDYDATA:syscall_arguments} items=%{NUMBER:syscall_path_records} ppid=%{NUMBER:syscall_parent_pid} pid=%{NUMBER:syscall_pid} auid=%{NUMBER:uid_audit} uid=%{NUMBER:running_uid} gid=%{NUMBER:group_id} euid=%{NUMBER:uid_effective} suid=%{NUMBER:uid_set} fsuid=%{NUMBER:uid_fs} egid=%{NUMBER:gid_effective} sgid=%{NUMBER:gid_set} fsgid=%{NUMBER:gid_fs} tty=%{NOTSPACE:tty} ses=%{NUMBER:session_id} comm=\"%{GREEDYDATA:command}\" exe=\"%{GREEDYDATA:exec_file}\" key=\"%{GREEDYDATA:audit_rule}\"
+AUDITCWD type=%{WORD:audit_type} msg=audit\(%{NUMBER:audit_epoch}:%{NUMBER:audit_counter}\):%{SPACE}cwd=\"%{GREEDYDATA:current_working_directory}\"
+AUDITPATHLONG type=%{WORD:audit_type} msg=audit\(%{NUMBER:audit_epoch}:%{NUMBER:audit_counter}\):%{SPACE}item=%{NUMBER:path_number} name=(\"%{GREEDYDATA:path_audit}\"|\(%{WORD:path_audit}\)) inode=%{NUMBER:inode_number} dev=%{NOTSPACE:device} mode=%{NUMBER:inode_mode} ouid=%{NUMBER:owner_uid} ogid=%{NUMBER:owner_gid}
+AUDITPATHSHORT type=%{WORD:audit_type} msg=audit\(%{NUMBER:audit_epoch}:%{NUMBER:audit_counter}\):%{SPACE}item=%{NUMBER:path_number} name=(\"%{GREEDYDATA:path_audit}\"|\(%{WORD:path_audit}\))
+AUDITCONFIG type=%{WORD:audit_type} msg=audit\(%{NUMBER:audit_epoch}:%{NUMBER:audit_counter}\):%{SPACE}auid=%{NUMBER:uid_audit} ses=%{NUMBER:new_ses} op=\"%{GREEDYDATA:audit_operation}\" path=\"%{GREEDYDATA:path_audit}\" key=\"%{GREEDYDATA:audit_rule}\"
+
+# Audit logs generated by PAM, which captures a lot of the audit chain.
+AUDITPAMLOGIN type=%{WORD:audit_type} msg=audit\(%{NUMBER:audit_epoch}:%{NUMBER:audit_counter}\): pid=%{NUMBER:login_pid} uid=%{NUMBER} auid=%{NUMBER:uid_audit} ses=%{NUMBER:new_ses} msg='op=%{NOTSPACE:pam_operation} ((acct=\"%{GREEDYDATA:acct_audit}\")|(id=%{NUMBER:acct_uid})|acct=%{BASE16NUM:acct_audit}) exe=\"%{GREEDYDATA:exec_command}\" hostname=%{NOTSPACE:login_hostname} addr=%{NOTSPACE:login_addr} terminal=%{NOTSPACE} res=%{NOTSPACE:login_result}'
+
+# Secure logs
+SSH_SCAN %{SYSLOGTIMESTAMP:system.auth.timestamp} %{SYSLOGHOST:system.auth.hostname} sshd(?:\\[%{POSINT:system.auth.pid}\\])?: %{DATA:system.auth.ssh.event} %{DATA:system.auth.ssh.method} for (invalid user )?%{DATA:system.auth.user} from %{IPORHOST:system.auth.ip} port %{NUMBER:system.auth.port} ssh2(: %{GREEDYDATA:system.auth.ssh.signature})?
+SSH_INV %{SYSLOGTIMESTAMP:system.auth.timestamp} %{SYSLOGHOST:system.auth.hostname} sshd(?:\\[%{POSINT:system.auth.pid}\\])?: %{DATA:system.auth.ssh.event} user %{DATA:system.auth.user} from %{IPORHOST:system.auth.ip}
+SSH_SUDO "%{SYSLOGTIMESTAMP:system.auth.timestamp} %{SYSLOGHOST:system.auth.hostname} sudo(?:\\[%{POSINT:system.auth.pid}\\])?: \\s*%{DATA:system.auth.user} :( %{DATA:system.auth.sudo.error} ;)? TTY=%{DATA:system.auth.sudo.tty} ; PWD=%{DATA:system.auth.sudo.pwd} ; USER=%{DATA:system.auth.sudo.user} ; COMMAND=%{GREEDYDATA:system.auth.sudo.command}"
+GRP_ADD %{SYSLOGTIMESTAMP:system.auth.timestamp} %{SYSLOGHOST:system.auth.hostname} groupadd(?:\\[%{POSINT:system.auth.pid}\\])?: new group: name=%{DATA:system.auth.groupadd.name}, GID=%{NUMBER:system.auth.groupadd.gid}
+USER_ADD %{SYSLOGTIMESTAMP:system.auth.timestamp} %{SYSLOGHOST:system.auth.hostname} useradd(?:\\[%{POSINT:system.auth.pid}\\])?: new user: name=%{DATA:system.auth.useradd.name}, UID=%{NUMBER:system.auth.useradd.uid}, GID=%{NUMBER:system.auth.useradd.gid}, home=%{DATA:system.auth.useradd.home}, shell=%{DATA:system.auth.useradd.shell}$

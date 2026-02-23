@@ -1,0 +1,8 @@
+#!/bin/bash
+
+{% for topic in topics_list %}
+/opt/kafka/bin/kafka-reassign-partitions.sh --zookeeper {{ zk_quorum }} --reassignment-json-file /data/bin/increase_replication_factor_{{ topic }}.json --execute
+sleep 10
+/opt/kafka/bin/kafka-reassign-partitions.sh --zookeeper {{ zk_quorum }} --reassignment-json-file /data/bin/increase_replication_factor_{{ topic }}.json --verify
+sleep 3
+{% endfor %}

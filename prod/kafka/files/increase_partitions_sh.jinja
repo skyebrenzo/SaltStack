@@ -1,0 +1,5 @@
+#!/bin/bash
+
+{% for topic in topics_list %}
+/opt/kafka/bin/kafka-topics.sh --zookeeper {{ zk_quorum }} --alter --topic {{ topic }} --partitions {{ partitions }}
+{% endfor %}

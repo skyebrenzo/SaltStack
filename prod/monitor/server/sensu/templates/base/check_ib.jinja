@@ -1,0 +1,16 @@
+{#  write a line in the sensu checks file #}
+{% macro write(check) -%}
+    "{{ check.label }}": {
+  {# Set default to ssl enabled #}
+  {% if check.ssl is not defined or check.ssl == '' -%}
+  {% set ssl = true -%}
+  {% else -%}
+  {% set ssl = check.ssl -%}
+  {% endif -%}
+
+  {% if check.query is not defined or check.query == '' -%}
+      "command": "/etc/sensu/plugins/symphony/check-integration-bridge.rb --hostname {{ check.address }} --port {{ check.port }} {{ '-s' if ssl == true else '' }} -k --request-uri {{ check.uri }}"
+  {% else -%}
+      "command": "/etc/sensu/plugins/symphony/check-integration-bridge.rb --hostname {{ check.address }} --port {{ check.port }} {{ '-s' if ssl == true  else '' }} -k --request-uri {{ check.uri }} -q '{{ check.query }}'"
+  {% endif -%}
+{%  endmacro -%}

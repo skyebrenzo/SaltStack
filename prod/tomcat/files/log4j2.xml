@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Configuration>
+    <Properties>
+        <Property name="catalina.base">target/test-classes/tmp</Property>
+        <Property name="log4j2.consoleLogLevel">INFO</Property>
+        <Property name="log4j2.outputAllToConsole">false</Property>
+    </Properties>
+    <Appenders>
+        <Console name="console" target="SYSTEM_OUT">
+            <ThresholdFilter level="${sys:log4j2.consoleLogLevel}" onMatch="ACCEPT"
+                             onMismatch="DENY"/>
+            <PatternLayout pattern="%d{ISO8601} %-5p [%t] %20c{1} %M %notEmpty{[Trace ID: %X{X-Trace-Id}]} - %m%n"/>
+        </Console>
+        <RollingFile name="error-rolling-file"
+                     fileName="${sys:catalina.base}/logs/error-livecurrent.log"
+                     filePattern="${sys:catalina.base}/logs/error-livecurrent.%d{yyyy-MM-dd}.%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%d %-5p [%c] (%t) %notEmpty{[Trace ID: %X{X-Trace-Id}]} %m%n"/>
+            <ThresholdFilter level="WARN" onMatch="ACCEPT" onMismatch="DENY"/>
+            <DefaultRolloverStrategy/>
+            <Policies>
+                <OnStartupTriggeringPolicy />
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="1 GB"/>
+            </Policies>
+            <DefaultRolloverStrategy>
+                <Delete basePath="${sys:catalina.base}/logs" followLinks="true" maxDepth="1" >
+                    <IfFileName glob="error-livecurrent.*.log.gz" />
+                    <IfLastModified age="180d" />
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+        <RollingFile name="rolling-file"
+                     fileName="${sys:catalina.base}/logs/livecurrent.log"
+                     filePattern="${sys:catalina.base}/logs/livecurrent.%d{yyyy-MM-dd}.%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%d %-5p [%c] (%t) %notEmpty{[Trace ID: %X{X-Trace-Id}]} %m%n"/>
+            <DefaultRolloverStrategy/>
+            <Policies>
+                <OnStartupTriggeringPolicy />
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="1 GB"/>
+            </Policies>
+            <DefaultRolloverStrategy>
+                <Delete basePath="${sys:catalina.base}/logs" followLinks="true" maxDepth="1" >
+                    <IfFileName glob="livecurrent.*.log.gz" />
+                    <IfLastModified age="180d" />
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+        <RollingFile name="rolling-audit-file" fileName="${sys:catalina.base}/logs/audit.log"
+                     filePattern="${sys:catalina.base}/logs/audit.%d{yyyy-MM-dd}.%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%d %-5p [%c] (%t) %m%n"/>
+            <DefaultRolloverStrategy />
+            <Policies>
+                <OnStartupTriggeringPolicy />
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="1 GB"/>
+            </Policies>
+            <RegexFilter regex=".*AUDIT.*" onMatch="ACCEPT" onMismatch="DENY"/>
+        </RollingFile>
+        <RollingFile name="rolling-ops-file" fileName="${sys:catalina.base}/logs/ops.log"
+                     filePattern="${sys:catalina.base}/logs/ops.%d{yyyy-MM-dd}.%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%d{ISO8601} %-5p [%c] (%t) %m%n"/>
+            <DefaultRolloverStrategy/>
+            <Policies>
+                <OnStartupTriggeringPolicy />
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="1 GB"/>
+            </Policies>
+            <DefaultRolloverStrategy>
+                <Delete basePath="${sys:catalina.base}/logs" followLinks="true" maxDepth="1" >
+                    <IfFileName glob="ops.*.log.gz" />
+                    <IfLastModified age="180d" />
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+        <!-- No need to turn this on until we use the Slf4j reporter -->
+        <!--<RollingFile name="rolling-aggregate-metric-file" fileName="${sys:catalina.base}/logs/aggregate-metrics.log" filePattern="${sys:catalina.base}/logs/aggregate-metrics.log.%d{yyyy-MM-dd}"  immediateFlush="false">-->
+        <!--<PatternLayout pattern="%d{ISO8601} %-5p [%c] (%t) %m%n"/>-->
+        <!--<TimeBasedTriggeringPolicy/>-->
+        <!--</RollingFile>-->
+
+        <RollingFile name="rolling-file-client-logs"
+                     fileName="${sys:catalina.base}/logs/symphony-client-logs.log"
+                     filePattern="${sys:catalina.base}/logs/symphony-client-logs.%d{yyyy-MM-dd}.%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%m%n"/>
+            <DefaultRolloverStrategy/>
+            <Policies>
+                <OnStartupTriggeringPolicy />
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="1 GB"/>
+            </Policies>
+            <DefaultRolloverStrategy >
+                <Delete basePath="${sys:catalina.base}/logs" followLinks="true" maxDepth="1" >
+                    <IfFileName glob="symphony-client-logs.*.log.gz" />
+                    <IfLastModified age="180d" />
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+        <RollingFile name="rolling-file-client-events"
+                     fileName="${sys:catalina.base}/logs/symphony-client-events.log"
+                     filePattern="${sys:catalina.base}/logs/symphony-client-events.%d{yyyy-MM-dd}.%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%m%n"/>
+            <DefaultRolloverStrategy/>
+            <Policies>
+                <OnStartupTriggeringPolicy />
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="1 GB"/>
+            </Policies>
+            <DefaultRolloverStrategy>
+                <Delete basePath="${sys:catalina.base}/logs" followLinks="true" maxDepth="1" >
+                    <IfFileName glob="symphony-client-events.*.log.gz" />
+                    <IfLastModified age="180d" />
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+
+        <RollingFile name="rolling-file-msg-logging"
+                     fileName="${sys:catalina.base}/logs/symphony-messaging.log"
+                     filePattern="${sys:catalina.base}/logs/symphony-messaging.%d{yyyy-MM-dd}.%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%m%n"/>
+            <DefaultRolloverStrategy/>
+            <Policies>
+                <OnStartupTriggeringPolicy />
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="1 GB"/>
+            </Policies>
+            <DefaultRolloverStrategy>
+                <Delete basePath="${sys:catalina.base}/logs" followLinks="true" maxDepth="1" >
+                    <IfFileName glob="symphony-messaging.*.log.gz" />
+                    <IfLastModified age="180d" />
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+        <RollingFile name="rolling-file-onprem"
+                     fileName="${sys:catalina.base}/logs/symphony-onprem.log"
+                     filePattern="${sys:catalina.base}/logs/symphony-onprem.%d{yyyy-MM-dd}.%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%d %-5p [%c] (%t) %notEmpty{[Trace ID: %X{X-Trace-Id}]} %m%n"/>
+            <DefaultRolloverStrategy/>
+            <Policies>
+                <OnStartupTriggeringPolicy />
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="1 GB"/>
+            </Policies>
+            <DefaultRolloverStrategy>
+                <Delete basePath="${sys:catalina.base}/logs" followLinks="true" maxDepth="1" >
+                    <IfFileName glob="symphony-onprem.*.log.gz" />
+                    <IfLastModified age="180d" />
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+        <RollingFile name="cecl-server-logs"
+                     fileName="${sys:catalina.base}/logs/symphony-cecl-server.log"
+                     filePattern="${sys:catalina.base}/logs/symphony-cecl-server.%d{yyyy-MM-dd}.%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%d %-5p [%c] (%t) %X{X-Trace-Id} %m%n"/>
+            <DefaultRolloverStrategy/>
+            <Policies>
+                <OnStartupTriggeringPolicy />
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="1 GB"/>
+            </Policies>
+            <DefaultRolloverStrategy>
+                <Delete basePath="${sys:catalina.base}/logs" followLinks="true" maxDepth="1" >
+                    <IfFileName glob="symphony-cecl-server*.log.gz" />
+                    <IfLastModified age="180d" />
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+
+    </Appenders>
+    <Loggers>
+        <AsyncLogger name="ClientLogger-Logs" level="INFO" additivity="false">
+            <AppenderRef ref="rolling-file-client-logs"/>
+        </AsyncLogger>
+        <AsyncLogger name="ClientLogger-Events" level="INFO" additivity="false">
+            <AppenderRef ref="rolling-file-client-events"/>
+        </AsyncLogger>
+        <AsyncLogger name="ServiceLogger-Events" level="INFO" additivity="false">
+            <!--Rely on rolling-file-client-events for now, but creating a separate Logger definition, so we can change output format in future-->
+            <AppenderRef ref="rolling-file-client-events"/>
+        </AsyncLogger>
+        <AsyncLogger name="symphony.messagelog" level="INFO" additivity="false">
+            <AppenderRef ref="rolling-file-msg-logging"/>
+        </AsyncLogger>
+        <AsyncLogger name="symphony.onprem.receiver" level="DEBUG" additivity="false">
+            <AppenderRef ref="rolling-file-onprem"/>
+        </AsyncLogger>
+        <AsyncLogger name="com.symphony" level="INFO" additivity="${sys:log4j2.outputAllToConsole}">
+            <AppenderRef ref="rolling-file"/>
+            <AppenderRef ref="error-rolling-file"/>
+            <AppenderRef ref="rolling-audit-file"/>
+        </AsyncLogger>
+        <AsyncLogger name="com.hazelcast" level="INFO" additivity="${sys:log4j2.outputAllToConsole}">
+            <AppenderRef ref="rolling-file"/>
+        </AsyncLogger>
+        <AsyncLogger name="com.symphony.api.service.local.cecl" level="INFO" additivity="false">
+            <AppenderRef ref="cecl-server-logs"/>
+        </AsyncLogger>
+
+        <AsyncLogger name="rolling-ops-logger" level="INFO"
+                     additivity="${sys:log4j2.outputAllToConsole}">
+            <AppenderRef ref="rolling-ops-file"/>
+        </AsyncLogger>
+        <AsyncLogger name="symphony.debuglog" level="DEBUG" additivity="false">
+            <AppenderRef ref="rolling-file"/>
+        </AsyncLogger>
+        <!-- No need to turn this on until we use the Slf4j reporter -->
+        <!--<AsyncLogger name="rolling-aggregate-metric-logger" level="INFO"-->
+        <!--additivity="${sys:log4j2.outputAllToConsole}">-->
+        <!--<AppenderRef ref="rolling-aggregate-metric-file"/>-->
+        <!--</AsyncLogger>-->
+        <AsyncRoot level="INFO">
+            <AppenderRef ref="console"/>
+            <AppenderRef ref="error-rolling-file"/>
+            <AppenderRef ref="rolling-audit-file"/>
+        </AsyncRoot>
+    </Loggers>
+</Configuration>

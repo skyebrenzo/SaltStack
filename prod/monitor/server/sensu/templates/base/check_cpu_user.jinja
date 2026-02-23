@@ -1,0 +1,4 @@
+{% macro write(check) -%}
+    "{{ check.label }}": {
+    "command": "/etc/sensu/plugins/symphony/check-user-pct-usage-metrics.rb --scheme :::path_prefix:::.:::name:::.os.user_level"
+{% endmacro -%}

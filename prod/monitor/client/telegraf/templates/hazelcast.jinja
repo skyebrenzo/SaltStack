@@ -1,0 +1,16 @@
+{% from 'common/env_vars.sls' import stype, hostname, pod_config -%}
+{% if stype == 'hazelcast' or 'hazelcast' in stype -%}
+    {% from 'common/jolokia.sls' import hazelcast -%}
+
+    {% import "monitor/client/telegraf/templates/base/procstat_body.jinja" as proc -%}
+        {{ proc.write(hazelcast) }}
+
+    {% import "monitor/client/telegraf/templates/base/metrics_header.jinja" as header -%}
+        {{ header.write(hostname, hazelcast) }}
+
+    {% import "monitor/client/telegraf/templates/metrics/jvm_metrics.jinja" as jvm -%}
+        {{ jvm.metrics() }}
+
+    {% import "monitor/client/telegraf/templates/metrics/hazelcast_metrics.jinja" as hz -%}
+      {{ hz.metrics(hostname) }}
+{%  endif -%}

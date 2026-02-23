@@ -1,0 +1,55 @@
+#-------------------------------------------------------------------------------
+# Hadoop Server Group
+#-------------------------------------------------------------------------------
+
+{{ av1_profile_prefix }}_hadoop_master:
+  - {{ hostname_prefix }}-hm:
+      grains:
+        hmaster: {{ hostname_prefix }}-hm
+        hbase_boot: True
+        hslaves:
+          - {{ hostname_prefix }}-hs1
+          - {{ hostname_prefix }}-hs2
+          - {{ hostname_prefix }}-hs3
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+
+{{ av1_profile_prefix }}_hadoop_slave:
+  - {{ hostname_prefix }}-hs1:
+      grains:
+        hmaster: {{ hostname_prefix }}-hm
+        hslaves:
+          - {{ hostname_prefix }}-hs1
+          - {{ hostname_prefix }}-hs2
+          - {{ hostname_prefix }}-hs3
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+  - {{ hostname_prefix }}-hs2:
+      grains:
+        hmaster: {{ hostname_prefix }}-hm
+        hslaves:
+          - {{ hostname_prefix }}-hs1
+          - {{ hostname_prefix }}-hs2
+          - {{ hostname_prefix }}-hs3
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+
+{{ av2_profile_prefix }}_hadoop_slave:
+  - {{ hostname_prefix }}-hs3:
+      grains:
+        hmaster: {{ hostname_prefix }}-hm
+        hslaves:
+          - {{ hostname_prefix }}-hs1
+          - {{ hostname_prefix }}-hs2
+          - {{ hostname_prefix }}-hs3
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+

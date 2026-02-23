@@ -1,0 +1,24 @@
+{% macro contentexport_conf() -%}
+
+{% set cc_mbean_root = "metrics:name=com.symphony.contentexport" %}
+{% set cc_mbean_leafs = ["ceb.MEMORY_HEAP_USED",
+                          "ceb.NUMBER_OF_THREADS",
+                          "ceb.export",
+                          "ceb.exportWithPrefetch",
+                          "serverside.StreamIdsStreamingOutput.GET_ALL_STREAMS_FIRST_BYTE",
+                          "serverside.StreamIdsStreamingOutput.GET_ALL_STREAMS",
+                          "serverside.ContentRecordsStreamHeartbeatOutput.GET_STREAM_RECORDS",
+                          "serverside.ContentRecordsStreamOutput.GET_STREAM_RECORDS"] %}
+
+{% import "monitor/client/telegraf/templates/base/tomcat_base.jinja" as builder -%}
+
+  {% for cc_mbean_leaf in cc_mbean_leafs -%}
+    {% set mbean = cc_mbean_root + "." + cc_mbean_leaf  -%}
+    {% set attr_name = "" -%}
+    {% set mbean_name = "contentexport_" + cc_mbean_leaf %}
+
+      {{ builder.build_conf(mbean_name, mbean, attr_name ) }}
+
+  {% endfor -%}
+
+{% endmacro %}

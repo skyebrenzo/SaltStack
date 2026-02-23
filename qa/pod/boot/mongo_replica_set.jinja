@@ -1,0 +1,5 @@
+rs.initiate()
+{% for mongo in mongo_replicas_list -%}
+rs.add("{{ mongo }}.{{ domain }}")
+{% endfor -%}
+rs.status()

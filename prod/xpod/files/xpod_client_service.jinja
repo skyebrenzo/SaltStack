@@ -1,0 +1,19 @@
+[Unit]
+Description=Xpod Router Client
+After=network.target zookeeper.service hbase.service
+# hadoop.service kafka.service mongod.service elasticsearch.service
+
+[Service]
+User=xpod
+Group=xpod
+SyslogIdentifier=xpodclient
+WorkingDirectory={{ xpod_dir }}
+ExecStart={{ xpod_dir }}/run-xpod-client.sh
+Environment="ZKADDRESS={{ zk_quorum }}" "KEYSTORE={{ keystore }}" "TRUSTSTORE={{ truststore }}" "JMX_PORT={{ jmx_port }}" "HOSTNAME={{ fqdn }}" "KEYSTORE_PASS={{ keystore_pw }}" "TRUSTSTORE_PASS={{ truststore_pw }} -DenableXpodRetry=true"
+Environment="XPOD_CLIENT_OPTS={{ xpod_client_opts or '' }}"
+Environment="XPOD_CLIENT_MAX_DIRECT_MEMORY_SIZE={{ xpod_client_max_direct_mem or '' }}"
+Environment="XPOD_CLIENT_PERM_GEN_SIZE={{ xpod_client_perm_gen or '' }}"
+Environment="ACTIVE_PROFILES={{ xpod_client_profiles or 'client,netty' }}"
+
+[Install]
+WantedBy=multi-user.target

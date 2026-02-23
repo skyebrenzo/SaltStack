@@ -1,0 +1,31 @@
+{% from 'monitor/server/grafana/charts/definition/solr_env_vars.sls' import dashboard -%}
+{ "dashboard":
+ {
+  "annotations": {
+    "list": []
+  },
+  "description": "{{ dashboard.description }}",
+  "editable": true,
+  "gnetId": null,
+  "graphTooltip": 0,
+  "hideControls": false,
+  "id": {{ dashboard.id }},
+  "links": [],
+  {% import "monitor/server/grafana/charts/templates/row.jinja" as row -%}
+  {{ row.graph(dashboard.type) }}
+  "schemaVersion": 14,
+  "style": "dark",
+  "tags": [
+    "supported"
+  ],
+   {% import "monitor/server/grafana/charts/templates/templating.jinja" as templating -%}
+    {{ templating.templatelist(dashboard.type) }}
+  {% include 'monitor/server/grafana/charts/templates/template-json/timepicker.json' %},
+  "time": {"from": "now-6h",
+           "to": "now"},
+  "timezone": "utc",
+  "title": "{{ dashboard.title }}",
+  "version": {{ dashboard.version }}
+ },
+  "overwrite":true,"inputs":[]
+}

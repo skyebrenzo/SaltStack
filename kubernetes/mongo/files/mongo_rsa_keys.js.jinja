@@ -1,0 +1,6 @@
+db.getCollection("users").update(
+    {"username": "harposervice" },
+    {
+      $set: { "authenticationKeys.currentKey": "{{ harposervice_key }}" }
+    }
+);

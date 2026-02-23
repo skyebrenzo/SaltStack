@@ -1,0 +1,40 @@
+{% from 'monitor/datadog/inc.sls' import  min_collection_interval-%}
+{% from 'common/env_vars.sls' import env,pod_env,pod_name %}
+init_config:
+instances:
+
+  - command: "cat /data/hadoop/datadog/hbase_hbck_last"
+    metric_name: hbase.hbck
+    metric_type: gauge
+    min_collection_interval: 900
+
+    tags:
+      - 'service:{{ service_name }}'
+      - 'env:{{ pod_env }}'
+
+  - command: "cat /data/hadoop/datadog/hbase_hbck_last_ts"
+    metric_name: hbase.hbck.lastupdate
+    metric_type : gauge
+    min_collection_interval: 900
+
+    tags:
+      - 'service:{{ service_name }}'
+      - 'env:{{ pod_env }}'
+
+  - command: "cat /data/hadoop/datadog/hdfs_fsck_last"
+    metric_name: hdfs.fsck
+    metric_type: gauge
+    min_collection_interval: 900
+
+    tags:
+      - 'service:{{ service_name }}'
+      - 'env:{{ pod_env }}'
+
+  - command: "cat /data/hadoop/datadog/hdfs_fsck_last_ts"
+    metric_name: hdfs.fsck.lastupdate
+    metric_type : gauge
+    min_collection_interval: 900
+
+    tags:
+      - 'service:{{ service_name }}'
+      - 'env:{{ pod_env }}'

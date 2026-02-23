@@ -1,0 +1,29 @@
+server {
+  listen                *:443 ;
+  
+  gzip             on;
+  gzip_comp_level  2;
+  gzip_min_length  1000;
+  gzip_proxied     expired no-cache no-store private auth;
+  gzip_types       text/plain application/x-javascript text/xml text/css application/xml;
+  client_body_timeout 12;
+  client_header_timeout 12;
+  keepalive_timeout 15;
+  send_timeout 10; 
+  
+  real_ip_header X-Forwarded-For;
+  set_real_ip_from 10.0.0.0/8;
+ 
+  server_name           {{hostname}}.symphony.com;
+  access_log            /data/nginx/log/proxy-access.log;
+  error_log             /data/nginx/log/proxy-error.log;
+
+  ssl on;
+  ssl_protocols  TLSv1 TLSv1.1 TLSv1.2; # Remove SSLv3 & SSLv2 because of security holes!
+  #ssl_ciphers  ALL:!ADH:!EXPORT56:RC4+RSA:+HIGH:+MEDIUM:+LOW:+SSLv2:+EXP;
+  ssl_ciphers 'EECDH+AESGCM:EDH+AESGCM:AES256+EECDH:AES256+EDH'; 
+  ssl_prefer_server_ciphers   on;
+  ssl_certificate /data/nginx/certs/elk-fe.crt;
+  ssl_certificate_key /data/nginx/certs/elk-fe.key;
+  client_max_body_size 25m;
+}

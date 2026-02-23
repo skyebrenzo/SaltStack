@@ -1,0 +1,8 @@
+{% macro build_conf() -%}
+[[inputs.mongodb]]
+  servers = ["mongodb://127.0.0.1:27017"]
+  gather_perdb_stats = false
+  [inputs.mongodb.ssl]
+  enabled = true
+
+{% endmacro -%}

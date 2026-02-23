@@ -1,0 +1,12 @@
+{% macro metrics() -%}
+
+  {% set zookeeper_metrics = [] -%}
+
+  {% import "monitor/client/telegraf/templates/base/zookeeper.jinja" as builder -%}
+  {{ builder.build_conf() }}
+
+  {% import "monitor/client/telegraf/templates/base/metrics_body.jinja" as builder -%}
+  {{ builder.build_conf(zookeeper_metrics, 'zk') }}
+
+
+{%  endmacro -%}

@@ -1,0 +1,9 @@
+{% from 'common/env_vars.sls' import cloud_provider,hostname,domain with context -%}
+
+127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4
+::1         localhost localhost.localdomain localhost6 localhost6.localdomain6
+
+{% for hostip in salt['network.ip_addrs']() -%}
+{{ hostip }}      {{ hostname }}.{{ domain }} {{ hostname }}
+{% endfor -%}
+

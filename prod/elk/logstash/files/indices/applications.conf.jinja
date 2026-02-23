@@ -1,0 +1,109 @@
+input {
+  file {
+    path => ['{{ symphony_log }}']
+    sincedb_path => '/data/logstash/sincedbs/application_logs'
+    type => 'application_logs'
+    start_position => "beginning"
+    add_field => {
+        pod_name => "{{ pod_name }}"
+        pod_id => "{{ pod_eid }}"
+        source => 'livecurrent-wenger'
+    }
+  }
+  file {
+      path => [ '/data/mongo/logs/*', '/data/logs/mongo-backup' ]
+      sincedb_path => '/data/logstash/sincedbs/mongodb'
+      type => 'mongo'
+      codec => plain {
+        charset => "ISO-8859-1"
+      }
+      start_position => "end"
+      exclude => "*.gz"
+      add_field => {
+          pod_name => "{{ pod_name }}"
+          pod_id => "{{ pod_eid }}"
+          source => 'mongo.log'
+      }
+  }
+  file {
+    path => ['{{xpod_log}}']
+    sincedb_path => '/data/logstash/sincedbs/xpod'
+    type => ['xpod']
+    exclude => "*.gz"
+    start_position => "end"
+      codec => multiline {
+      pattern => "^%{TIMESTAMP_ISO8601}"
+      negate => true
+      what => "previous"
+     }
+     add_field => {
+         pod_name => "{{ pod_name }}"
+         pod_id => "{{ pod_eid }}"
+         source => 'xpod'
+     }
+  }
+}
+
+filter {
+  if [type] == "application_logs" {
+    grok {
+      match => ["message" , "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{JAVACLASS:class}\]%{SPACE}%{GREEDYDATA:logmsg}" ]
+
+    }
+  }
+  if "xpod" in [type] {
+    grok {
+      patterns_dir => '/data/logstash/patterns'
+      match => ["message" , ['%{XPODTHREAD}', '%{XPODCAMEL}','%{XPODDROPPED}','%{XPODGENERALKV}']]
+      remove_field => "message"
+    }
+    date {
+      match => ["timestamp","yyyy-MM-dd HH:mm:ss,SSS" ]
+    }
+    if "ClientLogger-Logs" in [class] {
+      kv {
+        source => "logmsgkv"
+        value_split => ":"
+        field_split => ","
+        target => "xpod-conn"
+      }
+    }
+    if "_grokparsefailure" in [tags] {
+      grok {
+        patterns_dir => '/data/logstash/patterns'
+        match => ['message' , "%{XPODGENERAL}"]
+        remove_tag => ["_grokparsefailure"]
+      }
+      date {
+        match => ["timestamp","yyyy-MM-dd HH:mm:ss,SSS" ]
+      }
+    }
+  }
+}
+
+output {
+    if [type] == "mongo" {
+      sqs {
+        access_key_id => "{{logstashv2_sqs_key}}"
+        secret_access_key => "{{logstashv2_sqs_token}}"
+        endpoint => "{{logstashv2_aws_url}}"
+        queue => "{{logstash_mongo_queue}}"
+      }
+    }
+    else if [type] == "xpod" {
+      sqs {
+        access_key_id => "{{logstashv2_sqs_key}}"
+        secret_access_key => "{{logstashv2_sqs_token}}"
+        endpoint => "{{logstashv2_aws_url}}"
+        queue => "{{logstash_xpod_queue}}"
+      }
+    }
+    else {
+      sqs {
+        access_key_id => "{{logstashv2_sqs_key}}"
+        secret_access_key => "{{logstashv2_sqs_token}}"
+        endpoint => "{{logstashv2_aws_url}}"
+        queue => "{{logstash_queue}}"
+      }
+    }
+}

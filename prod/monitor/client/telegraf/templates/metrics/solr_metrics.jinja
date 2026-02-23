@@ -1,0 +1,33 @@
+{% from 'solr/env_vars.sls' import solr_root,core_list,index_searcher,search_handler_id,search_handler_type,cache_handler,fast_cache_handler,index_types,cache_types,fast_cache_types,cache_metrics,search_metrics, solr_pid_file -%}
+
+{% macro metrics() -%}
+  {% set solr_metrics = [] -%}
+
+    {#  need a fake return to get append to work #}
+  {% for core in core_list -%}
+     {% for index_type in index_types -%}
+      {% set fake = solr_metrics.append({ "mbean": "solr/%s*:id=%s,type=searcher" % ( core.name, index_searcher), "name": index_type, "label": "%s_%s" % ( core.label, index_type ) }) -%}
+     {% endfor -%}
+
+     {% for search_metric in search_metrics -%}
+       {% set fake = solr_metrics.append({ "mbean": "solr/%s*:id=%s,type=%s" % ( core.name, search_handler_id, search_handler_type), "name": search_metric, "label": "%s_%s" % ( core.label, search_metric ) }) -%}
+     {% endfor -%}
+
+     {% for cache_type in cache_types -%}
+       {% for cache_metric in cache_metrics -%}
+         {% set fake = solr_metrics.append({ "mbean": "solr/%s*:id=%s,type=%s" % ( core.name, cache_handler, cache_type), "name": cache_metric, "label": "%s_%s_%s" % ( core.label, cache_type, cache_metric ) }) -%}
+      {% endfor -%}
+    {% endfor -%}
+
+  {% for fast_cache_type in fast_cache_types -%}
+      {% for cache_metric in cache_metrics -%}
+        {% set fake = solr_metrics.append({ "mbean": "solr/%s*:id=%s,type=%s" % ( core.name, fast_cache_handler, fast_cache_type), "name": cache_metric, "label": "%s_%s_%s" % ( core.label, fast_cache_type, cache_metric ) }) -%}
+      {% endfor -%}
+  {% endfor -%}
+  {% endfor -%}
+
+  {% import "monitor/client/telegraf/templates/base/metrics_body.jinja" as builder -%}
+  {{ builder.build_conf(solr_metrics, 'solr') }}
+
+{%  endmacro -%}
+

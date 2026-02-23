@@ -1,0 +1,23 @@
+#!/bin/bash
+
+POD=$1
+
+KAFKA_INSTALL_DIR=/opt/kafka
+ZOO_KEEPER={{ zk_quorum }}
+
+$KAFKA_INSTALL_DIR/bin/kafka-topics.sh --create --zookeeper $ZOO_KEEPER --replication-factor {{ repl_factor }} --partitions 1 --topic stats
+$KAFKA_INSTALL_DIR/bin/kafka-topics.sh --create --zookeeper $ZOO_KEEPER --replication-factor {{ repl_factor }} --partitions 1 --topic signal
+$KAFKA_INSTALL_DIR/bin/kafka-topics.sh --create --zookeeper $ZOO_KEEPER --replication-factor {{ repl_factor }} --partitions 1 --topic crossPod
+$KAFKA_INSTALL_DIR/bin/kafka-topics.sh --create --zookeeper $ZOO_KEEPER --replication-factor {{ repl_factor }} --partitions 1 --topic offlineNotice
+$KAFKA_INSTALL_DIR/bin/kafka-topics.sh --create --zookeeper $ZOO_KEEPER --replication-factor {{ repl_factor }} --partitions {{ partitions }} --topic externalMsg
+$KAFKA_INSTALL_DIR/bin/kafka-topics.sh --create --zookeeper $ZOO_KEEPER --replication-factor {{ repl_factor }} --partitions {{ partitions }} --topic interaction
+$KAFKA_INSTALL_DIR/bin/kafka-topics.sh --create --zookeeper $ZOO_KEEPER --replication-factor {{ repl_factor }} --partitions {{ partitions }} --topic internalMsg
+$KAFKA_INSTALL_DIR/bin/kafka-topics.sh --create --zookeeper $ZOO_KEEPER --replication-factor {{ repl_factor }} --partitions {{ partitions }} --topic deliveryReceipt
+$KAFKA_INSTALL_DIR/bin/kafka-topics.sh --create --zookeeper $ZOO_KEEPER --replication-factor {{ repl_factor }} --partitions {{ partitions }} --topic maestroMsg
+$KAFKA_INSTALL_DIR/bin/kafka-topics.sh --create --zookeeper $ZOO_KEEPER --replication-factor {{ repl_factor }} --partitions {{ partitions }} --topic readReceiptMsg
+$KAFKA_INSTALL_DIR/bin/kafka-topics.sh --create --zookeeper $ZOO_KEEPER --replication-factor {{ repl_factor }} --partitions {{ partitions }} --topic triggerEvent
+
+# added for DLP topics
+$KAFKA_INSTALL_DIR/bin/kafka-topics.sh --create --zookeeper $ZOO_KEEPER --replication-factor {{ repl_factor }} --partitions {{ partitions }} --topic dlpInfoStorage
+$KAFKA_INSTALL_DIR/bin/kafka-topics.sh --create --zookeeper $ZOO_KEEPER --replication-factor {{ repl_factor }} --partitions {{ partitions }} --topic dlpViolationStorage
+$KAFKA_INSTALL_DIR/bin/kafka-topics.sh --create --zookeeper $ZOO_KEEPER --replication-factor {{ repl_factor }} --partitions {{ partitions }} --topic dlpViolation

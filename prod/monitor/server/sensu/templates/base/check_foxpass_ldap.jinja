@@ -1,0 +1,4 @@
+{% macro write(check) -%}
+    "{{ check.label }}": {
+      "command": "/etc/sensu/plugins/symphony/check_foxpass_getent.sh"
+{% endmacro -%}

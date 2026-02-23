@@ -1,0 +1,6 @@
+{% from 'monitor/datadog/inc.sls' import  min_collection_interval-%}
+instances:
+    - name: check_dmesg
+      min_collection_interval: {{ min_collection_interval }}
+      tags:
+        - 'service:{{ service_name }}'

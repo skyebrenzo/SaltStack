@@ -1,0 +1,39 @@
+actions:
+  1:
+    action: delete_indices
+    description: >-
+      Delete symphony-client indices older than 2 weeks (based on index name).
+      Ignore the error if the filter does not result in an actionable
+      list of indices (ignore_empty_list) and exit cleanly.
+    options:
+      ignore_empty_list: True
+      continue_if_exception: True
+      disable_action: False
+    filters:
+      - filtertype: pattern
+        kind: regex
+        value: '^(tomcat|xpod|mongo|nginxaccess).*$'
+      - filtertype: space
+        disk_space: 500
+  2:
+    action: delete_indices
+    description: >-
+      Delete indices older than 1 weeks (based on all index).
+      Ignore the error if the filter does not result in an actionable
+      list of indices (ignore_empty_list) and exit cleanly.
+    options:
+      ignore_empty_list: True
+      continue_if_exception: False
+      disable_action: False
+    filters:
+      - filtertype: pattern
+        kind: suffix
+        value: '.*$'
+      - filtertype: age
+        source: name
+        direction: older
+        timestring: '%G.%V'
+        unit: weeks
+        unit_count: 1
+      - filtertype: kibana
+        exclude: True

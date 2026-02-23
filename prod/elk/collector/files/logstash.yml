@@ -1,0 +1,5 @@
+http.host: "0.0.0.0"
+log.level: info
+path.logs: /data/logstash/log
+#pipeline.workers: 2
+#pack.monitoring.enabled: false

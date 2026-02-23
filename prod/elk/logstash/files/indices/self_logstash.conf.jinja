@@ -1,0 +1,39 @@
+input {
+  file {
+    path => [ '/data/logstash/log/logstash*', '/data/curator/curator.log' ]
+    sincedb_path => '/data/logstash/sincedbs/logstash'
+    type => 'logstash'
+    exclude => "*.gz"
+    start_position => "beginning"
+    add_field => {
+        pod_name => "{{ pod_name }}"
+        pod_id => "{{ pod_eid }}"
+        source => 'client-logstash'
+    }
+
+  }
+}
+
+filter {
+  if [type] == "logstash" {
+    grok {
+      patterns_dir => '/data/logstash/patterns'
+      match => ['message', '\{:timestamp=>"%{TIMESTAMP_ISO8601:timestamp}", :message=>"%{DATA:contents}", :level=>:%{LOGLEVEL:loglevel}\}' ]
+    }
+    mutate {
+      gsub => [ "host", "\..*$", "" ]
+      gsub => [ "contents", "\"", "'" ]
+      add_field => { "sensu_msg" => '{"source": "%{host}", "name": "logstash_from-logstash", "output": "%{loglevel}: [%{contents}] at [%{@timestamp}]", "status": 2}' }
+    }
+  }
+}
+
+output {
+    sqs {
+      access_key_id => "{{logstashv2_sqs_key}}"
+      secret_access_key => "{{logstashv2_sqs_token}}"
+      endpoint => "{{logstashv2_aws_url}}"
+      batch_events => 5
+      queue => "{{logstash_queue}}"
+    }
+}

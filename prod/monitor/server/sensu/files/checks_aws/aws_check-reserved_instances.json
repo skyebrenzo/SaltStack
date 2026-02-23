@@ -1,0 +1,14 @@
+{
+	"checks": {
+		"aws_check-reserved-instances": {
+			"command": "/etc/sensu/plugins/symphony/check-reserved-instances.rb -r {{ ec2_region }}",
+			"subscribers": [
+				"monitor-server"
+			],
+			"handlers": [
+				"handler-pagerduty"
+			],
+			"interval": 60
+		}
+	}
+}

@@ -1,0 +1,8 @@
+<source>
+  @type tail
+  format none
+  path /data/mongo/logs/*.log
+  pos_file /var/lib/google-fluentd/pos/mongodb.pos
+  read_from_head true
+  tag "{{ pod_name }}_mongodb.gc"
+</source>

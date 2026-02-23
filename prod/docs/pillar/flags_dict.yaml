@@ -1,0 +1,285 @@
+flags:
+  access_keys:
+    desc: AWS IAM access keys used to generate Zookeeper configs
+  addons_enabled_regex:
+    desc: YAML list of enabled SFE JSON bundle files - should be in regex format used by SED
+  addons_regex:
+    desc: YAML list of all SFE JSON bundle files - should be in regex format used by SED
+  admin_company_id:
+    desc: Company ID used by Mongo bootstrap
+  admin_email:
+    desc: Admin Email used by Mongo bootstrap
+  admin_pw:
+    desc: Admin Password used by Mongo bootstrap
+  admin_users:
+    desc: List of admin users used by Zookeeper config - see maestro:admin.users key
+  all_nodes:
+    desc: List of all Nodes in a POD - used by the salt-cloud generator (e.g. pod.create state) to build the "global" POD map
+  allinone:
+    desc: Used in various states to test for an "All-In-One" node architecture (e.g. entire Symphony stack runs on one node)
+  allinone_ha:
+    desc: Used in various states to test for a Multi-Node POD where each Node runs an "All-In-One" architecture
+  allowed_domains:
+    desc: 'Used in tomcat.config to set the allowed request origin domains (e.g. "-Daccess.control.allow.origin") NOTE: see also: "enable_allowed_domains"'
+  app_metrics:
+    desc: Used in Zookeeper config to set REPLACE_ME_APP_METRICS_ACTIVE_LEVEL
+  avatars_access_key:
+    desc: AWS IAM access key to global Avatar S3 bucket used to generate Zookeeper config - usually set in pod_defaults.sls
+  avatars_secret_key:
+    desc: AWS IAM secret key to global Avatar S3 bucket used to generate Zookeeper config - usually set in pod_defaults.sls
+  base_name:
+    desc: 'OBSOLETE: used a long time ago as the base name for PODs - similar to the current "client_short" grain'
+  cert_pw:
+    desc: 'UNKNOWN: found only in arx-na-prod-km-glb-1.sls - no Salt state uses/references this pillar var'
+  ceservice_pw:
+    desc: Used as the shared key when creating the CESERVICE service account - used in mongo.create_ceservice
+  clean_yum_metadata:
+    desc: Used to run "yum clean metadata" during Symphony Upgrades - this helps to prevent caching issues when switching between yum repos
+  client_event_logging_allowed:
+    desc: Used to enable/disable event collection from the client
+  content_export_user:
+    desc: Used to set the name of the Content Export User in SFE
+  corp:
+    desc: 'This is not a flag, but pillar info data for the old "corp" POD - (see: corp_info.sls)'
+  default_hsm_pw:
+    desc: This is the password for the default HSM JCK file that is packaged in the wenger RPM - used in Zookeeper config
+  default_keymanager_pw:
+    desc: This is the default keymanager password (set in pod_defaults.sls) in case the keymanager password is not specified in the PODs pillar config file
+  default_relay_entity_key:
+    desc: This is the default relay entity key - used in Zookeeper config
+  dir:
+    desc: Used to set configs for ElasticSearch for Ensemble
+  dir_admin_pw:
+    desc: Used to set Ensemble admin password
+  dir_api_key:
+    desc: Used in Zookeeper config to set Ensemble client API key
+  dir_base_uri:
+    desc: Used in Zookeeper config to set Ensemble Directory server URL
+  dir_client_read_timeout:
+    desc: Used in Zookeeper config to set Ensemble read timeout
+  dir_client_connections_total:
+    desc: Used in Zookeeper config to set Ensemble max client connections total
+  dir_client_connections_per_route:
+    desc: Used in Zookeeper config to set Ensemble max client connections per route
+  user_connections_pending_outgoing_limit:
+    desc: Used in Zookeeper config to limit max outgoing pending userConnections of a user or bot -1 means no limit
+  dir_rapi_log_level:
+    desc: Used in Ensemble config to set RAPI log level
+  dir_rapi_vers:
+    desc: Used in Ensemble config to set RAPI vers
+  dir_repo:
+    desc: Used to set Ensemble Yum Repo
+  dir_root_pw:
+    desc: used in Ensemble config to set/use bind password
+  dir_util_vers:
+    desc: Used in Ensemble config to set Utilities vers
+  disable_ses_vmargs:
+    desc: 'OBSOLETE: only found in gs-na-prod-chat-glb-2.sls - not used/found in any State or Jinja files as of 5/17/2016'
+  enable_allowed_domains:
+    desc: 'Used to set the "-Denable.allowed.domains" Tomcat Environment Flag (as of 5/17/2016 this is set to false for: BK,CDEL,CS,DB)'
+  enable_analytics:
+    desc: Used to set the REPLACE_ME_ENABLE_ANALYTICS flag in SFE
+  enable_applications:
+    desc: Used to set the REPLACE_ME_ENABLE_APPLICATIONS flag in SFE
+  enable_email_notifications:
+    desc: Used to set the REPLACE_ME_ENABLE_EMAIL_NOTIFICATIONS flag in SFE
+  enable_encrypted_media:
+    desc: Used to set the REPLACE_ME_ENABLE_ENCRYPTED_MEDIA_FIELD flag in SFE
+  enable_ib_exception_workflow:
+    desc: Used to set the REPLACE_ME_ENABLE_IB_EXCEPTION_WORKFLOW flag in SFE
+  enable_optimal_performance:
+    desc: Used to set the REPLACE_ME_ENABLE_OPTIMAL_PERFORMANCE flag in SFE
+  enable_presence_picker:
+    desc: Used to set the REPLACE_ME_ENABLE_PRESENCE_PICKER flag in SFE
+  enable_read_only_chat:
+    desc: Used to set the REPLACE_ME_ENABLE_READ_ONLY_CHAT flag in SFE
+  enable_self_serve:
+    desc: Used to set the REPLACE_ME_ENABLE_SELF_SERVE flag in SFE
+  es_heap_size:
+    desc: Used in the ElasticSearch config states to set the heap size
+  eula:
+    desc: Used in Mongo Bootstrap to set/load the EULA text
+  exclude_messages_in_conversations_api:
+    desc: Used to set the REPLACE_ME_EXCLUDE_MESSAGES_IN_CONVERSATIONS_API flag in SFE
+  file_sharing_disclaimer:
+    desc: Used in Zookeeper config to set the "webcontroller:fileSharingDisclaimerRequired" key
+  firehose_host:
+    desc: Used in NGINX config to set the correct redirect to a designated/dedicated FireHose Host in a POD
+  fs_devices:
+    desc: Used to set non-standard /data (or multi-volumes) devices list - set as a list of maps - see fs.cryptsetup2.sls state file
+  full_name:
+    desc: 'OBSOLETE: used a long time ago as the full name for PODs - similar to the current "pod_name" grain'
+  global_avatar_bucket:
+    desc: Used to specify the Global S3 bucket for storing Avatars
+  ha_namenode:
+    desc: Used in Hadoop/HBase config states to test for High Availability configurations
+  ha_nn1:
+    desc: Used in Hadoop/HBase config states to specify the first NameNode
+  ha_nn2:
+    desc: Used in Hadoop/HBase config states to specify the second NameNode
+  hbase_heap_size:
+    desc: Used in HBase config states to specify HBASE_HEAPSIZE
+  hostname_vers:
+    desc: Used in to handle old hostname formats used in older PODs - as of 5/17/2016 we've had 4 types (versions) of hostnames and looks like people want yet another version - see common/env_vars.sls
+  hslaves:
+    desc: Used in Hadoop/HBase config to set slaves list - normally references the hslaves grain - but, for initial setup of large global PODs, you can skip grains and use pillars instead
+  hsm_pw:
+    desc: Used to specify the HSM JCK password - used in Zookeeper config - initially setup by pod_config.py
+  hsm_type:
+    desc: Used to specify the HSM Type (e.g. "default" or "standard") - default is pre-generated "dev" HSM - standard is our "normal" Soft HSM JCK file generated on the Salt Master using wenger
+  hz_client_only:
+    desc: Used in Tomcat config to specify this Node should run as a Hazelcast client only - used in PODs that run dedicated Hazelcast clusters (e.g. GS or BLK)
+  hz_vers:
+    desc: 'Used in Hazelcast server install/config (see: symphony/install_hzserver.sls)'
+  ib_store_type:
+    desc: 'Used in Zookeeper config to specify InfoBarrier Store type (see: "infobarrier:store.type" key)'
+  install_keymanager:
+    desc: Used to install the Keymanager (e.g. relay + keyauth) - set to "False" for PODs using on-prem Keymanagers
+  jwt_pem_private:
+    desc: Used in Zookeeper config to set the "jwt:private" key - looks like JWT means Java Web Token?
+  jwt_pem_public:
+    desc: Used in Zookeeper config to set the "jwt:public" key - looks like JWT means Java Web Token?
+  kafka_jmx_port:
+    desc: Used in Kafka config state to set the JMX monitoring port
+  keymanager_pw:
+    desc: Used in Zookeeper config to set the "relay:secret" key
+  keystore_pw:
+    desc: 'Used in pod_configs.sls to set the default SSL keystore password used for Tomcat and Hadoop (see: hadoop_config, solr/config, tomcat/config, zk/config_gen)'
+  legacy_es_elb_clustername:
+    desc: 'LEGACY: prevent breakage of older PODs that used ELB name as the ElasticSearch cluster name - newer PODs use full "pod_name" - (see: elk/elasticsearch.sls and zk/config_gen.sls)'
+  legacy_s3_bucket:
+    desc: 'LEGACY: prevent breakage of older PODs that used various forms of old names as S3 buckets - (see: zk/config_gen.sls)'
+  local_etc_hosts:
+    desc: 'UTILITY: allows setting of entries in /etc/hosts file for any Nodes in the POD - (see: ./dns/local_etc_hosts.sls)'
+  marketo_client_id:
+    desc: Used in Zookeeper config to setup Marketo tracking - usually set in pod_defaults.sls
+  marketo_client_secret:
+    desc: Used in Zookeeper config to setup Marketo tracking - usually set in pod_defaults.sls
+  marketo_client_uri:
+    desc: Used in Zookeeper config to setup Marketo tracking - usually set in pod_defaults.sls
+  markit:
+    desc: 'This is not a flag, but pillar info data for the old "markit" POD - (see: markit_info.sls)'
+  master:
+    desc: 'This is not a flag, but pillar info data for the old "master" POD - (see: master_info.sls)'
+  mock_directory:
+    desc: 'Used in Tomcat config to set the "-DmockDirectory" and "-Ddisable.connectionsVerification" flags - (see: tomcat/files/environment.jinja)'
+  mon_graphite_uri:
+    desc: Used in Zookeeper config to set REPLACE_ME_MON_GRAPHITE_URI
+  mon_statsd_uri:
+    desc: Used in Zookeeper config to set REPLACE_ME_MON_STATSD_URI
+  mongo_nodes:
+    desc: List of all Mongo Nodes in a POD - used by the salt-cloud generator (e.g. pod.create state) to build the "global" POD map
+  mysql_pw:
+    desc: 'UNKNOWN: only found in sym-infra-prod-chat-glb-1.sls - no states or jinja files seem to use this pillar value'
+  pod_eid:
+    desc: PODs External ID - used in various places (e.g. mongo bootstrap, zk config, salt-cloud generator, etc.)
+  pod_id:
+    desc: PODs Internal ID - used in various places (e.g. mongo bootstrap, zk config, salt-cloud generator, sfe config etc.)
+  pod_region:
+    desc: PODs Region - used in various places (e.g. us-east-1)
+  pod_type:
+    desc: PODs Type - used in various places (e.g. chat)
+  provider:
+    desc: 'PODs Provider (e.g. AWS) - used in conjunction with provider_services to set S3/SES/SQS services info - (see: ./common/provider_vmargs.sls)'
+  provider_services:
+    desc: 'Used in conjuction with provider to set S3/SES/SQS services info - (see: ./common/provider_vmargs.sls)'
+  public_pod:
+    desc: 'Used in various places to specify PODs operation as a Publicly available POD - (see: symphony/config_sfe.sls, zk/config_gen.sls)'
+  pubnub_publish_key:
+    desc: Used to set PubNub (push notifications?) configs - used in Mongo Bootstrap and some release states
+  pubnub_subscribe_key:
+    desc: Used to set PubNub (push notifications?) configs - used in Mongo Bootstrap and some release states
+  qjm_nodes:
+    desc: Used in Hadoop config to set the list of Journal Nodes to use when the Hadoop cluster is operating in a HA NameNode configuration
+  region:
+    desc: 'OBSOLETE: - this pillar flag is largely obsolete and not used - we usually use "pod_region" in the grain'
+  relay_entity_key:
+    desc: Used in Zookeeper config to set the "relay:entityKey" key
+  remediation_host:
+    desc: Used in NGINX config to set the correct redirect to a designated/dedicated Remediation Host in a POD
+  retention:
+    desc: 'OBSOLETE?: set in pod_defaults.sls to set users/passwords for Retentions ftp_admin, ftp_user - these may be the internal (Node-to-Node) ftp users'
+  retention_format:
+    desc: used in Zookeeper config to set the PODs Context Export format (e.g. Actiance)
+  salt_data_dir:
+    desc: Used to specify the location of the Salt Masters data directory - specifically, the physical location of the "_a_binaries" directory - usually for "write" purposes
+  salt_masters:
+    desc: Used to specify the IP address of this Salt Master - used by the salt-cloud generator state (pod.create) to build a "providers" file with correct IP address back to this Salt Master
+  sbe_install_latest:
+    desc: 'SYMPHONY: used to specify installation of the latest Symphony Backend RPMs from the Yum Repo'
+  sbe_repo:
+    desc: 'SYMPHONY: used to specify the Yum Repo to install Symphony Backend RPMs from'
+  sbe_vers:
+    desc: 'SYMPHONY: used to specify the RPM version to install - can use partial wildcards'
+  sensu_api_pw:
+    desc: 'Used in the Monitor Server config state to setup Sensu - (see: ./monitor-server/files/api.jinja and ./monitor-server/files/uchiwa.jinja)'
+  sensu_pw:
+    desc: 'Used in the Monitor Server and Client config states to setup Sensu - (see: ./monitor-server/files/rabbitmq.jinja and ./monitoring/files/rabbitmq.jinja)'
+  service_mongo_vers:
+    desc: Used to specify the Mongo RPM version to install - can use partial wildcards
+  service_tomcat_vers:
+    desc: Used to specify the Tomcat RPM version to install - can use partial wildcards
+  service_zookeeper_vers:
+      desc: Used to specify the Zookeeper RPM version to install - can use partial wildcards
+  ses_vmargs:
+    desc: 'OBSOLETE: temporary flag used in APAC PODs to set SES services to us-west-2 - see common/provider_vmargs.sls state'
+  sfe_admin_vers:
+    desc: 'SYMPHONY: used to specify the RPM version to install - can use partial wildcards'
+  sfe_client_vers:
+    desc: 'SYMPHONY: used to specify the RPM version to install - can use partial wildcards'
+  sfe_default_theme:
+    desc: 'SYMPHONY: used to configure a PODs default theme - (see: ./symphony/config_sfe.sls)'
+  sfe_install_latest:
+    desc: 'SYMPHONY: used to specify installation of the latest Symphony Frontend RPMs from the Yum Repo'
+  sfe_login_vers:
+    desc: 'SYMPHONY: used to specify the RPM version to install - can use partial wildcards'
+  sfe_repo:
+    desc: 'SYMPHONY: used to specify the Yum Repo to install Symphony Frontend RPMs from'
+  slave_presence:
+    desc: Used in Zookeeper config to set REPLACE_ME_SLAVE_PRESENCE
+  solr_max_heap_size:
+    desc: 'Used in Solar config state to set max heap size - (see: ./solr/config.sls currently defaults to 1400m)'
+  solr_min_heap_size:
+    desc: 'Used in Solar config state to set min heap size - (see: ./solr/config.sls currently defaults to 1400m)'
+  ssh_interface:
+    desc: Used by salt-cloud generator state (pod.create) to specify this Salt Master should use the "public" or "private_ips" network IP of the minion to ssh into and bootstrap/install salt
+  truststore_pw:
+    desc: 'Used in pod_configs.sls to set the default SSL truststore password used for Tomcat and Hadoop (see: hadoop_config, solr/config, tomcat/config, zk/config_gen)'
+  twilio_account_sid:
+    desc: Used in the Zookeeper config to setup Twilo - This is used for the 2 Factor Auth for the Public POD
+  twilio_auth_token:
+    desc: Used in the Zookeeper config to setup Twilo - This is used for the 2 Factor Auth for the Public POD
+  twilio_number:
+    desc: Used in the Zookeeper config to setup Twilo - This is used for the 2 Factor Auth for the Public POD
+  twilio_messaging_sid:
+    desc: Used in the Zookeeper config to setup Twilo - This is used as alternative to twilio_number for widely supported countries for the 2 Factor Auth for the Public POD
+  twitter_pw:
+    desc: 'OBSOLETE?: Used in Mongo Bootstrap to setup Twitter feed - I think this is obsoleted now'
+  vanity_name:
+    desc: Used in various places to set the URL to this PODs running Symphony webapp - specifically the DNS CNAME to the ELB (either internal and external)
+  vers_major:
+    desc: 'SYMPHONY: used to 1) look up the list of webapps/webclients in /srv/pillar/prod/symphony.sls 2) set the ServiceConfiguration version in Zookeeper'
+  vers_minor:
+    desc: 'SYMPHONY: used to 1) look up the list of webapps/webclients in /srv/pillar/prod/symphony.sls 2) set the ServiceConfiguration version in Zookeeper'
+  vers_patch:
+    desc: 'SYMPHONY: used to 1) look up the list of webapps/webclients in /srv/pillar/prod/symphony.sls 2) set the ServiceConfiguration version in Zookeeper'
+  webrtc_alias_apikey:
+    desc: 'Used to setup Symphony Screen Share using WebRTC - (see: ./release/config_webrtc.sls)'
+  webrtc_base_url:
+    desc: 'Used to setup Symphony Screen Share using WebRTC - (see: ./release/config_webrtc.sls)'
+  webrtc_group_alias_apikey:
+    desc: 'Used to setup Symphony Screen Share using WebRTC - (see: ./release/config_webrtc.sls)'
+  webrtc_password:
+    desc: 'Used to setup Symphony Screen Share using WebRTC - (see: ./release/config_webrtc.sls)'
+  webrtc_user:
+    desc: 'Used to setup Symphony Screen Share using WebRTC - (see: ./release/config_webrtc.sls)'
+  webrtc_signaling_appid:
+    desc: 'Used to setup Symphony Screen Share using WebRTC - (see: ./release/config_webrtc.sls)'
+  webrtc_signaling_secret:
+    desc: 'Used to setup Symphony Screen Share using WebRTC - (see: ./release/config_webrtc.sls)'
+  xpod_search:
+    desc: Used to set the REPLACE_ME_X_POD_SEARCH flag in SFE
+  xpod_servers:
+    desc: 'Used to set the list of XPOD servers - (see: ./xpod/config.sls and ./zk/config_gen.sls)'
+  zookeepers:
+    desc: List of all Zookeeper Nodes in a POD - settable in pillars, but usually overridden from the grains

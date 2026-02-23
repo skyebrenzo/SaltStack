@@ -1,0 +1,71 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval,pod_region,pod_topology,pod_id,vanity_name,cloudprovider,target_group %}
+{% from 'common/env_vars.sls' import env,pod_env,pod_name %}
+
+## All options defined here are available to all instances.
+#
+init_config:
+
+instances:
+    - name: nginx-port-check
+      url: localhost
+      port: 443
+      min_collection_interval: {{ min_collection_interval }}
+      tags:
+       - 'podID:{{ pod_id }}'
+       - 'vanityname:{{ vanity_name }}.symphony.com'
+       - 'env:{{ pod_env }}'
+       - 'pod_region:{{ pod_region }}'
+       - 'service_name:nginx'
+       - 'ingressType:internal'
+       - 'podTopology:{{ pod_topology }}'
+       - 'cloud_provider:{{ cloudprovider }}'
+       - 'podName:{{ pod_name }}'
+       - 'pod_tier:{{ target_group }}'       
+
+    - name: tomcat-port-check
+      url: localhost
+      port: 8443
+      min_collection_interval: {{ min_collection_interval }}
+      tags:
+       - 'podID:{{ pod_id }}'
+       - 'vanityname:{{ vanity_name }}.symphony.com'
+       - 'env:{{ pod_env }}'
+       - 'pod_region:{{ pod_region }}'
+       - 'service_name:tomcat'
+       - 'ingressType:internal'
+       - 'podTopology:{{ pod_topology }}'
+       - 'cloud_provider:{{ cloudprovider }}'
+       - 'podName:{{ pod_name }}'
+       - 'pod_tier:{{ target_group }}'
+
+    - name: tomcat-api-port-check
+      url: localhost
+      port: 8444
+      min_collection_interval: {{ min_collection_interval }}
+      tags:
+       - 'podID:{{ pod_id }}'
+       - 'vanityname:{{ vanity_name }}.symphony.com'
+       - 'env:{{ pod_env }}'
+       - 'pod_region:{{ pod_region }}'
+       - 'service_name:tomcat-api'
+       - 'ingressType:internal'
+       - 'podTopology:{{ pod_topology }}'
+       - 'cloud_provider:{{ cloudprovider }}'
+       - 'podName:{{ pod_name }}'
+       - 'pod_tier:{{ target_group }}'  
+
+    - name: internal-elb-check
+      url: {{ vanity_name }}.symphony.com
+      port: 443
+      min_collection_interval: {{ min_collection_interval }}
+      tags:
+       - 'podID:{{ pod_id }}'
+       - 'vanityname:{{ vanity_name }}.symphony.com'
+       - 'env:{{ pod_env }}'
+       - 'pod_region:{{ pod_region }}'
+       - 'service_name:internal-elb'
+       - 'ingressType:internal'
+       - 'podTopology:{{ pod_topology }}'
+       - 'cloud_provider:{{ cloudprovider }}'
+       - 'podName:{{ pod_name }}'
+       - 'pod_tier:{{ target_group }}'

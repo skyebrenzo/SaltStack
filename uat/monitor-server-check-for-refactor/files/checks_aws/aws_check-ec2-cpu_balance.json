@@ -1,0 +1,14 @@
+{
+	"checks": {
+		"aws_check-ec2-cpu_balance": {
+			"command": "check-ec2-cpu_balance.rb -r {{ ec2_region }} -c 20 -w 40",
+			"subscribers": [
+				"monitor-server"
+			],
+			"handlers": [
+				"pagerduty"
+			],
+			"interval": 60
+		}
+	}
+}

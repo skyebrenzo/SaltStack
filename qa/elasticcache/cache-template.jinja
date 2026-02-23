@@ -1,0 +1,20 @@
+vpc_id = "{{vpc_id}}"
+subnets = "{{vpc_subnet}}"
+#consul_token
+#consul_key
+at_rest_encryption_enabled = "true"
+#dynamically generated token 16 chars
+auth_token = "{{ auth_token }}"
+cluster_size = "2"
+security_groups = "{{allow_vpc}}"
+instance_type = "cache.t2.micro"
+
+engine_version = "4.0.10"
+
+alarm_cpu_threshold_percent = "{{sensu_threshold_cpu}}"
+
+alarm_memory_threshold_bytes = "{{sensu_threshold_memory}}"
+
+apply_immediately = "false"
+
+availability_zones = "{{vpc_subnet_zone}}"

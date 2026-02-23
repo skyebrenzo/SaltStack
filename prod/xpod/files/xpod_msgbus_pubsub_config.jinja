@@ -1,0 +1,23 @@
+{% from 'common/env_vars.sls' import pod_defaults %}
+{% set xpod_namespace = salt['pillar.get'](pod_defaults + ':xpod_namespace') %}
+{% set xpod_pubsub_project_id = salt['pillar.get'](pod_defaults + ':xpod_pubsub_project_id') %}
+{% set xpod_pubsub_private_key = salt['pillar.get'](pod_defaults + ':xpod_pubsub_private_key') %}
+{% set xpod_pubsub_encryption_key = salt['pillar.get'](pod_defaults + ':xpod_pubsub_encryption_key') %}
+{% set xpod_pubsub_client_email = salt['pillar.get'](pod_defaults + ':xpod_pubsub_client_email') %}
+{
+    "xpod.managedrouter.meta.provider": "google",
+    "xpod.managedrouter.google.client_email": "{{ xpod_pubsub_client_email }}",
+    "xpod.managedrouter.meta.className": "com.symphony.messaging.impl.googlepubsub.GoogleMessageBroker",
+    "xpod.managedrouter.meta.namespace": "{{ xpod_namespace }}",
+    "xpod.managedrouter.google.project_id": "{{ xpod_pubsub_project_id }}",
+    "xpod.managedrouter.google.private_key": "{{ xpod_pubsub_private_key }}",
+    "xpod.managedrouter.google.application_name": "xpod",
+    "xpod.managedrouter.google.useEncryption": "true",
+    "xpod.managedrouter.google.encryption.key": "{{ xpod_pubsub_encryption_key }}",
+    "xpod.managedrouter.google.dead_letter_queue_threshold": 259200000,
+    "xpod.managedrouter.google.ack_deadline": 10,
+    "xpod.managedrouter.google.error_ack_deadline": 600,
+    "xpod.managedrouter.google.batchMessageRequestSize": 100,
+    "xpod.managedrouter.google.shortPollingWaitTimeInterval": 1000,
+    "infobarrier.store.type": "SINGLE"
+}

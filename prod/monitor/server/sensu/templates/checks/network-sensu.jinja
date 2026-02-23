@@ -1,0 +1,37 @@
+{% set common = { "category" : "network", "priority" : "0", "interval": 60, "levels": {
+  "1": [
+    { "name": "latency", "type": "ping", "host": ":::address:::" , "groups": [ "all" ] }
+   ],
+   "2": [
+     { "name": "dns", "type": "dns", "domain": "directory.symphony.com", "groups": [ "dnsforwarder" ] }
+   ],
+   "3": [
+     { "name": "vpn_process_check", "type": "process", "pid": "/var/run/starter.charon.pid", "crit_under":"1", "groups": [ "strongswan" ] }
+   ],
+   "4": [
+   ],
+   "5": [
+    { "name": "vpn_ping_aws_dev_dir1", "type": "ping", "host": "infra-dev-ause1-ensrapi1", "groups": [ "vpn_ping_aws_dev_dir1" ],"handler_type": "handler-logger" },
+    { "name": "vpn_ping_aws_dev_mysql1", "type": "ping", "host": "infra-dev-ause1-mysql1", "groups": [ "vpn_ping_aws_dev_mysql1" ], "handler_type": "handler-logger" },
+    { "name": "vpn_ping_aws_dev_repo", "type": "ping", "host": "infra-repo-dev", "groups": [ "vpn_ping_aws_dev_repo" ] , "handler_type": "handler-logger" },
+    { "name": "vpn_ping_aws_dev_salt1", "type": "ping", "host": "dev-salt1", "groups": [ "vpn_ping_aws_dev_salt1" ], "handler_type": "handler-logger" },
+    { "name": "vpn_ping_aws_dev_xpod1", "type": "ping", "host": "sym-infra-dev-ause1-xpod1", "groups": [ "vpn_ping_aws_dev_xpod1" ], "handler_type": "handler-logger" },
+    { "name": "vpn_ping_aws_prod_dir1", "type": "ping", "host": "infra-prod-ause1-ensrapi1", "groups": [ "vpn_ping_aws_prod_dir1" ] , "handler_type": "handler-logger"},
+    { "name": "vpn_ping_aws_prod_salt1", "type": "ping", "host": "prod-salt1", "groups": [ "vpn_ping_aws_prod_salt1" ],"handler_type": "handler-logger" },
+    { "name": "vpn_ping_aws_prod_xpod1", "type": "ping", "host": "infra-prod-ause1-xpod1", "groups": [ "vpn_ping_aws_prod_xpod1" ],"handler_type": "handler-logger" },
+    { "name": "vpn_ping_aws_qa_dir1", "type": "ping", "host": "infra-qa-ause1-ensrapi1", "groups": [ "vpn_ping_aws_qa_dir1" ],"handler_type": "handler-logger" },
+    { "name": "vpn_ping_aws_qa_salt1", "type": "ping", "host": "qa-salt1", "groups": [ "vpn_ping_aws_qa_salt1" ],"handler_type": "handler-logger" },
+    { "name": "vpn_ping_aws_qa_xpod1", "type": "ping", "host": "infra-qa-ause1-xpod1", "groups": [ "vpn_ping_aws_qa_xpod1" ],"handler_type": "handler-logger" },
+    { "name": "vpn_ping_aws_uat_dir1", "type": "ping", "host": "sym-infra-uat-ause1-ensrapi1", "groups": [ "vpn_ping_aws_uat_dir1" ],"handler_type": "handler-logger" },
+    { "name": "vpn_ping_aws_uat_salt1", "type": "ping", "host": "uat-salt2", "groups": [ "vpn_ping_aws_uat_salt1" ],"handler_type": "handler-logger" },
+    { "name": "vpn_ping_aws_uat_xpod1", "type": "ping", "host": "sym-infra-uat-ause1-xpod1", "groups": [ "vpn_ping_aws_uat_xpod1" ],"handler_type": "handler-logger" },
+    { "name": "vpn_ping_gce_dev_salt1", "type": "ping", "host": "gce-dev-salt1", "groups": [ "vpn_ping_gce_dev_salt1" ],"handler_type": "handler-logger" },
+    { "name": "vpn_ping_gce_prod_salt1", "type": "ping", "host": "gce-prod-salt1", "groups": [ "vpn_ping_gce_prod_salt1" ],"handler_type": "handler-logger" },
+    { "name": "vpn_ping_gce_qa_salt1", "type": "ping", "host": "gce-qa-salt1", "groups": [ "vpn_ping_gce_qa_salt1" ],"handler_type": "handler-logger" },
+    { "name": "vpn_ping_gce_stage_salt1", "type": "ping", "host": "gce-stage-salt1", "groups": [ "vpn_ping_gce_stage_salt1" ],"handler_type": "handler-logger" },
+    { "name": "vpn_ping_gce_uat_salt1", "type": "ping", "host": "gce-uat-salt1", "groups": [ "vpn_ping_gce_uat_salt1" ],"handler_type": "handler-logger" }        
+   ]
+}} -%}
+
+{% import 'monitor/server/sensu/templates/checks/all_checks.jinja' as all_checks -%}
+{{ all_checks.write(common) }}

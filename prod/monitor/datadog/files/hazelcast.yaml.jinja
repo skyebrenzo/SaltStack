@@ -1,0 +1,29 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval -%}
+{% import "monitor/datadog/files/templates/base.jinja" as header -%}
+{% import "monitor/datadog/files/templates/jmx_metrics.jinja" as builder -%}
+
+
+    {{ header.write(hostname,jmx_port,service_name,min_collection_interval) }}
+{# Add the required mbeans below #}
+{% set hz_cache_mbean = ["javax.cache:type=CacheStatistics,CacheManager=hazelcast,Cache=symphonySession",
+                         "javax.cache:type=CacheStatistics,CacheManager=hazelcast,Cache=threads",
+                         "javax.cache:type=CacheStatistics,CacheManager=hazelcast,Cache=maestrouser",
+                         "javax.cache:type=CacheStatistics,CacheManager=hazelcast,Cache=disclaimerInsertionMap",
+                         "javax.cache:type=CacheStatistics,CacheManager=hazelcast,Cache=superUserthreads",
+                         "javax.cache:type=CacheStatistics,CacheManager=hazelcast,Cache=appCentralApps"] %}
+  {# Add the required attributes below #}
+  {%  set hz_cache_attrs = [
+    { "name": "AverageGetTime", "label":  "average_get_time","type": "gauge" },
+    { "name": "AveragePutTime", "label":  "average_put_time","type": "gauge" },
+    { "name": "CacheGets", "label":  "cache_gets","type": "gauge" },
+    { "name": "CacheHitPercentage", "label":  "cache_hits_percentage","type": "gauge" },
+    { "name": "CacheMisses", "label":  "cache_misses","type": "gauge" },
+    { "name": "CacheMissPercentage", "label":  "cache_miss_percentage","type": "gauge" },
+    { "name": "CachePuts", "label":  "cache_puts","type": "gauge" },
+  ] %}
+init_config:
+  is_jmx: true
+  new_gc_metrics: true
+  collect_default_metrics: true
+  conf:
+    {{ builder.write(hz_cache_mbean,service_name,'javax.cache',hz_cache_attrs) }}

@@ -1,0 +1,61 @@
+input {
+ pipeline {
+   address => "mongo"
+ }
+}
+filter {
+  if "mongo" == [pipeline] {
+    grok {
+        match => ["message" , "^%{TIMESTAMP_ISO8601:timestamp} (?m)%{GREEDYDATA:event} \[conn%{NUMBER:connection}\] %{SPACE}%{WORD:command} %{NOTSPACE:database} %{WORD}: %{WORD} \{ %{GREEDYDATA:statement} \} %{NOTSPACE:elapsedTime}ms$",
+                  "message", "^%{TIMESTAMP_ISO8601:timestamp}(?m)%{GREEDYDATA:event}%{SPACE}\[%{DATA:component}\] %{GREEDYDATA:mongomsg}$"
+        ]
+    }
+    date {
+      match => [ "timestamp", "ISO8601" ]
+    }
+
+    if "initandlisten" in [component] {
+      grok {
+        match => ["mongomsg", "%{DATA} %{IP}:%{POSINT} #%{NUMBER:total_conn} \(%{NUMBER:active_conn_count}%{SPACE}connections now open\)"]
+      }
+      mutate {
+        convert => {"active_conn_count" => "integer"}
+        convert => {"total_conn" => "integer"}
+      }
+    }
+    if [statement] {
+      mutate {
+        convert => {"connection" => "integer"}
+        convert => {"elapsedTime" => "integer"}
+        convert => {"nscanned" => "integer"}
+        convert => {"nscannedObjects" => "integer"}
+      }
+    }
+  }
+  ruby {
+    code => "event.set('epoch', event.get('@timestamp').to_f.to_s)"
+  }
+}
+output {
+  elasticsearch {
+    hosts => ['{{elastic_cloud_url}}']
+    index => "%{type}-%{+xxxx.ww}"
+    manage_template => true
+    template_name => "bulk-template"
+    template => "{{ template_dir }}bulk-template.json"
+    template_overwrite => true
+  }
+  http {
+    http_method => "post"
+    url => "https://http-inputs-symphony.splunkcloud.com:443/services/collector"
+    headers => ["Authorization", "Splunk {{splunk_hec_token_mongo}}"]
+    mapping => {
+      "time" => "%{epoch}"
+      "host" => "%{host[name]}"
+      "event" => "%{message}"
+      "fields" => {
+        "pod_name" => "%{pod_name}"
+      }
+    }
+  }
+}

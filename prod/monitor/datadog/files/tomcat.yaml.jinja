@@ -1,0 +1,10 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval %}
+{% import "monitor/datadog/files/templates/base.jinja" as header -%}
+{% import "monitor/datadog/files/tomcat_forwarder_metrics.jinja" as forwarder -%}
+    {{ header.write(hostname,jmx_port,service_name,min_collection_interval) }}
+init_config:
+  collect_default_metrics: true
+  is_jmx: true
+  new_gc_metrics: true
+  conf:
+    {{ forwarder.forwarder_conf() }}

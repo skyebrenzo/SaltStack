@@ -1,0 +1,27 @@
+{% from 'common/env_vars.sls' import hostname,pod_config,pod_defaults,stype,env -%}
+{% set warning_level = 1 -%}
+{% if env =='uat'  -%}
+{% set warning_level= 0 -%}
+{% endif -%}
+{% set internet_blocked = salt['pillar.get'](pod_config + ':internet_blocked', False) %}
+{%if internet_blocked == True %}
+{
+  "checks": {
+    "aws_elb_status": {
+      "command": "/etc/sensu/plugins/symphony/check-elb-profile.py --prof_name=:::profile_name::: --loadbalancer=:::internal_elb::: --region=:::ec2_region::: --warningcount={{ warning_level }}",
+      "subscribers": [ "aws" ],
+      "interval": 60
+    }
+  }
+}
+{% else %}
+{
+  "checks": {
+    "aws_elb_status": {
+      "command": "/etc/sensu/plugins/symphony/check-elb-profile.py --prof_name=:::profile_name::: --loadbalancer=:::elb_external::: --region=:::ec2_region::: --warningcount={{ warning_level }}",
+      "subscribers": [ "aws" ],
+      "interval": 60
+    }
+  }
+}
+{% endif %}

@@ -1,0 +1,52 @@
+input {
+  pipeline {
+    address => "ingestor"
+  }
+}
+filter {
+    if [type] == "symphony-client-logs" {
+      drop {}
+    }
+{% if env == 'prod' %}
+    if [type] == "ops" {
+      drop {}
+    }
+{% endif %}
+}
+output {
+  if [type] == "audit" {
+    if [resource_type] == "USAGE" {
+      elasticsearch {
+        hosts => ['{{elastic_cloud_url}}']
+        index => "stats-all-%{pod_name}-%{+xxxx.ww}"
+      }
+    }
+    if [resource_type] == "AUDIT" and [type] == 'audit' and [resource_source] in ["readMessage","sentMessage","sentMessage","downloadFile","createUser", "verify2FaNumber", "acceptInvitation", "sentInvitation"] {
+      elasticsearch {
+        hosts => ['{{elastic_cloud_url}}']
+        index => "reporting-%{pod_name}-%{+xxxx.ww}"
+      }
+    }
+  }
+  if  [@metadata][beat] {
+    elasticsearch {
+      id => "ingest-ops-{{ env }}"
+      hosts => ['{{elastic_cloud_url}}']
+      index => "%{[@metadata][beat]}-%{[@metadata][version]}-%{+YYYY.MM.dd}"
+      manage_template => false
+      template_name => "beats-template"
+      template => "{{ template_dir }}beats-template.json"
+    }
+  }
+  else {
+    elasticsearch {
+      id => "ingest-{{ env }}"
+      hosts => ['{{elastic_cloud_url}}']
+      index => "%{fileset.module}-%{+xxxx.ww}"
+      manage_template => true
+      template_name => "bulk-template"
+      template => "{{ template_dir }}bulk-template.json"
+      template_overwrite => true
+    }
+  }
+}

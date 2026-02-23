@@ -1,0 +1,57 @@
+<source>
+  @type tail
+  format json
+  rotate_wait 86410
+  path /data/tomcat/logs/symphony-messaging.log
+  pos_file /var/lib/google-fluentd/pos/symphony-messaging-logs.pos
+  read_from_head true
+  tag "msg_trace_symphony-messaging.log"
+</source>
+
+<filter msg_trace_symphony-messaging.log>
+  @type record_transformer
+  enable_ruby
+  remove_keys "message"
+</filter>
+
+<filter msg_trace_symphony-messaging.log>
+  @type record_transformer
+  enable_ruby
+  renew_record
+  <record>
+    message ${JSON.generate(record)}
+    customer {{ pod_name }}
+    serviceContext '{ "service" : "sbe", "version" : "{{ sbe_version or "null" }}" }'
+    source symphony-message-logs.log
+  </record>
+</filter>
+
+<filter msg_trace_symphony-messaging.log>
+  @type record_transformer
+  enable_ruby
+  renew_record
+  <record>
+  jsonPayload ${record}
+  resource '{"labels":{"instance_id":"${hostname}","region":"gcp:"},"type":"gcp_instance"}'
+  </record>
+</filter>
+
+# Configure all sources to output to Google PubSub
+<match msg_trace_**>
+  @type gcloud_pubsub
+  project {{ performance_analytics_project_id }}
+  key /etc/google/auth/performance_analytics_credentials.json
+  topic {{ pubsub_msg_trace_topic }}
+  max_messages 1000
+  max_total_size 9800000
+  try_flush_interval 0.1
+  format json
+  buffer_type memory
+  buffer_chunk_limit 128m
+  buffer_queue_limit 64
+  flush_interval 60s
+  disable_retry_limit false
+  retry_limit 2
+  retry_wait 1s
+  max_retry_wait 2s
+</match>

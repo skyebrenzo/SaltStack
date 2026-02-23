@@ -1,0 +1,76 @@
+{% set pd_env = saltenv|upper -%}
+{% from 'common/env_vars.sls' import env,hostname,pod_config,pod_name -%}
+{% from 'monitor/server/sensu/pagerduty/templates/contacts.sls' import contacts -%}
+
+{
+  "handlers": {
+    "default": {
+      "severities": [
+      "critical",
+      "ok",
+      "unknown"
+    ],
+      "command": "cat > /dev/null",
+      "type": "pipe"
+    },
+    "handler-logger": {
+      "handle_flapping": true,
+      "severities": [
+        "critical",
+        "ok",
+        "unknown"
+      ],
+      "command": "python -m json.tool|rotatelogs -n 10 /data/sensu/log/handler-logger.log 50M",
+      "filters": [ "alert_only_every_other_event", "pass_directory_log_alerts" ],
+      "type": "pipe"
+    },
+    "handler-pagerduty": {
+      "handle_flapping": true,
+      "severities": [
+        "critical",
+        "unknown"
+      ],
+      "command": "/etc/sensu/handlers/handler-pagerduty.rb -j handler-pagerduty",
+      "filter": "alert_only_every_other_event",
+      "type": "pipe"
+    },
+    "remediator": {
+      "command": "/etc/sensu/handlers/handler-sensu.rb",
+      "type": "pipe",
+      "timeout": 60
+    },
+
+    {% for contact in contacts %}
+    "{{ contact }}": {
+      "handle_flapping": true,
+      "severities": [
+        "critical",
+        "unknown"
+      ],
+      "command": "/etc/sensu/handlers/handler-mailer.rb -j {{ contact }}",
+      "filter": "alert_only_every_other_event",
+      "type": "pipe"
+    }
+    {% if not loop.last %}
+    ,
+    {% endif %}
+    {% endfor %}
+  },
+  {% for contact in contacts %}
+   {% for items in contacts[contact] %}
+  "{{ contact }}" :  {
+    "admin_gui": "http://{{hostname}}.symphony.com:3000/",
+    "mail_from": "{{ items.mail_from }}",
+    "mail_to": "{{ items.mail_to }}",
+    "delivery_method": "{{ items.delivery_method }}"
+  },
+   {% endfor %}
+  {% endfor %}
+  "handler-pagerduty": {
+      "incident_key_prefix": "{{ pd_env }}-",
+      "description_prefix": "{{ pd_env }}",
+      "dedup_rules": {
+        "(.*)\/(.*)": "\\1"
+      }
+  }
+}

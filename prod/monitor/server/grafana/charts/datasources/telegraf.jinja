@@ -1,0 +1,11 @@
+{% from 'monitor/client/telegraf/templates/inc.sls' import influx_host, influxdb_port, influxdb_username, influxdb_password, influxdb_protocol %}
+{% from 'common/env_vars.sls' import env -%}
+{
+  "name":"telegraf",
+  "type":"influxdb",
+  "url":"{{ influxdb_protocol }}://{{ influx_host }}:{{ influxdb_port }}",
+  "user": "{{ influxdb_username }}",
+  "password": "{{ influxdb_password }}",
+  "access":"proxy",
+  "database":"telegraf"
+}

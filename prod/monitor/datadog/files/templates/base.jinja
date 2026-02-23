@@ -1,0 +1,12 @@
+{% macro write(hostname, port,service_name, min_collection_interval) -%}
+instances:
+  - host: {{ hostname }}
+    port: {{ port }}
+    name: {{ service_name }}
+    {% if (service_name == 'tomcat' or service_name == 'hazelcast' or service_name == 'xpod' or service_name == 'solr' or service_name == 'dlp_container_connect' or service_name == 'dlp_malware_scanner' or service_name == 'dlp_hystrix' or service_name == 'dlp-api' or service_name == 'oncloud_km' or service_name == 'onprem_km' ) -%}
+    {% else -%}
+    min_collection_interval: {{ min_collection_interval }}
+    {% endif -%}
+    tags:
+       - service:{{ service_name }}
+{% endmacro %}

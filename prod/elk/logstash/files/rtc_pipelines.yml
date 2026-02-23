@@ -1,0 +1,13 @@
+- pipeline.id: rtc
+  pipeline.batch.size: 30
+  pipeline.batch.delay: 15
+  queue.type: memory
+  dead_letter_queue.enable: false
+  path.config: "/data/logstash/conf.d/rtc.conf"
+- pipeline.id: system-salt
+  pipeline.workers: 1
+  pipeline.batch.size: 30
+  pipeline.batch.delay: 15
+  queue.type: memory
+  dead_letter_queue.enable: false
+  path.config: "/data/logstash/conf.d/020_*.conf"

@@ -1,0 +1,32 @@
+#selinux config file
+{% set src = 'salt://artifactory/files/selinux/config' %}
+
+#hostname config file /etc/hostname
+{% set hostsrc = 'salt://artifactory/files/hostname' %}
+
+#hosts config file
+{% set hostssrc = 'salt://artifactory/files/hosts' %}
+
+#network config file
+{% set network_src = 'salt://artifactory/files/network' %}
+
+#java source file
+{% set java_src = 'salt://artifactory/files/java.sh' %}
+
+#users and groups
+{% set user = 'centos' %}
+{% set group1 = 'centos' %}
+{% set group2 = 'wheel' %}
+{% set group3 = 'adm' %}
+{% set group4 = 'systemd-journal' %}
+
+#hostname and fqdn
+{% set hostname = 'infra-repo-qa' %}
+{% set fqdn = 'infra-repo-qa.symphony.com' %}
+{% set domain = 'symphony.com' %}
+
+#ips
+{% set privateip = '10.86.0.136' %}
+{% set prublip = '52.35.89.100' %}
+
+

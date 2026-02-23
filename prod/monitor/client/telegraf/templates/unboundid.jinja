@@ -1,0 +1,8 @@
+{% from 'common/env_vars.sls' import stype, hostname, pod_config -%}
+{% if stype == 'ensds' or 'ensds' in stype -%}
+    {% from 'common/jolokia.sls' import unboundid -%}
+
+    {% import "monitor/client/telegraf/templates/base/procstat_body.jinja" as proc -%}
+        {{ proc.write(unboundid) }}
+
+{%  endif -%}

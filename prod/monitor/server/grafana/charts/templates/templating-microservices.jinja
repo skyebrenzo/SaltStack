@@ -1,0 +1,24 @@
+"templating": {
+    "list": [
+      {
+        "allValue": null,
+        "current": {},
+        "datasource": "{{ datasource }}",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Service",
+        "multi": false,
+        "name": "service",
+        "options": [],
+        "query": "SHOW TAG VALUES WITH KEY = \"service\" WHERE service =~ {{ service_regex }}",
+        "refresh": 1,
+        "regex": "",
+        "sort": 1,
+        "tagValuesQuery": "",
+        "tags": [],
+        "tagsQuery": "",
+        "type": "query",
+        "useTags": false
+      }
+    ]
+  },

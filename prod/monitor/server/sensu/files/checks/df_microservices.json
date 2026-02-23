@@ -1,0 +1,24 @@
+{
+  "checks": {
+    "datafeed_poller": {
+      "command": "python /opt/sensu/util/check_datafeed_microservices.py :::vanity_name::: poller",
+      "subscribers": [
+        "df_microservices"
+      ],
+      "handlers": [ "handler-logger", "handler-pagerduty" ],
+      "runbook": "https://perzoinc.atlassian.net/wiki/spaces/AP/pages/621250884/Runbook",
+      "interval": 120
+    },
+
+    "datafeed_feeder": {
+      "command": "python /opt/sensu/util/check_datafeed_microservices.py :::vanity_name::: api/v1",
+      "subscribers": [
+        "df_microservices"
+      ],
+      "handlers": [ "handler-logger", "handler-pagerduty" ],
+      "runbook": "https://perzoinc.atlassian.net/wiki/spaces/AP/pages/621250884/Runbook",
+      "interval": 120
+    }
+
+  }
+}

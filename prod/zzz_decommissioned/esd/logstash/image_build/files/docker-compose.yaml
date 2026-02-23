@@ -1,0 +1,17 @@
+{%
+  from 'esd/logstash/vars.jinja' import
+   esd_logstash_version,
+    docker_registry,
+    docker_repo
+    with context
+%}
+
+version: '2'
+services:
+  esd_logstash:
+    build:
+      dockerfile: Dockerfile
+      context: .
+    image: {{docker_registry}}/{{docker_repo}}/esd_logstash:{{esd_logstash_version}}
+    volumes:
+      - .:/data

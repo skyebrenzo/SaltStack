@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+
+
+# used in artifactory.sh to prevent root user from executing
+# replace bottom function inside startup script
+
+checkJavaVersion(){
+    user=`whoami`
+    if [[ ${user} != "centos" ]]
+    then
+        echo 'need to execute as centos'
+        exit 1
+    else
+        if [[ -n "$JAVA_HOME" ]] && [[ -x "$JAVA_HOME/bin/java" ]];  then
+            echo found java executable in JAVA_HOME
+            _java="$JAVA_HOME/bin/java"
+        elif type -p java; then
+            _java=java
+        else
+            echo "no java"
+        fi
+
+        if [[ "$_java" ]]; then
+            $_java -version 2>&1| \
+            awk -F\" '/version/{\
+                if ($2 < 1.8) {\
+                    printf "%s is too old must be at least java 1.8\n", $2;\
+                    exit 0;\
+                } else exit 1}' && exit 99
+        fi
+    fi
+}

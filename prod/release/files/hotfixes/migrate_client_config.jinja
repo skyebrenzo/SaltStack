@@ -1,0 +1,55 @@
+var configs = {
+    "desktop-theme-default": "{{ REPLACE_ME_DEFAULT_THEME }}",
+    "desktop-addons-enabled": "{{ REPLACE_ME_ADDONS_ENABLED }}",
+    "desktop-addons":"{{ REPLACE_ME_ADDONS }}",
+    "desktop-applications-enabled": "{{ REPLACE_ME_ENABLE_APPLICATIONS }}",
+    "presence-picker-enabled":"{{ REPLACE_ME_ENABLE_PRESENCE_PICKER }}",
+    "debug-intents":"{{ REPLACE_ME_DEBUG_INTENTS }}",
+    "feature-xpod-search-enabled":"{{ REPLACE_ME_X_POD_SEARCH }}",
+    "desktop-analytics-enabled":"{{ REPLACE_ME_ENABLE_ANALYTICS }}",
+    "performance-optimal-enabled":"{{ REPLACE_ME_ENABLE_OPTIMAL_PERFORMANCE }}",
+    "ib-show":"{{ REPLACE_ME_SHOW_IB }}",
+    "chat-readonly-enabled": "{{ REPLACE_ME_ENABLE_READ_ONLY_CHAT }}",
+    "monitoring-show":"{{ REPLACE_ME_SHOW_MONITORING }}",
+    "module-blast-enabled":"{{ REPLACE_ME_ENABLE_BLAST_MODULE }}",
+    "ui-typeahead-keyword-disable":"{{ REPLACE_ME_DISABLE_KEYWORD_TYPEAHEAD_UI }}",
+    "client-url":"{{ REPLACE_ME_CLIENT_URL }}",
+    "help-url":"{{ REPLACE_ME_HELP_URL }}",
+    "webcontroller-url":"{{ REPLACE_ME_WEBCONTROLLER_URL }}",
+    "appstore-url":"{{ REPLACE_ME_APPSTORE_URL }}",
+    "relay-url":"{{ REPLACE_ME_RELAY_URL }}",
+    "admin-url":"{{ REPLACE_ME_ADMIN_URL }}",
+    "login-url":"{{ REPLACE_ME_LOGIN_URL }}",
+    "content-export-username":"{{ REPLACE_ME_CONTENTEXPORT_USERNAME }}",
+    "content-export-sftp-host":"{{ REPLACE_ME_CONTENTEXPORT_SFTP_HOST }}",
+    "content-export-sftp-port":"{{ REPLACE_ME_CONTENTEXPORT_SFTP_PORT }}",
+    "sso-test-url":"{{ REPLACE_ME_SSO_TEST_URL }}",
+    "sso-entity-id-url":"{{ REPLACE_ME_SSO_ENTITY_ID_URL }}",
+    "sso-acs-url":"{{ REPLACE_ME_SSO_ACS_URL }}",
+    "selfserve-enabled":"{{ REPLACE_ME_ENABLE_SELF_SERVE }}"
+};
+
+function update() {
+    for (var key in configs) {
+        if (configs.hasOwnProperty(key)) {
+            if (db.podsettings.findOne({"name": key}).value == undefined) {
+                db.podsettings.update({"name": key}, {$set: {"value": configs[key]}})
+            }
+        }
+    }
+}
+
+function validate(){
+    for (var key in configs) {
+        if (configs.hasOwnProperty(key)) {
+            if (db.podsettings.findOne({"name": key}).value != configs[key]) {
+                printjson({response: false, message: "Failed to migrate:", data: key});
+                return;
+            }
+        }
+    }
+    printjson({response: true, message: "Successfully migrated.", data: null});
+}
+
+update();
+validate();

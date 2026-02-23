@@ -1,0 +1,14 @@
+{% from 'common/env_vars.sls' import stype, hostname -%}
+{% if 'hmaster' or 'hslave' in stype -%}
+  {% from 'common/jolokia.sls' import hbase_region_server -%}
+
+    {% import "monitor/client/telegraf/templates/base/procstat_body.jinja" as proc -%}
+    {{ proc.write(hbase_region_server) }}
+
+    {% import "monitor/client/telegraf/templates/base/metrics_header.jinja" as header -%}
+    {{ header.write(hostname, hbase_region_server) }}
+
+    {% import "monitor/client/telegraf/templates/metrics/hbase_regionserver_metrics.jinja" as hbase_regionserver -%}
+    {{ hbase_regionserver.metrics() }}
+
+{%  endif -%}

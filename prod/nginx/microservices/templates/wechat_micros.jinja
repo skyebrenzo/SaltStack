@@ -1,0 +1,21 @@
+  location ~ ^/connect/wechat/(.*) {
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    set $service_url wcgw-{{env}}.symphony.com;
+    proxy_pass https://$service_url/wechatgateway/$1$is_args$args;
+    proxy_set_header Host $host;
+  }
+
+  location ~ ^/connect/(.*) {
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+
+    {%- if env in ["stage", "prod"] %}
+    set $service_url connect.symphony.com;
+    {% else %}
+    set $service_url connect.{{env}}.symphony.com;
+    {%- endif %}
+
+    proxy_pass https://$service_url/$1$is_args$args;
+    proxy_set_header Host $host;
+  }

@@ -1,0 +1,27 @@
+{% for path in domain_paths_json %}
+- type: log
+  enabled: true
+  paths:
+    - /data/tomcat/logs/{{path}}.log
+  exclude_files: ['.gz$']
+  scan_frequency: 2s
+  fields_under_root: true
+  fields:
+    type: {{path}}
+    pipeline: {{domain_id}}
+    pod_name: {{pod_name}}
+    env: {{ env }}
+    region: {{region}}
+    cloud_provider: {{ cloud_provider }}
+    pod_eid: {{ pod_eid }}
+    group: {{pod_group}}
+    client: {{pod_short}}
+    ptype: {{pod_type}}
+    node_type: pod
+    instanceCount: {{int_count}}
+    logicalRegion: {{logical_region}}
+    hostname: {{hostname}}.symphony.com
+  close_inactive: 5m
+  ignore_older: 24h
+
+{% endfor %}

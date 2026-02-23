@@ -1,0 +1,9 @@
+SALTTIMESTAMP %{DATE_US} %{TIME}
+SALTLOG_LEVEL \[%{LOGLEVEL}\s*\](?:\[%{POSINT:pid}\])?
+SALTCMD %{SYSLOG5424SD:saltmodule}
+SALTEXEC %{SYSLOG5424SD}
+SALTTIMER Completed state \[%{DATA:saltstate}\] at time %{TIME:completion_time} \(duration_in_ms=%{BASE10NUM:state_duration}\)
+SALTLOGBASE %{SALTTIMESTAMP:timestamp} %{SALTCMD}%{SALTLOG_LEVEL} %{GREEDYDATA:logmsg}
+SALTLOGSTATE %{SALTTIMESTAMP:timestamp} %{SALTCMD}%{SALTLOG_LEVEL} Executing command %{SALTEXEC:saltcmd}%{GREEDYDATA:logmsg}
+SALTUSERSTATE %{SALTTIMESTAMP:timestamp} %{SALTCMD}%{SALTLOG_LEVEL} User %{USERNAME} Executing command %{SALTEXEC:saltcmd} %{GREEDYDATA:logmsg}
+SALTLOGEND %{SALTTIMESTAMP:timestamp} %{SALTCMD}%{SALTLOG_LEVEL} Completed state \[%{DATA:saltstate}\] at time %{TIME:completion_time} \(duration_in_ms=%{BASE10NUM:state_duration}\)

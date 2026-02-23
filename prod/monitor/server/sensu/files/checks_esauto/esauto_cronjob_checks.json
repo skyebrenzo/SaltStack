@@ -1,0 +1,108 @@
+
+{
+  "checks": {
+     "2_2_esauto_create_period_snapshots_daily": {
+        "type": "standard",
+        "command": "/etc/sensu/plugins/symphony/check-esauto-cronjob.rb --project create_period_snapshots --period daily --pattern 'total succeeded snapshots:'",
+        "subscribers": [ "esauto_cronjobs" ],
+        "handlers": [ "handler-logger" ],
+        "cron": "1 23 * * *"
+      } ,
+
+     "2_2_esauto_create_period_snapshots_weekly": {
+        "type": "standard",
+        "command": "/etc/sensu/plugins/symphony/check-esauto-cronjob.rb --project create_period_snapshots --period weekly --pattern 'total succeeded snapshots:'",
+        "subscribers": [ "esauto_cronjobs" ],
+        "handlers": [ "handler-logger" ],
+        "cron": "1 23 * * 2,6"
+      } ,
+
+     "2_2_esauto_create_period_snapshots_monthly": {
+        "type": "standard",
+        "command": "/etc/sensu/plugins/symphony/check-esauto-cronjob.rb --project create_period_snapshots --period monthly --pattern 'total succeeded snapshots:'",
+        "subscribers": [ "esauto_cronjobs" ],
+        "handlers": [ "handler-logger" ],
+        "cron": "1 23 * * 7"
+      } ,
+
+      "2_2_esauto_cleanup_period_snapshots_daily": {
+        "type": "standard",
+        "command": "/etc/sensu/plugins/symphony/check-esauto-cronjob.rb --project cleanup_period_snapshots --period daily --pattern 'total retented period snapshots:'",
+        "subscribers": [ "esauto_cronjobs" ],
+        "handlers": [ "handler-logger" ],
+        "cron": "1 23 * * *"
+      },
+
+      "2_2_esauto_cleanup_period_snapshots_weekly": {
+        "type": "standard",
+        "command": "/etc/sensu/plugins/symphony/check-esauto-cronjob.rb --project cleanup_period_snapshots --period weekly --pattern 'total retented period snapshots:'",
+        "subscribers": [ "esauto_cronjobs" ],
+        "handlers": [ "handler-logger" ],
+        "cron": "1 23 * * 2,6"
+      },
+
+      "2_2_esauto_cleanup_period_snapshots_monthly": {
+        "type": "standard",
+        "command": "/etc/sensu/plugins/symphony/check-esauto-cronjob.rb --project cleanup_period_snapshots --period monthly --pattern 'total retented period snapshots:'",
+        "subscribers": [ "esauto_cronjobs" ],
+        "handlers": [ "handler-logger" ],
+        "cron": "1 23 * * 7"
+      },
+
+      "2_2_esauto_transfer_period_snapshots_daily": {
+        "type": "standard",
+        "command": "/etc/sensu/plugins/symphony/check-esauto-cronjob.rb --project transfer_period_snapshots --period daily --pattern 'snapshot cross-region transfer summary:'",
+        "subscribers": [ "esauto_cronjobs_aws" ],
+        "handlers": [ "handler-logger" ],
+        "cron": "1 23 * * *"
+      },
+
+      "2_2_esauto_transfer_period_snapshots_weekly": {
+        "type": "standard",
+        "command": "/etc/sensu/plugins/symphony/check-esauto-cronjob.rb --project transfer_period_snapshots --period weekly --pattern 'snapshot cross-region transfer summary:'",
+        "subscribers": [ "esauto_cronjobs_aws" ],
+        "handlers": [ "handler-logger" ],
+        "cron": "1 23 * * 2,6"
+      },
+
+      "2_2_esauto_transfer_period_snapshots_monthly": {
+        "type": "standard",
+        "command": "/etc/sensu/plugins/symphony/check-esauto-cronjob.rb --project transfer_period_snapshots --period monthly --pattern 'snapshot cross-region transfer summary:'",
+        "subscribers": [ "esauto_cronjobs_aws" ],
+        "handlers": [ "handler-logger" ],
+        "cron": "1 23 * * 7"
+      },
+
+      "2_2_esauto_cleanup_transferred_period_snapshots_daily": {
+        "type": "standard",
+        "command": "/etc/sensu/plugins/symphony/check-esauto-cronjob.rb --project cleanup_transferred_period_snapshots --period daily --pattern 'The out-of-dated copied snapshots cleanup summary:'",
+        "subscribers": [ "esauto_cronjobs_aws" ],
+        "handlers": [ "handler-logger" ],
+        "cron": "1 23 * * *"
+      },
+
+      "2_2_esauto_cleanup_transferred_period_snapshots_weekly": {
+        "type": "standard",
+        "command": "/etc/sensu/plugins/symphony/check-esauto-cronjob.rb --project cleanup_transferred_period_snapshots --period weekly --pattern 'The out-of-dated copied snapshots cleanup summary:'",
+        "subscribers": [ "esauto_cronjobs_aws" ],
+        "handlers": [ "handler-logger" ],
+        "cron": "1 23 * * 2,6"
+      },
+
+      "2_2_esauto_cleanup_transferred_period_snapshots_monthly": {
+        "type": "standard",
+        "command": "/etc/sensu/plugins/symphony/check-esauto-cronjob.rb --project cleanup_transferred_period_snapshots --period monthly --pattern 'The out-of-dated copied snapshots cleanup summary:'",
+        "subscribers": [ "esauto_cronjobs_aws" ],
+        "handlers": [ "handler-logger" ],
+        "cron": "1 23 * * 7"
+      },
+
+      "2_2_purge_elasticsearch_manager_daily": {
+        "type": "standard",
+        "command": "/etc/sensu/plugins/symphony/check-esauto-cronjob.rb --project purge_elasticsearch_manager --period daily --pattern 'number of pods that have been purged:'", 
+        "subscribers": [ "esauto_cronjobs" ],
+        "handlers": [ "handler-logger" ],
+        "cron": "1 23 * * *"
+      }
+ }
+}

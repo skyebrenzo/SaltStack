@@ -1,0 +1,28 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval-%}
+{% import "monitor/datadog/files/templates/base.jinja" as header -%}
+{% import "monitor/datadog/files/templates/jmx_metrics_per_mbean.jinja" as builder -%}
+  {{ header.write(hostname,jmx_port,service_name,min_collection_interval) }}
+
+{% set metric_format = "metrics:name=%s.%s.%s" -%}
+{% set dlp_root = "dlp.SymProxy.validateDLPPolicies" %}
+
+{% set mbean_gauge_metrics = ["isCircuitBreakerOpen", "countExceptionsThrown", "countFailure", "latencyExecute_percentile_95",
+ "latencyTotal_percentile_99",  "latencyTotal_percentile_95",
+ "latencyExecute_percentile_99", "rollingCountFallbackEmit", "rollingCountFallbackFailure", "rollingCountFallbackMissing",
+ "rollingCountEmit", "rollingCountExceptionsThrown", "rollingCountBadRequests", "rollingCountTimeout",
+ "rollingCountThreadPoolRejected",  "countResponsesFromCache", "countSemaphoreRejected", "countShortCircuited" ] -%}
+
+{% set mbean_names = [] -%}
+{% for mbean_gauge_metric in mbean_gauge_metrics -%}
+    {% set mbean_name = metric_format|format(pod_name,dlp_root,mbean_gauge_metric) -%}
+    {% do mbean_names.append(mbean_name) -%}
+{% endfor -%}
+
+{%  set mbean_metrics_attr = [
+    { "name": "Value", "label":  "value","type": "gauge" }
+  ] %}
+
+init_config:
+  is_jmx: true
+  conf:
+    {{ builder.write(mbean_names,service_name,'metrics',mbean_metrics_attr) }}

@@ -1,0 +1,348 @@
+{% from 'common/env_vars.sls' import env,hostname,stype,sroles,old_pod,pod_defaults,pod_config,cloud_provider, pod_short, pod_group, pod_type, pod_logical_region, pod_instance, pod_env, pod_name, public_pod -%}
+{% from 'zk/config_gen2.sls' import dir_base_uri  -%}
+{% from 'symphony/rpms.sls' import webapps_list,webclients_list,
+                                   webapps_xtra_remove_list -%}
+{% from 'symphony/vers.sls' import sbe_vers,
+                                   sfe_admin_vers,sfe_login_vers,sfe_client_vers,
+                                   dir_schema_vers,
+                                   sbe_install_latest,sfe_install_latest -%}
+
+{# monitoring levels -#}
+{% set es_heap_size_crit = salt['pillar.get'](pod_defaults + ':monitoring:es_heap_size_crit', 97) -%}
+{% set es_heap_size_crit = salt['pillar.get'](pod_config + ':monitoring:es_heap_size_crit', es_heap_size_crit) -%}
+{% set es_heap_size_warn = salt['pillar.get'](pod_defaults + ':monitoring:es_heap_size_warn', 94) -%}
+{% set es_heap_size_warn = salt['pillar.get'](pod_config + ':monitoring:es_heap_size_warn', es_heap_size_warn) -%}
+{% set xpod_retry_crit = salt['pillar.get'](pod_defaults + ':monitoring:xpod_retry_crit', 100) -%}
+{% set xpod_retry_crit = salt['pillar.get'](pod_config + ':monitoring:xpod_retry_crit', xpod_retry_crit) -%}
+{% set xpod_retry_warn = salt['pillar.get'](pod_defaults + ':monitoring:xpod_retry_warn', 90) -%}
+{% set xpod_retry_warn = salt['pillar.get'](pod_config + ':monitoring:xpod_retry_warn', xpod_retry_warn) -%}
+{% set tomcat_thread_limit = salt['pillar.get'](pod_defaults + ':monitoring:tomcat_thread_limit', 15000) -%}
+{% set tomcat_thread_limit = salt['pillar.get'](pod_config + ':monitoring:tomcat_thread_limit', tomcat_thread_limit) -%}
+{% set ibridge_thread_limit = salt['pillar.get'](pod_defaults + ':monitoring:ibridge_thread_limit', 500) -%}
+{% set ibridge_thread_limit = salt['pillar.get'](pod_config + ':monitoring:ibridge_thread_limit', ibridge_thread_limit) -%}
+{% set system_thread_limit_warn = salt['pillar.get'](pod_defaults + ':monitoring:system_thread_limit_warn', 22000) -%}
+{% set system_thread_limit_warn = salt['pillar.get'](pod_config + ':monitoring:system_thread_limit_warn', system_thread_limit_warn) -%}
+{% set system_thread_limit_crit = salt['pillar.get'](pod_defaults + ':monitoring:system_thread_limit_crit', 25000) -%}
+{% set system_thread_limit_crit = salt['pillar.get'](pod_config + ':monitoring:system_thread_limit_crit', system_thread_limit_crit) -%}
+{# end monitoring levels -#}
+
+{% set aws_account = salt['pillar.get'](pod_config + ':AWS','N/A') -%}
+{% set cidr = salt['pillar.get'](pod_config + ':CIDR','N/A') -%}
+{% set vpc = salt['pillar.get'](pod_config + ':VPC','N/A') -%}
+{% set vpc_id = salt['pillar.get'](pod_config + ':VPC_ID','N/A') -%}
+{% set ec2_host_ip = salt['grains.get']('ec2:private_ip', '') -%}
+{% set datafeed_deploy = salt['pillar.get'](pod_config + ':micro_services:multi:name', '') %}
+
+{# figure out the private ip -#}
+{% if salt['grains.get']('ec2:private_ip', '') -%}
+  {% set ec2_host_ip = salt['grains.get']('ec2:private_ip', '') -%}
+{% else -%}
+{# if this fails pull the salt network interface -#}
+  {% set ec2_host_ip = salt['grains.get']('ip4_interfaces:eth0', '')[0] -%}
+{% endif -%}
+
+{% set vanity_name = salt['pillar.get'](pod_config + ':vanity_name', '') -%}
+
+{% set legacy_es_elb_clustername = salt['pillar.get'](pod_config + ':legacy_es_elb_clustername',False) -%}
+
+{% set elb_external = salt['grains.get']('pod_name') -%}
+{% if legacy_es_elb_clustername -%}
+  {% set elb_external = salt['grains.get']('elb_external') -%}
+{% endif -%}
+
+{% set internal_elb = elb_external + '-i' -%}
+
+{% set ec2_region = salt['grains.get']('ec2:region') -%}
+{% set sensu_prefix = old_pod + '.aws' + '.' + ec2_region -%}
+{% set subscriptions = '"all", "app"' -%}
+{% if env in ['dev', 'qa'] -%}
+    {% set subscriptions = subscriptions + ', "telegraf"' -%}
+ {% endif -%}
+{% set profile_name = old_pod + '-infra-tools'-%}
+{% set vpn_server = salt['grains.get']('vpn_server',False) -%}
+{% if vpn_server == True -%}
+  {% set subscriptions = subscriptions + ', "vpn"' -%}
+{% endif -%}
+{% set allinone_ha = salt['grains.get']('allinone_ha',False) -%}
+{% set ha_namenode = salt['pillar.get']('pod_config:ha_namenode',False) -%}
+{% set namenode = 'localhost' -%}
+{% set hmaster  = salt['grains.get']('hmaster','localhost') -%}
+{% if hmaster == hostname -%}
+{% set subscriptions = subscriptions + ', "namenode"' -%}
+{% set namenode = hostname -%}
+{% endif -%}
+{% set status_page_enabled = salt['pillar.get'](pod_config + ':status_page_enabled',False) -%}
+{% set status_page_api_key = salt['pillar.get'](pod_config + ':status_page_api_key','') -%}
+{% set status_page_page_id = salt['pillar.get'](pod_config + ':status_page_page_id','') -%}
+{% set status_page_active_user_metric_id = salt['pillar.get'](pod_config + ':status_page_active_user_metric_id','') -%}
+{% set status_page_publish_user_metric =  salt['pillar.get'](pod_config + ':status_page_publish_user_metric', False) -%}
+{% if ha_namenode == True -%}
+  {% set namenode = 'localhost' -%}
+  {% set ha_nn1 = salt['pillar.get']('pod_config:ha_nn1') -%}
+  {% set ha_nn2 = salt['pillar.get']('pod_config:ha_nn2') -%}
+  {% if hostname == ha_nn1 or hostname == ha_nn2 -%}
+    {% set subscriptions = subscriptions + ', "namenode"' -%}
+    {% set namenode = hostname -%}
+  {% endif -%}
+{% endif -%}
+{% set hbasemaster = salt['grains.get'](pod_config + ':hbasemaster') -%}
+{% if hbasemaster == hostname -%}
+ {% set subscriptions = subscriptions + ', "namenode"' -%}
+ {% set namenode = hostname -%}
+{% endif -%}
+{% set ha_namenode_status = salt['pillar.get'](pod_config + ':ha_namenode',False) -%}
+{% if ha_namenode_status -%}
+ {% if (stype == 'hmaster' or 'hmaster' in stype) or (stype == 'hslave' or 'hslave' in stype) -%}
+ {% set subscriptions = subscriptions + ', "qjm"' -%}
+ {% endif -%}
+ {% set ha_nn1 = salt['pillar.get'](pod_config + ':ha_nn1') -%}
+ {% set ha_nn2 = salt['pillar.get'](pod_config + ':ha_nn2') -%}
+ {% if ha_nn1 == hostname -%}
+   {% set subscriptions = subscriptions + ', "namenode"' -%}
+   {% set namenode = hostname -%}
+ {% endif -%}
+ {% if ha_nn2 == hostname -%}
+   {% set subscriptions = subscriptions + ', "namenode"' -%}
+   {% set namenode = hostname -%}
+ {% endif -%}
+{% endif -%}
+{% set webrtc_hosts_domain = salt['pillar.get'](pod_defaults + ':xmpp_domain') -%}
+
+{% if hz_server is not defined or hz_server == '' %}
+    {% set hz_server = salt['grains.get']('hz_server', False) %}
+{% endif %}
+{% if (stype == 'tomcat' or 'tomcat' in stype) and hz_server != True -%}
+  {% set subscriptions = subscriptions + ', "tomcat"' -%}
+  {% set subscriptions = subscriptions + ', "' + webapps_list|join('", "') + '"' -%}
+  {% set keymanager = salt['pillar.get'](pod_config + ':install_keymanager', True) -%}
+  {% if keymanager == True -%}
+    {% set subscriptions = subscriptions + ', "relay"' -%}
+  {% endif -%}
+  {% set firehose = salt['grains.get']('install_firehose', True) -%}
+  {% if firehose == True -%}
+    {% set subscriptions = subscriptions + ', "firehose"' -%}
+  {% endif -%}
+  {% set subscriptions = subscriptions + ', "directory"' -%}
+{% endif -%}
+
+{% if stype == 'mongo' or 'mongo' in stype -%}
+  {% set subscriptions = subscriptions + ', "mongodb"' -%}
+{% endif -%}
+{% if stype == 'zookeeper' or 'zookeeper' in stype -%}
+  {% set subscriptions = subscriptions + ', "zookeeper"' -%}
+{% endif -%}
+{% if stype == 'solr' or 'solr' in stype -%}
+  {% set subscriptions = subscriptions + ', "solr"' -%}
+{% endif -%}
+{% if stype == 'kafka' or 'kafka' in stype -%}
+  {% set subscriptions = subscriptions + ', "kafka"' -%}
+{% endif -%}
+{% if stype == 'nginx' or 'nginx' in stype -%}
+  {% set subscriptions = subscriptions + ', "nginx"' -%}
+{% endif -%}
+{% if stype == 'kafka-manager' or 'kafka-manager' in stype -%}
+  {% set subscriptions = subscriptions + ', "kafka_monitor"' -%}
+{% endif -%}
+{% if stype == 'hmaster' or 'hmaster' in stype -%}
+  {% set subscriptions = subscriptions + ', "hmaster"' -%}
+{% endif -%}
+{% if stype == 'hslave' or 'hslave' in stype -%}
+  {% set subscriptions = subscriptions + ', "hslave"' -%}
+{% endif -%}
+{% if stype == 'xpod' or 'xpod' in stype -%}
+  {% set xpod_server = salt['grains.get']('xpod_server', False) %}
+  {% set xpod_client = salt['grains.get']('xpod_client', False) %}
+    {% if xpod_server -%}
+      {% set subscriptions = subscriptions + ', "xpod-server"' -%}
+    {% else -%}
+      {% set subscriptions = subscriptions + ', "xpod-client"' -%}
+    {% endif -%}
+{% endif -%}
+{% if stype == 'hazelcast' or 'hazelcast' in stype -%}
+  {% set subscriptions = subscriptions + ', "hazelcast"' -%}
+{% endif -%}
+{% if stype == 'elasticsearch' or 'elasticsearch' in stype -%}
+  {% set subscriptions = subscriptions + ', "elasticsearch"' -%}
+{% endif -%}
+{% if stype == 'jenkins' or 'jenkins' in stype -%}
+  {% set subscriptions = subscriptions + ', "jenkins"' -%}
+{% endif -%}
+{% if 'ensds' in stype -%}
+  {% set subscriptions = subscriptions + ', "ensemble_ds"' -%}
+{% endif -%}
+{% if 'ensrapi' in stype -%}
+  {% set subscriptions = subscriptions + ', "ensemble_rapi"' -%}
+{% endif -%}
+{% if 'log-collector' in stype -%}
+  {% set subscriptions = subscriptions + ', "log-collector"' -%}
+{% endif -%}
+{% if 'logstash' in stype -%}
+  {% set subscriptions = subscriptions + ', "logstash"' -%}
+{% endif -%}
+{% if 'logstash-infra' in stype -%}
+  {% set subscriptions = subscriptions + ', "logstash-infra"' -%}
+{% endif -%}
+{% if 'redis' in stype -%}
+  {% set subscriptions = subscriptions + ', "redis"' -%}
+{% endif -%}
+{% if 'vpnswan' in stype -%}
+  {% set subscriptions = subscriptions + ', "vpnswan"' -%}
+{% endif -%}
+{% if stype == 'proxy' or 'proxy' in stype -%}
+  {% set subscriptions = subscriptions + ', "proxy"' -%}
+{% endif -%}
+{% if old_pod == 'pubmy' -%}
+{% if stype == 'monitor-server' or 'monitor-server' in stype -%}
+  {% set subscriptions = subscriptions + ', "keymanager"' -%}
+{% endif -%}
+{% endif -%}
+{% if stype == 'monitor-server' or 'monitor-server' in stype -%}
+    {% set subscriptions = subscriptions + ', "monitor-server"' -%}
+{% endif -%}
+{% if stype == 'influxdb' or 'influxdb' in stype -%}
+  {% set subscriptions = subscriptions + ', "influxdb"' -%}
+{% endif -%}
+{% if stype == 'fluentd' or 'fluentd' in stype -%}
+  {% set subscriptions = subscriptions + ', "fluentd"' -%}
+{% endif -%}
+{% if cloud_provider == 'gce' -%}
+  {% set mtu = 1460 -%}
+{% else -%}
+  {% set mtu = 1500 -%}
+{% endif -%}
+
+{% set dlp_pod_name = salt['grains.get']('pod_name') -%}
+{% set dlp_monitor_value = salt['pillar.get']('micro_services:single:%s:services_list' % dlp_pod_name, '') -%}
+{% if dlp_monitor_value == 'dlp' or 'dlp' in dlp_monitor_value %}
+  {% if (stype == 'tomcat' or 'tomcat' in stype) and hz_server != True -%}
+   {% set subscriptions = subscriptions + ', "dlp"' -%}
+  {% endif %}
+{% endif %}
+
+{% if "datafeed2" in datafeed_deploy -%}
+  {% set subscriptions = subscriptions + ', "df_microservices"' -%}
+{% endif  -%}
+
+{% if stype == 'salt-master' or 'salt-master' in stype -%}
+  {% set subscriptions = subscriptions + ', "salt-master"' -%}
+  {% if hostname not in ['uat-salt2', 'stage-salt1'] -%}
+      {% set subscriptions = subscriptions + ', "esauto_cronjobs"' -%}
+      {% if hostname in [ env + '-salt1'] -%}
+        {% set subscriptions = subscriptions + ', "esauto_cronjobs_aws"' -%}
+      {% endif -%}
+  {% endif -%}
+{% endif -%}
+
+{% if env == 'stage' -%}
+  {% set mon_env = 'prod' -%}
+{% else -%}
+  {% set mon_env = env -%}
+{% endif -%}
+
+{% if hostname in [env + '-salt1', env + '-salt2'] -%}
+  {% set subscriptions = subscriptions + ', "vpn_ping_gce_' + mon_env + '_salt1"' -%}
+{% endif -%}
+
+{% if hostname in ['gce-' + env + '-salt1'] -%}
+  {% set subscriptions = subscriptions + ', "vpn_ping_aws_dev_repo"' -%}
+  {% set subscriptions = subscriptions + ', "vpn_ping_aws_dev_mysql1"' -%}
+  {% set subscriptions = subscriptions + ', "vpn_ping_aws_' + mon_env + '_dir1"' -%}
+  {% set subscriptions = subscriptions + ', "vpn_ping_aws_' + mon_env + '_xpod1"' -%}
+  {% set subscriptions = subscriptions + ', "vpn_ping_aws_' + mon_env + '_salt1"' -%}
+{% endif -%}
+
+{% if ( stype == 'sftp' or 'sftp' in stype ) and not public_pod -%}
+  {% set subscriptions = subscriptions + ', "ceservice"' -%}
+{% endif -%}
+
+{% if stype == 'strongswan' or 'strongswan' in stype -%}
+  {% set subscriptions = subscriptions + ', "strongswan"' -%}
+{% endif -%}
+
+{% if stype == 'powerdns' or 'powerdns' in stype -%}
+  {% set subscriptions = subscriptions + ', "powerdns"' -%}
+{% endif -%}
+{% if stype == 'foxpass_monitoring' or 'foxpass_monitoring' in stype -%}
+  {% set subscriptions = subscriptions + ', "foxpass_monitoring"' -%}
+{% endif -%}
+{% if stype == 'jumpbox' or 'jumpbox' in stype -%}
+  {% set subscriptions = subscriptions + ', "foxpass_jumpbox"' -%}
+{% endif -%}
+
+{% if stype == 'monitor-server' or 'monitor-server' in stype -%}
+  {% set subscriptions = subscriptions + ', "cloud-status"' -%}
+{% endif  %}
+
+{% if (stype == 'tomcat' or 'tomcat' in stype) and hz_server != True -%}
+{% set install_keymanager = salt['pillar.get'](pod_defaults + ':install_keymanager', True) %}
+{% set install_keymanager = salt['pillar.get'](pod_config + ':install_keymanager', install_keymanager) %}
+{% if install_keymanager == True -%}
+  {% set subscriptions = subscriptions + ', "keymanager_oncloud", "agent_aggregate"' -%}
+{% else %}
+  {% set subscriptions = subscriptions + ', "keymanager_onpremise"' -%}
+{% endif -%}
+{% endif -%}
+
+{
+  "client": {
+    "__data": "export MINION={{ hostname }}; export SALTENV={{ env }}",
+    "name": "{{ hostname }}",
+
+    "address": "{{ ec2_host_ip }}",
+    "subscriptions": [ {{ subscriptions }} ],
+    "socket": {
+          "bind": "{{ ec2_host_ip }}",
+          "port": 3030
+        },
+    "elb_external": "{{ elb_external }}",
+    "vanity_name": "{{ vanity_name }}",
+    "dir_base_uri": "{{ dir_base_uri }}",
+    "profile_name": "{{profile_name}}",
+    "ec2_region": "{{ec2_region}}",
+    "namenode": "{{namenode}}",
+    "webrtc_url": "{{webrtc_hosts_domain}}",
+    "mtu": "{{mtu}}",
+    "aws_account":"{{aws_account}}",
+    "vpc":"{{vpc}}",
+    "vpc_id": "{{vpc_id}}",
+    "cidr": "{{cidr}}",
+    "path_prefix": "{{ sensu_prefix }}",
+    "status_page_enabled": "{{ status_page_enabled }}",
+    "status_page_api_key": "{{ status_page_api_key }}",
+    "status_page_active_user_metric_id": "{{ status_page_active_user_metric_id }}",
+    "pod": {
+      "client": "{{ pod_short }}",
+      "group": "{{ pod_group }}",
+      "type": "{{ pod_type }}",
+      "logical_region": "{{ pod_logical_region }}",
+      "instance": "{{ pod_instance }}",
+      "env": "{{ pod_env }}",
+      "name": "{{ pod_name }}"
+    },
+    "monitor": {
+      "es_heap_size_crit": "{{ es_heap_size_crit }}",
+      "es_heap_size_warn": "{{ es_heap_size_warn }}",
+      "xpod_retry_crit": "{{ xpod_retry_crit }}",
+      "xpod_retry_warn": "{{ xpod_retry_warn }}",
+      "tomcat_thread_limit": "{{ tomcat_thread_limit }}",
+      "ibridge_thread_limit": "{{ ibridge_thread_limit }}",
+      "system_thread_limit_warn": "{{ system_thread_limit_warn }}",
+      "system_thread_limit_crit": "{{ system_thread_limit_crit }}"
+    },
+    "keepalive": {
+      "thresholds": {
+        "warning": 200,
+        "critical": 300
+      },
+      "handlers": ["handler-pagerduty"],
+      "refresh": 1800
+    }
+  },
+    "system_profile": {
+      "interval": 10,
+      "handler": "default",
+      "add_client_prefix": true,
+      "path_prefix": "{{ sensu_prefix }}",
+      "prefix_at_start": 0
+    }
+}

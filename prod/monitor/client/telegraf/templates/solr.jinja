@@ -1,0 +1,24 @@
+{% from 'common/env_vars.sls' import sym_vers_minor, pod_name -%}
+{% set solr_pod_name = salt['grains.get']('pod_name') -%}
+{% set ver = salt ['pillar.get']('%s:vers_minor' % solr_pod_name, sym_vers_minor) -%}
+
+{% from 'common/env_vars.sls' import stype, hostname -%}
+{% if stype == 'solr' or 'solr' in stype -%}
+    {% from 'common/jolokia.sls' import solr -%}
+
+  {% import "monitor/client/telegraf/templates/base/procstat_body.jinja" as proc -%}
+  {{ proc.write(solr) }}
+
+  {% import "monitor/client/telegraf/templates/base/metrics_header.jinja" as header -%}
+  {{ header.write(hostname, solr) }}
+
+  {% if ver >= 52 -%}
+    {% import "monitor/client/telegraf/templates/metrics/solr_jvm_metrics.jinja" as jvm -%}
+    {{ jvm.metrics() }}
+  {% else %}
+    {% import "monitor/client/telegraf/templates/metrics/jvm_metrics.jinja" as jvm -%}
+    {{ jvm.metrics() }}
+  {% endif %}
+  {% import "monitor/client/telegraf/templates/metrics/solr_metrics.jinja" as solr -%}
+  {{ solr.metrics() }}
+{% endif -%}

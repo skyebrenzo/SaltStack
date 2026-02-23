@@ -1,0 +1,26 @@
+  location {{ service_path }} {
+{%- if cep and disable_for_cep %}
+    deny all;
+    return 403;
+{%- else %}
+    # NOTE: set $service_url must be before the rewrite
+    set $service_url_{{ service_key | replace('-', '_') }} {{ service_url }};
+{%- if service_no_auth %}
+{%- else %}
+    rewrite ^{{ service_path }}(.*) /preauth{{ service_path }}$1 break;
+{%- endif %}
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    proxy_pass $service_url_{{ service_key | replace('-', '_')}};
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+    proxy_set_header PodName {{ pod_name }};
+    proxy_set_header X-Forwarded-Host $http_host;
+{%- if proxy_read_timeout is defined and proxy_read_timeout != '' %}
+    proxy_read_timeout {{ proxy_read_timeout }};
+{%- endif %}
+{%- endif %}
+  }

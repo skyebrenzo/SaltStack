@@ -1,0 +1,89 @@
+<source>
+  @type tail
+  format none
+  path /data/hadoop/logs/hadoop-hadoop-datanode-{{ fqdn }}.out
+  pos_file /var/lib/google-fluentd/pos/hadoop-hadoop-datanode-{{ fqdn }}-out.pos
+  read_from_head true
+  tag "{{ fqdn }}_hadoop-hadoop-datanode.out"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/hadoop/logs/hadoop-hadoop-datanode-{{ fqdn }}.log
+  pos_file /var/lib/google-fluentd/pos/hadoop-hadoop-datanode-{{ fqdn }}-log.pos
+  read_from_head true
+  tag "{{ fqdn }}_hadoop-hadoop-datanode.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/hadoop/logs/hadoop-hadoop-namenode-{{ fqdn }}.out
+  pos_file /var/lib/google-fluentd/pos/hadoop-hadoop-namenode-{{ fqdn }}-out.pos
+  read_from_head true
+  tag "{{ fqdn }}_hadoop-hadoop-namenode.out"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/hadoop/logs/hadoop-hadoop-namenode-{{ fqdn }}.log
+  pos_file /var/lib/google-fluentd/pos/hadoop-hadoop-namenode-{{ fqdn }}-log.pos
+  read_from_head true
+  tag "{{ fqdn }}_hadoop-hadoop-namenode.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/hadoop/logs/hadoop-hadoop-secondarynamenode-{{ fqdn }}.out
+  pos_file /var/lib/google-fluentd/pos/hadoop-hadoop-secondarynamenode-{{ fqdn }}-out.pos
+  read_from_head true
+  tag "{{ fqdn }}_hadoop-hadoop-secondarynamenode.out"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/hadoop/logs/hadoop-hadoop-secondarynamenode-{{ fqdn }}.log
+  pos_file /var/lib/google-fluentd/pos/hadoop-hadoop-secondarynamenode-{{ fqdn }}-log.pos
+  read_from_head true
+  tag "{{ fqdn }}_hadoop-hadoop-secondarynamenode.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/hadoop/logs/yarn-hadoop-nodemanager-{{ fqdn }}.out
+  pos_file /var/lib/google-fluentd/pos/yarn-hadoop-nodemanager-{{ fqdn }}-out.pos
+  read_from_head true
+  tag "{{ fqdn }}_yarn-hadoop-nodemanager.out"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/hadoop/logs/yarn-hadoop-nodemanager-{{ fqdn }}.log
+  pos_file /var/lib/google-fluentd/pos/yarn-hadoop-nodemanager-{{ fqdn }}-log.pos
+  read_from_head true
+  tag "{{ fqdn }}_yarn-hadoop-nodemanager.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/hadoop/logs/yarn-hadoop-resourcemanager-{{ fqdn }}.out
+  pos_file /var/lib/google-fluentd/pos/yarn-hadoop-resourcemanager-{{ fqdn }}-out.pos
+  read_from_head true
+  tag "{{ fqdn }}_yarn-hadoop-resourcemanager.out"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/hadoop/logs/yarn-hadoop-resourcemanager-{{ fqdn }}.log
+  pos_file /var/lib/google-fluentd/pos/yarn-hadoop-resourcemanager-{{ fqdn }}-log.pos
+  read_from_head true
+  tag "{{ fqdn }}_yarn-hadoop-resourcemanager.log"
+</source>

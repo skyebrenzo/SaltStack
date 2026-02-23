@@ -1,0 +1,14 @@
+[Unit]
+Description=Tomcat 8.0
+After=network.target zookeeper.service solr.service hbase.service hadoop.service kafka.service mongod.service elasticsearch.service
+
+[Service]
+User=tomcat
+Group=tomcat
+SyslogIdentifier=tomcat
+WorkingDirectory=/opt/tomcat/
+ExecStart=/opt/tomcat/bin/start.sh /data/tomcat/
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

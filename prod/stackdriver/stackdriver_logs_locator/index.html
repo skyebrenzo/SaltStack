@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Symphony Logs Locator</title>
+    <style>
+        html {
+            font-size: 14px;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+    </style>
+    <title></title>
+    <link rel="stylesheet" href="https://kendo.cdn.telerik.com/2017.2.504/styles/kendo.common-material.min.css" />
+    <link rel="stylesheet" href="https://kendo.cdn.telerik.com/2017.2.504/styles/kendo.material.min.css" />
+    <link rel="stylesheet" href="https://kendo.cdn.telerik.com/2017.2.504/styles/kendo.material.mobile.min.css" />
+
+    <script src="https://kendo.cdn.telerik.com/2017.2.504/js/jquery.min.js"></script>
+    <script src="https://kendo.cdn.telerik.com/2017.2.504/js/kendo.all.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+</head>
+
+<nav class="navbar navbar-inverse">
+  <div class="container-fluid">
+    <div class="navbar-header">
+      <a class="navbar-brand" href="#">Symphony Logs Locator</a>
+    </div>
+  </div>
+</nav>
+
+<body>
+    <div class="container">
+    <div id="example">
+
+
+        <div class="demo-section k-content">
+            <h2>
+                Symphony "Stackdriver" Logs Locator
+            </h2>
+            </br>
+            <ul class="list-unstyled">
+            <p class="text-danger">   
+            <li class="text-danger"><b>Prerequisites:</b>
+                <ul>
+                <li> Know your POD or Instance's "Cloudprovider" and "Environment", Example: AWS-Dev.</li>
+                <li> Have a Stackdriver account, with "Log Viewer" access to the account and must be Logged in.</li>
+                </ul>
+            </li>
+            </p>
+            <br />
+            <br />
+            <h4>POD's Environment:</h4>
+            <input id="pod_environment" style="width: 100%;" />
+            <br />
+            <br />
+            <h4 style="margin-top: 2em;">POD or Instance name:</h4>
+            <input data-val="true" data-val-required="*" id="pod_name" name="pod_name" type="text" placeholder='"Full POD name" or "Instance name" or "Partial pattern of EC2 or GCE Instance names..."'
+                class="k-textbox" style="width: 100%;" />
+            <br />
+            <br />
+            <h4 style="margin-top: 2em;">Log File:</h4>
+            <input id="log_files" style="width: 100%;" />
+            <br />
+            <br />
+            <h4 style="margin-top: 2em;">Log Level:</h4>
+            <input id="log_levels" style="width: 100%;" />
+            <br />
+            <br />
+            <h4 style="margin-top: 2em;">Search Pattern:</h4>
+            <input data-val="true" data-val-required="*" id="search_pattern" name="search_pattern" placeholder="Optional search text in log message..."
+                class="k-textbox" style="width: 100%;" />
+            <br />
+            <br />
+            <h4 style="margin-top: 2em;">Start date:</h4>
+            <input id="start" style="width: 100%;" />
+
+            <h4 style="margin-top: 2em;">End date:</h4>
+            <input id="end" style="width: 100%;" />
+
+            <h6>*NOTE: Date Picker range takes UTC time zone values for the range to filter logs.</h6>
+
+            <button class="k-button k-primary" id="get" style="margin-top: 2em; float: right;">View Log</button>
+            </br>
+            </br>
+
+        </div>
+
+        <style>
+            .k-readonly {
+                color: gray;
+            }
+        </style>
+
+        <script>
+                $(document).ready(function() {
+                    var log_env = [
+                        { env: "AWS-Dev", id: "symphony-gce-dev"},
+                        { env: "GCE-Dev", id: "symphony-gce-dev"},
+                        { env: "AWS-QA", id: "symphony-gce-dev"},
+                        { env: "GCE-QA", id: "symphony-gce-dev"},
+                        { env: "AWS-UAT", id: "symphony-gce-infra"},
+                        { env: "GCE-UAT", id: "symphony-gce-infra"},
+                        { env: "AWS-PROD", id: "symphony-gce-prod"},                   
+                        { env: "GCE-PROD", id: "symphony-gce-prod"}
+                      
+                    ];
+
+                    var log_name = [
+                        {
+                            "component": "",
+                            "log": "All"
+                        },
+                        {
+                            "component": "tomcat",
+                            "log": "audit"
+                        },
+                        {
+                            "component": "tomcat",
+                            "log": "catalina"
+                        },
+                        {
+                            "component": "tomcat",
+                            "log": "error-livecurrent"
+                        },
+                        {
+                            "component": "tomcat",
+                            "log": "host-manager"
+                        },
+                        {
+                            "component": "tomcat",
+                            "log": "livecurrent"
+                        },
+                        {
+                            "component": "tomcat",
+                            "log": "localhost"
+                        },
+                        {
+                            "component": "tomcat",
+                            "log": "localhost_access_log"
+                        },
+                        {
+                            "component": "tomcat",
+                            "log": "localhost_jolokia_access_log"
+                        },
+                        {
+                            "component": "tomcat",
+                            "log": "manager"
+                        },
+                        {
+                            "component": "tomcat",
+                            "log": "ops"
+                        },
+                        {
+                            "component": "tomcat",
+                            "log": "symphony-client-events"
+                        },
+                        {
+                            "component": "tomcat",
+                            "log": "symphony-client-logs"
+                        },
+                        {
+                            "component": "tomcat",
+                            "log": "symphony-onprem"
+                        },
+                        {
+                            "component": "tomcat",
+                            "log": "localhost"
+                        },
+                           {
+                            "component": "nginx",
+                            "log": "access"
+                        },
+                        {
+                            "component": "nginx",
+                            "log": "error"
+                        },
+                        {
+                            "component": "nginx",
+                            "log": "proxy-access"
+                        },
+                        {
+                            "component": "nginx",
+                            "log": "proxy-error"
+                        },                     
+                        {
+                            "component": "elasticsearch",
+                            "log": "elasticsearch"
+                        },
+                        {
+                            "component": "ensds",
+                            "log": "access"
+                        },
+                        {
+                            "component": "ensds",
+                            "log": "change-notifications"
+                        },
+                        {
+                            "component": "ensds",
+                            "log": "config-audit"
+                        },
+                        {
+                            "component": "ensds",
+                            "log": "errors"
+                        },
+                        {
+                            "component": "ensds",
+                            "log": "failed-ops"
+                        },
+                        {
+                            "component": "ensds",
+                            "log": "ldap-sdk-debug"
+                        },
+                        {
+                            "component": "ensds",
+                            "log": "replication"
+                        },
+                        {
+                            "component": "ensds",
+                            "log": "server.out"
+                        },
+                        {
+                            "component": "ensds",
+                            "log": "server.status"
+                        },
+                        {
+                            "component": "ensds",
+                            "log": "ulimit-num-file-descriptors.out"
+                        },
+                        {
+                            "component": "ensrapi",
+                            "log": "access-"
+                        },
+                        {
+                            "component": "ensrapi",
+                            "log": "directory-api-all"
+                        },
+                        {
+                            "component": "ensrapi",
+                            "log": "gc"
+                        },
+                        {
+                            "component": "hadoop",
+                            "log": "hadoop-hadoop-datanode"
+                        },
+                        {
+                            "component": "hadoop",
+                            "log": "hadoop-hadoop-namenode"
+                        },
+                        {
+                            "component": "hadoop",
+                            "log": "hadoop-hadoop-secondarynamenode"
+                        },
+                        {
+                            "component": "hadoop",
+                            "log": "yarn-hadoop-nodemanager"
+                        },
+                        {
+                            "component": "hadoop",
+                            "log": "yarn-hadoop-resourcemanager"
+                        },
+                        {
+                            "component": "hbase",
+                            "log": "hbase-hbase-master"
+                        },
+                        {
+                            "component": "hbase",
+                            "log": "hbase-hbase-regionserver"
+                        },
+                        {
+                            "component": "mongodb",
+                            "log": "mongodb.gc"
+                        },
+                        {
+                            "component": "powerdns",
+                            "log": "dns-rest"
+                        },
+                        {
+                            "component": "powerdns",
+                            "log": "dns-sync"
+                        },
+                        {
+                            "component": "solr",
+                            "log": "solr"
+                        },
+                        {
+                            "component": "syslog",
+                            "log": "messages"
+                        },
+                        {
+                            "component": "xpod",
+                            "log": "audit"
+                        },
+                        {
+                            "component": "xpod",
+                            "log": "symphony"
+                        },
+                        {
+                            "component": "zookeeper",
+                            "log": "zookeeper"
+                        },
+                        {
+                            "component": "zookeeper",
+                            "log": "zookeeper-gc"
+                        }
+                    ];
+
+                    var log_level = [
+                        { level: "All levels", id: "DEFAULT"},
+                        { level: "Error", id: "ERROR" },
+                        { level: "Warning", id: "WARNING" },
+                        { level: "Info", id: "INFO" },
+                        { level: "Debug", id: "DEBUG" },
+                        { level: "Critical", id: "CRITICAL" }
+                    ];
+                    var pod_environment = $("#pod_environment").kendoDropDownList({
+                        value: "Dev",
+                        dataTextField: "env",
+                        dataValueField: "id",
+                        dataSource: {
+                            data: log_env
+                        }
+                    }).data("kendoDropDownList");
+
+                    var log_files = $("#log_files").kendoDropDownList({
+                        value:  "AWS-Dev",
+                        dataTextField: "log",
+                        dataValueField: "component",
+                        dataSource: log_name,
+                        dataSource: {
+                            value: "All",
+                            group: { field: "component"},
+                            data: log_name
+                        }
+                    }).data("kendoDropDownList");
+
+                    var log_levels = $("#log_levels").kendoDropDownList({
+                        value: "All levels",
+                        dataTextField: "level",
+                        dataValueField: "id",
+                        dataSource: log_level
+                    }).data("kendoDropDownList");
+
+
+                    function startChange() {
+                        var startDate = start.value(),
+                        endDate = end.value();
+
+                        if (startDate) {
+                            startDate = new Date(startDate);
+                            startDate.setDate(startDate.getDate());
+                            end.min(startDate);
+                        } else if (endDate) {
+                            start.max(new Date(endDate));
+                        } else {
+                            endDate = new Date();
+                            start.max(endDate);
+                            end.min(endDate);
+                        }
+                    }
+
+                    function endChange() {
+                        var endDate = end.value(),
+                        startDate = start.value();
+
+                        if (endDate) {
+                            endDate = new Date(endDate);
+                            endDate.setDate(endDate.getDate());
+                            start.max(endDate);
+                        } else if (startDate) {
+                            end.min(new Date(startDate));
+                        } else {
+                            endDate = new Date();
+                            start.max(endDate);
+                            end.min(endDate);
+                        }
+                    }
+
+                    var today = kendo.date.today();
+
+                    var start = $("#start").kendoDateTimePicker({
+                        //value: today,
+                        change: startChange,
+                        parseFormats: ["yyyy-MM-ddTHH:mm:ss"]
+                    }).data("kendoDateTimePicker");
+
+                    var end = $("#end").kendoDateTimePicker({
+                        //value: today,
+                        change: endChange,
+                        parseFormats: ["yyyy-MM-ddTHH:mm:ss"]
+                        //parseFormats: ["MM/dd/yyyy"]
+                    }).data("kendoDateTimePicker");
+
+                    start.max(end.value());
+                    end.min(start.value());
+
+                    $("#get").click(function() {
+                        
+                    // Example Date Filtering
+                    //timestamp >= "2016-06-27T12:40:00-04:00" AND
+                    //timestamp <= "2016-06-27T14:40:00-04:00"
+                    var pod_pattern = document.getElementById('pod_name').value;
+                    var search_pattern = document.getElementById('search_pattern').value;
+                    var EnvironmentInfo = "\nEnvironment: { id: " + pod_environment.value() + ", name: " + pod_environment.text() + " }",
+                        PODName = "\nPOD Name: { id: " + pod_pattern + ", name: " + pod_pattern + " }",
+                        LogFileInfo = "\nLogFile: { id: " + log_files.value() + ", name: " + log_files.text() + " }",
+                        LogLevelInfo = "\nLogLevel: { id: " + log_levels.value() + ", name: " + log_levels.text() + " }";
+                        SearchPattern = "\nSearch Key: { id: " + search_pattern + ", name: " + search_pattern + " }";
+                    var cloud_provider = (pod_environment.text().includes("GCE")) ? "gce_instance":"aws_ec2_instance";
+                    var log_url = "https://console.cloud.google.com/logs/viewer?project=" + pod_environment.value() + "&minLogLevel=0&expandAll=false&resource=" + cloud_provider + "%2F&logName:projects%2F" + pod_environment.value() + "%2Flogs%2F"+ pod_pattern +"&advancedFilter=resource.type%3D%22gce_instance%22%20OR%20resource.type%3D%22aws_ec2_instance%22%0AlogName%3A%22projects%2F" + pod_environment.value() + "%2Flogs%2F"+ pod_pattern +"%22%20AND%20logName%3A%22"+ log_files.text() +"%22%0Aseverity%3E%3D"+ log_levels.text() +"%0A"
+                    
+                    var stackdriver_log_url = "https://console.cloud.google.com/logs/viewer?project=" + pod_environment.value() + "&minLogLevel=200&expandAll=false&resource=" + cloud_provider + "&logName%3Aprojects%2F" + pod_environment.value() + "%2Flogs%2F"+ pod_pattern +"&advancedFilter=resource.type%3D%22" + cloud_provider + "%22%0AlogName%3A%22projects%2F" + pod_environment.value() + "%2Flogs%2F%22%20AND%20logName%3A%22"+ pod_pattern +"%22%20AND%20logName%3A%22"+ log_files.value() +"%22%0AjsonPayload.message%3A%22"+ search_pattern+"%22%0Aseverity%3E%3D"+  log_levels.value() +"%0A"
+                    console.log("Opening URL" + stackdriver_log_url)                 
+                    window.open(stackdriver_log_url);
+
+                    // Example VALID URL
+                    //https://console.cloud.google.com/logs/viewer?project=symphony-gce-dev&minLogLevel=200&expandAll=false&resource=gce_instance&logName%3Aprojects%2Fsymphony-gce-dev%2Flogs%2Fsym-ac7&advancedFilter=resource.type%3D%22gce_instance%22%0AlogName%3A%22projects%2Fsymphony-gce-dev%2Flogs%2F%22%20AND%20logName%3A%22cip15%22%20AND%20logName%3A%22hbase%22%0AjsonPayload.message%3A%22%22%0Aseverity%3E%3DDEFAULT%0A
+
+                    //alert("LogLevel details:\n" + EnvironmentInfo + PODName + LogFileInfo + LogLevelInfo + SearchPattern + "\n" + start.value().toISOString() + "\n" + end.value().toISOString());
+                    });
+                });
+            </script>
+
+
+    </div>
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,89 @@
+# These are the variables used to build and deploy the ES Dashboard application.
+#
+# Variables used by the esd_build state.
+#
+# Required pillars:
+#
+#
+# - host_nginx_log_dir:         The directory in the host machine, e.g., the docker-engine host machine, that is supposed
+#                               to be mapped to the container's /var/log/nginx dir, in order to make the nginx logs
+#                               accessible from the host machine.
+#
+# - host_esd_log_dir:           The directory in the host machine, e.g., the docker-engine host machine, that is supposed
+#                               to be mapped to the container's PWD dir, in order to make the logs for the service apps,
+#                               e.g., puller, collector and dashboard logs, accessible from the host machine.
+#
+# - esd_nginx_port:             The port in which the nginx proxy will listen to. By convention it's going to generate
+#                               a docker port binding string between host and container with same port for both.
+#                               E.g.: if this value is 80, it'll generate "80:80" docker binding string.
+#
+# - esd_dashboard_port:         The port in which the dashboard will listen to. By convention it's going to generate
+#                               a docker port binding string between host and container with same port for both.
+#                               E.g.: if this value is 8080, it'll generate "8080:8080" docker binding string.
+#
+# - esd_puller_port:            The port in which the dashboard will listen to. By convention it's going to generate
+#                               a docker port binding string between host and container with same port for both.
+#                               E.g.: if this value is 8082, it'll generate "8082:8082" docker binding string.
+#
+# - esd_collector_port:         The port in which the dashboard will listen to. By convention it's going to generate
+#                               a docker port binding string between host and container with same port for both.
+#                               E.g.: if this value is 8084, it'll generate "8084:8084" docker binding string.
+#
+# - artifactory_user:           The artifactory user related to where the jar are uploaded to, e.g., cip.user
+#
+# - artifactory_password:       The artifactory user's password.
+#
+# - dashboard_app_version:      The dasboardapp version, e.g., 1.0-SNAPSHOT. This version is used to build the
+#                               artifactory URL to download the artifacts.
+#
+# - dashboard_app_build:        The Jenkins build number related to the artifacts. This build is used to construct the
+#                               artifactory URL to download the jar artifacts.
+#
+# - docker_user:                The docker username used to login into repo.symphony.com:6555 docker registry.
+#
+# - docker_password:            The docker password used to login into repo.symphony.com:6555 docker registry.
+#
+# - docker_registry:            The docker registry to push/pull images to/from. e.g., repo.symphony.com:6555
+#
+# - docker_repo:                The docker repository to push/pull images to/from. e.g., es-local-dev-docker
+#
+# Authors: add your name below.
+#
+# - Francisco Portillo <fportillo@daitangroup.com>
+#
+#
+
+{% from 'common/env_vars.sls' import pod_config,pod_defaults %}
+
+# Mandatory command-line pillars
+{% set dashboard_app_version = salt['pillar.get']('dashboard_app_version') %}
+{% set dashboard_app_build = salt['pillar.get']('dashboard_app_build') %}
+
+# Mandatory pillars
+{% set artifactory_user = salt['pillar.get'](pod_config + ':artifactory_user') %}
+{% set artifactory_password = salt['pillar.get'](pod_config + ':artifactory_password') %}
+
+{% set docker_user = salt['pillar.get'](pod_config + ':docker_user') %}
+{% set docker_password = salt['pillar.get'](pod_config + ':docker_password') %}
+
+# Optional pillars
+{% set host_esd_log_dir = salt['pillar.get'](pod_config + ':host_esd_log_dir') or '/var/log/esd' %}
+{% set host_nginx_log_dir = salt['pillar.get'](pod_config + ':host_nginx_log_dir') or '/var/log/esd' %}
+
+{% set esd_nginx_port = salt['pillar.get'](pod_config + ':esd_nginx_port') or 80 %}
+{% set esd_puller_port = salt['pillar.get'](pod_config + ':esd_puller_port') or 8082 %}
+{% set esd_dashboard_port = salt['pillar.get'](pod_config + ':esd_dashboard_port') or 8080 %}
+{% set esd_collector_port = salt['pillar.get'](pod_config + ':esd_collector_port') or 8084 %}
+
+{% set esd_temp_dir = salt['pillar.get'](pod_config + ':esd_temp_dir') or '/tmp/esd_build' %}
+
+{% set docker_registry = salt['pillar.get'](pod_config + ':docker_registry') or 'repo.symphony.com:6555' %}
+{% set docker_repo = salt['pillar.get'](pod_config + ':docker_repo') or 'es-local-dev-docker' %}
+
+# Other variables
+{% set dashboard_app_version_full =  '{}-{}'.format(dashboard_app_version, dashboard_app_build) %}
+
+{% set env = salt['pillar.get']('env') -%} # command line
+{% if env is not defined or env == '' -%}
+{% set env = salt['grains.get']('env', 'dev') -%}
+{% endif %}

@@ -1,0 +1,19 @@
+{% set all_remediations = [
+    { "name": "0_integrationbridge_remediation_check", "command": "sudo systemctl stop integration-bridge; sleep 1; sudo /usr/bin/systemctl start integration-bridge;" },
+    { "name": "0_logstash_remediation_check", "command": "sudo systemctl stop logstash; sleep 1; sudo /usr/bin/systemctl start logstash;" }
+]
+-%}
+{
+  "checks": {
+{% for remediation in all_remediations -%}
+    "{{ remediation.name }}": {
+       "command": "{{ remediation.command }}",
+       "subscribers": [],
+       "handler": "handler-logger",
+       "publish": false,
+       "standalone": false,
+       "interval": 10
+    }{% if not loop.last %},{% endif %}
+{% endfor -%}
+  }
+}

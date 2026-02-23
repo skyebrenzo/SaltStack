@@ -1,0 +1,158 @@
+
+input {
+  file {
+    path => ['{{ livecurrent_log }}', '{{ symphony_log }}', '{{xpod_log}}']
+    sincedb_path => '/data/logstash/sincedbs/application_logs'
+    type => 'application_logs'
+    start_position => "beginning"
+  }
+
+  file {
+      path => ['/data/tomcat/logs/audit.log', '{{xpod_audit_log}}']
+      sincedb_path => '/data/logstash/sincedbs/audit'
+      type => 'audit'
+      start_position => "beginning"
+      exclude => "*.gz"
+  }
+
+    file {
+    path => ['{{xpod_log}}']
+    sincedb_path => '/data/logstash/sincedbs/xpod'
+    type => ['xpod']
+    exclude => "*.gz"
+    start_position => "beginning"
+      codec => multiline {
+      pattern => "^%{TIMESTAMP_ISO8601}"
+      negate => true
+      what => "previous"
+     }
+  }
+
+
+
+
+
+
+
+}
+
+filter {
+
+  #deal with exceptions
+    if "audit" in [type] {
+        grok{
+        patterns_dir => '/data/logstash/patterns'
+                 match => ["message" , "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{JAVACLASS:class}\]%{SPACE}\(%{DATA:thread}\)%{SPACE}type=\"%{WORD:resource_type}\"%{SPACE}%{GREEDYDATA:kv_pairs}" ]
+             add_tag => "resource_logger"
+        }
+        date{
+          match => ["timestamp","yyyy-MM-dd HH:mm:ss,SSS" ]
+        }
+       if "resource_logger" in [tags] {
+       #match symphony loggers with data
+        kv {
+          source => "kv_pairs"
+          field_split => " "
+          value_split => "="
+          exclude_keys => ["query", "fields", "object", "update"]
+          prefix => "resource_"
+        }
+
+        #make commonly used strings into numbers
+        mutate {
+          convert => ["resource_activeUsers", "integer"]
+          convert => ["resource_totalUsers", "integer"]
+          convert => ["resource_userId", "integer"]
+          convert => ["resource_messageCount", "integer"]
+          convert => ["resource_ProcessTime", "integer"]
+        }
+      }
+   }
+
+
+
+  if "mongo" in [type] {
+    if "multiline" not in [tags]{
+       grok {
+        patterns_dir => '/data/logstash/patterns'
+        match => {"message" => "%{MONGO_LOG}"}
+       }
+    }
+  }
+
+    if "kafka" in [type]{
+        grok {
+         patterns_dir => '/data/logstash/patterns'
+         match => ["message" , "(?m)(\[%{TIMESTAMP_ISO8601:timestamp}\])%{SPACE}%{LOGLEVEL:loglevel}%{GREEDYDATA:logmsg}%{SPACE}\(%{JAVACLASS:class}\)", "message","(\[%{TIMESTAMP_ISO8601:timestamp8601}\])%{SPACE}%{LOGLEVEL:loglevel}%{GREEDYDATA:logmsg}%{SPACE}\(%{JAVACLASS:class}\)"]
+        }
+        date{
+        match => ["timestamp", "yyyy-MM-dd HH:mm:ss,SSS"]
+        }
+   }
+
+   if "xpod" in [type] {
+        grok{
+          patterns_dir => '/data/logstash/patterns'
+                 match => ["message" , "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{JAVACLASS:class}\]%{SPACE}%{GREEDYDATA:logmsg}" ]
+        }
+        date{
+          match => ["timestamp","yyyy-MM-dd HH:mm:ss,SSS" ]
+        }
+   }
+
+   if "zookeeper" in [type] {
+        grok{
+          patterns_dir => '/data/logstash/patterns'
+                 match => ["message" , "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}(\[(?:%{GREEDYDATA:zkid}\])) - %{LOGLEVEL:loglevel}%{SPACE}\[%{GREEDYDATA:class}\] - %{GREEDYDATA:logmsg}" ]
+        }
+        date{
+          match => ["timestamp","yyyy-MM-dd HH:mm:ss,SSS" ]
+        }
+   }
+
+
+  if "solr" in [type]{
+        grok {
+          patterns_dir => '/data/logstash/patterns'
+         match => ["message" , "(?m)%{LOGLEVEL:loglevel}%{SPACE}-%{SPACE}(%{TIMESTAMP_ISO8601:timestamp});%{SPACE}%{JAVACLASS:class}; %{GREEDYDATA:logmsg}", "message","%{LOGLEVEL:loglevel}%{SPACE}-%{SPACE}(%{TIMESTAMP_ISO8601:timestamp});%{SPACE}%{JAVACLASS:class}; %{GREEDYDATA:logmsg}"]
+        }
+        date{
+        match => ["timestamp", "yyyy-MM-dd HH:mm:ss.SSS"]
+        }
+  }
+}
+
+output {
+  if [resource_type] == "USAGE" {
+      elasticsearch {
+       hosts => {{elk_hosts|json}}
+       index => "stats-all"
+      }
+  } else if [resource_type] == "AUDIT"  and [type] == 'audit' and [resource_source] != "readMessage" {
+      elasticsearch {
+        hosts => {{elk_hosts|json}}
+        index => "audit-all"
+        document_type => "%{resource_command}"
+      }
+  }
+
+  if [resource_type] == "AUDIT" and [type] == 'audit' and [resource_source] in ["readMessage","sentMessage","sentMessage","downloadFile","createUser", "verify2FaNumber", "acceptInvitation", "sentInvitation"] {
+      elasticsearch {
+        hosts => {{elk_hosts|json}}
+        index => "reporting"
+        document_type => "%{resource_command}"
+      }
+  }
+
+
+
+       if[type] == "xpod" {
+         elasticsearch {
+          hosts => {{elk_hosts|json}}
+          index => "xpod"
+         }
+      }
+
+
+
+}

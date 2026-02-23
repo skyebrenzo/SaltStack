@@ -1,0 +1,8 @@
+{% if pypi_url %}
+[global]
+index-url = {{ pypi_url }}
+extra-index-url = https://pypi.org/simple
+{% else %}
+[global]
+index-url = https://pypi.org/simple
+{% endif %}

@@ -1,0 +1,26 @@
+{% macro write(check) -%}
+    "{{ check.label }}": {
+
+   {% if check.crit_over is not defined or check.crit_over == '' -%}
+    {% set critical_over = 1 -%}
+   {% else -%}
+    {% set critical_over = check.crit_over -%}
+   {% endif -%}
+
+   {% if check.crit_under is not defined or check.crit_under == '' -%}
+    {% set critical_under = 1 -%}
+   {% else -%}
+    {% set critical_under = check.crit_under -%}
+   {% endif -%}
+    {% if check.warn_under is defined %}
+        "command": "/etc/sensu/plugins/symphony/check-process.rb -f {{ check.pid }} -W 1"
+   {% elif check.pid is defined %}
+      "command": "/etc/sensu/plugins/symphony/check-process.rb -f {{ check.pid }} -C 1"
+   {% elif check.thread_limit is defined %}
+      "command": "/etc/sensu/plugins/symphony/check-process.rb -p  '{{ check.regex }}' -u {{ check.user }} -T {{ check.thread_limit }}",
+       "ttl": {{ check.interval|int * 5 }}
+   {% else %}
+      "command": "/etc/sensu/plugins/symphony/check-process.rb -p '{{ check.regex }}' -u {{ check.user }} -C {{ critical_under }} -c {{ critical_over }}",
+      "ttl": {{ check.interval|int * 5 }}
+   {% endif %}
+{% endmacro -%}

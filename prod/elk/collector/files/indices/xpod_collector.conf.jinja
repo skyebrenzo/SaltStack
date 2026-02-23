@@ -1,0 +1,60 @@
+input {
+  pipeline {
+    address => "xpod"
+  }
+}
+filter {
+  if "symphony" in [type] {
+    grok {
+      patterns_dir => '/data/logstash/patterns'
+      match => ["message" , ['%{XPODTHREAD}', '%{XPODCAMEL}','%{XPODDROPPED}','%{XPODGENERALKV}']]
+    }
+    date {
+      match => ["timestamp","yyyy-MM-dd HH:mm:ss,SSS" ]
+    }
+    if "ClientLogger-Logs" in [class] {
+      kv {
+        source => "logmsgkv"
+        value_split => ":"
+        field_split => ","
+        target => "xpod-conn"
+      }
+    }
+    if "_grokparsefailure" in [tags] {
+      grok {
+        patterns_dir => '/data/logstash/patterns'
+        match => ['message' , "%{XPODGENERAL}"]
+        remove_tag => ["_grokparsefailure"]
+      }
+      date {
+        match => ["timestamp","yyyy-MM-dd HH:mm:ss,SSS" ]
+      }
+    }
+  }
+  ruby {
+    code => "event.set('epoch', event.get('@timestamp').to_f.to_s)"
+  }
+}
+output {
+  elasticsearch {
+    hosts => ['{{elastic_cloud_url}}']
+    index => "%{pipeline}-{{region_hash}}-%{+xxxx.ww}"
+    manage_template => true
+    template_name => "jumbo-template"
+    template => "{{template_dir}}jumbo-template.json"
+    template_overwrite => true
+  }
+  http {
+    http_method => "post"
+    url => "https://http-inputs-symphony.splunkcloud.com:443/services/collector"
+    headers => ["Authorization", "Splunk {{splunk_hec_token_xpod_livecurrent}}"]
+    mapping => {
+      "time" => "%{epoch}"
+      "host" => "%{beat[hostname]}"
+      "event" => "%{message}"
+      "fields" => {
+        "pod_name" => "%{pod_name}"
+      }
+    }
+  }
+}

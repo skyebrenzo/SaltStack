@@ -1,0 +1,12 @@
+{% macro write(app) -%}
+  [[inputs.procstat]]
+  {% if app.process is defined -%}
+      pattern = "{{ app.process }}"
+  {%  elif app.exe is defined -%}
+      exe = "{{ app.exe }}"
+  {% else -%}
+      pattern = "agentContext=/{{ app.context }}"
+  {%  endif  -%}
+    prefix = "{{ app.context }}"
+
+{% endmacro -%}

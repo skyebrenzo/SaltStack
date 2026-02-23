@@ -1,0 +1,5 @@
+##
+server {
+  listen 80;
+  proxy_pass {{ salt['grains.get']('fqdn') }}:8080;
+}

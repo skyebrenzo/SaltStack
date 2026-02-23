@@ -1,0 +1,71 @@
+{{ $nginx_server_name := env "HOSTNAME" -}}
+{{ $logs_dir := "/data/nginx/log" -}}
+{{ $ssl_cert := "/data/nginx/certs/elk-fe.crt" -}}
+{{ $ssl_key := "/data/nginx/certs/elk-fe.key" -}}
+# Nginx proxy for Elasticsearch + Kibana
+#
+# In this setup, we are password protecting the saving of dashboards. You may
+# wish to extend the password protection to all paths.
+#
+# Even though these paths are being called as the result of an ajax request, the
+# browser will prompt for a username/password on the first request
+#
+# If you use this, you'll want to point config.js at http://FQDN:443/ instead of
+# http://FQDN:9200
+#
+# Thanks : https://gist.github.com/thisismitch/2205786838a6a5d61f55
+#
+
+# ElasticSearch
+server {
+  listen                *:9683 ;
+
+  server_name           {{ printf $nginx_server_name }};
+  access_log            {{ printf $logs_dir }}/access.log;
+  error_log             {{ printf $logs_dir }}/error.log;
+
+  ssl on;
+  ssl_protocols  TLSv1 TLSv1.1 TLSv1.2; # Remove SSLv3 because of security hole!
+#  ssl_ciphers  ALL:!ADH:!EXPORT56:RC4+RSA:+HIGH:+MEDIUM:+LOW:+SSLv2:+EXP;
+  ssl_ciphers 'EECDH+AESGCM:EDH+AESGCM:AES256+EECDH:AES256+EDH';
+  ssl_prefer_server_ciphers   on;
+  ssl_certificate {{ printf $ssl_cert }};
+  ssl_certificate_key {{ printf $ssl_key }};
+
+  location / {
+      rewrite ^/(.*) /$1 break;
+      proxy_ignore_client_abort on;
+      proxy_pass http://localhost:9200;
+      proxy_redirect http://localhost:9200 http://{{ printf $nginx_server_name }}/;
+      proxy_set_header  X-Real-IP  $remote_addr;
+      proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header  Host $http_host;
+  }
+}
+
+# Kibana
+server {
+  listen                *:9684 ;
+
+  server_name           {{ printf $nginx_server_name }};
+  access_log            {{ printf $logs_dir }}/kibana-access.log;
+  error_log             {{ printf $logs_dir }}/kibana-error.log;
+
+  ssl on;
+  ssl_protocols  TLSv1 TLSv1.1 TLSv1.2; # Remove SSLv3 because of security hole!
+#  ssl_ciphers  ALL:!ADH:!EXPORT56:RC4+RSA:+HIGH:+MEDIUM:+LOW:+SSLv2:+EXP;
+  ssl_ciphers 'EECDH+AESGCM:EDH+AESGCM:AES256+EECDH:AES256+EDH';
+  ssl_prefer_server_ciphers   on;
+  ssl_certificate {{ printf $ssl_cert }};
+  ssl_certificate_key {{ printf $ssl_key }};
+
+  location / {
+      rewrite ^/(.*) /$1 break;
+      proxy_ignore_client_abort on;
+      proxy_pass http://localhost:5601;
+      proxy_redirect http://localhost:5601 http://{{ printf $nginx_server_name }}/;
+      proxy_set_header  X-Real-IP  $remote_addr;
+      proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header  Host $http_host;
+  }
+}

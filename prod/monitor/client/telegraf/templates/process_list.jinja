@@ -1,0 +1,9 @@
+{% from 'common/env_vars.sls' import pod_type, hostname, pod_config -%}
+{% if pod_type == 'chat' or 'chat' in pod_type -%}
+
+    {% from 'common/jolokia.sls' import process_list -%}
+
+    {% import "monitor/client/telegraf/templates/base/procstat_body.jinja" as proc -%}
+        {{ proc.write(process_list) }}
+
+{%  endif -%}

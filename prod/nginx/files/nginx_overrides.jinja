@@ -1,0 +1,7 @@
+{% for endpoint_overrides, overrides_properties in overrides_configuration.items() %}
+# Override for {{ endpoint_overrides }}
+location = {{ overrides_properties['endpoint'] }} {
+  return {{ overrides_properties['redirect_code'] }} {{ overrides_properties['redirect_url'] }};
+}
+
+{% endfor %}

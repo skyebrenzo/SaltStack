@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Configuration>
+    <Properties>
+        <Property name="catalina.base">target/test-classes/tmp</Property>
+        <Property name="log4j2.consoleLogLevel">INFO</Property>
+        <Property name="log4j2.outputAllToConsole">false</Property>
+    </Properties>
+    <Appenders>
+        <Console name="console" target="SYSTEM_OUT">
+            <ThresholdFilter level="${sys:log4j2.consoleLogLevel}" onMatch="ACCEPT"
+                             onMismatch="DENY"/>
+            <PatternLayout pattern="%d{ISO8601} %-5p [%t] %20c{1} %M - %m%n"/>
+        </Console>
+        <RollingFile name="error-rolling-file"
+                     fileName="${sys:catalina.base}/logs/error-livecurrent.log"
+                     filePattern="${sys:catalina.base}/logs/error-livecurrent-%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%d %-5p [%c] (%t) %X{X-Trace-Id} %m%n"/>
+            <ThresholdFilter level="WARN" onMatch="ACCEPT" onMismatch="DENY"/>
+            <DefaultRolloverStrategy max="10"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="100 MB"/>
+            </Policies>
+        </RollingFile>
+        <RollingFile name="rolling-file"
+                     fileName="${sys:catalina.base}/logs/livecurrent.log"
+                     filePattern="${sys:catalina.base}/logs/livecurrent-%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%d %-5p [%c] (%t) %X{X-Trace-Id} %m%n"/>
+            <DefaultRolloverStrategy max="10"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="100 MB"/>
+            </Policies>
+        </RollingFile>
+        <RollingFile name="rolling-audit-file" fileName="${sys:catalina.base}/logs/audit.log"
+                     filePattern="${sys:catalina.base}/logs/audit.log.%d{yyyy-MM-dd}"
+                     immediateFlush="false">
+            <PatternLayout pattern="%d %-5p [%c] (%t) %m%n"/>
+            <TimeBasedTriggeringPolicy/>
+            <RegexFilter regex=".*AUDIT.*" onMatch="ACCEPT" onMismatch="DENY"/>
+        </RollingFile>
+        <RollingFile name="rolling-ops-file" fileName="${sys:catalina.base}/logs/ops.log"
+                     filePattern="${sys:catalina.base}/logs/metrics.log.%d{yyyy-MM-dd}"
+                     immediateFlush="false">
+            <PatternLayout pattern="%d{ISO8601} %-5p [%c] (%t) %m%n"/>
+            <TimeBasedTriggeringPolicy/>
+        </RollingFile>
+        <!-- No need to turn this on until we use the Slf4j reporter -->
+        <!--<RollingFile name="rolling-aggregate-metric-file" fileName="${sys:catalina.base}/logs/aggregate-metrics.log" filePattern="${sys:catalina.base}/logs/aggregate-metrics.log.%d{yyyy-MM-dd}"  immediateFlush="false">-->
+        <!--<PatternLayout pattern="%d{ISO8601} %-5p [%c] (%t) %m%n"/>-->
+        <!--<TimeBasedTriggeringPolicy/>-->
+        <!--</RollingFile>-->
+
+        <RollingFile name="rolling-file-client-logs"
+                     fileName="${sys:catalina.base}/logs/symphony-client-logs.log"
+                     filePattern="${sys:catalina.base}/logs/symphony-client-logs-%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%m%n"/>
+            <DefaultRolloverStrategy max="10"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="100 MB"/>
+            </Policies>
+        </RollingFile>
+        <RollingFile name="rolling-file-client-events"
+                     fileName="${sys:catalina.base}/logs/symphony-client-events.log"
+                     filePattern="${sys:catalina.base}/logs/symphony-client-events-%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%m%n"/>
+            <DefaultRolloverStrategy max="10"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="100 MB"/>
+            </Policies>
+        </RollingFile>
+        <RollingFile name="rolling-file-onprem"
+                     fileName="${sys:catalina.base}/logs/symphony-onprem.log"
+                     filePattern="${sys:catalina.base}/logs/symphony-onprem-%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%d %-5p ${main:0} [%c] (%t) %m%n"/>
+            <DefaultRolloverStrategy max="10"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="100 MB"/>
+            </Policies>
+        </RollingFile>
+    </Appenders>
+    <Loggers>
+        <AsyncLogger name="ClientLogger-Logs" level="INFO" additivity="false">
+            <AppenderRef ref="rolling-file-client-logs"/>
+        </AsyncLogger>
+        <AsyncLogger name="ClientLogger-Events" level="INFO" additivity="false">
+            <AppenderRef ref="rolling-file-client-events"/>
+        </AsyncLogger>
+        <AsyncLogger name="ServiceLogger-Events" level="INFO" additivity="false">
+            <!--Rely on rolling-file-client-events for now, but creating a separate Logger definition, so we can change output format in future-->
+            <AppenderRef ref="rolling-file-client-events"/>
+        </AsyncLogger>
+        <AsyncLogger name="symphony.onprem.receiver" level="DEBUG" additivity="false">
+            <AppenderRef ref="rolling-file-onprem"/>
+        </AsyncLogger>
+        <AsyncLogger name="com.symphony" level="INFO" additivity="${sys:log4j2.outputAllToConsole}">
+            <AppenderRef ref="rolling-file"/>
+            <AppenderRef ref="error-rolling-file"/>
+            <AppenderRef ref="rolling-audit-file"/>
+        </AsyncLogger>
+        <AsyncLogger name="rolling-ops-logger" level="INFO"
+                     additivity="${sys:log4j2.outputAllToConsole}">
+            <AppenderRef ref="rolling-ops-file"/>
+        </AsyncLogger>
+        <!-- No need to turn this on until we use the Slf4j reporter -->
+        <!--<AsyncLogger name="rolling-aggregate-metric-logger" level="INFO"-->
+        <!--additivity="${sys:log4j2.outputAllToConsole}">-->
+        <!--<AppenderRef ref="rolling-aggregate-metric-file"/>-->
+        <!--</AsyncLogger>-->
+        <AsyncRoot level="INFO">
+            <AppenderRef ref="console"/>
+            <AppenderRef ref="error-rolling-file"/>
+            <AppenderRef ref="rolling-audit-file"/>
+        </AsyncRoot>
+    </Loggers>
+</Configuration>

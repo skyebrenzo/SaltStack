@@ -1,0 +1,12 @@
+/root/.config/gcloud/logs/*/*.log
+{
+    rotate 7
+    daily
+    missingok
+    copytruncate
+    sharedscripts
+    postrotate
+        [ -d /root/.config/gcloud/logs/ ] && find /root/.config/gcloud/logs/* -mtime +7 | xargs rm -rf;
+    endscript
+    compress
+}

@@ -1,0 +1,9 @@
+{% from 'artifactory/files/vars.jinja' import privateip,fqdn,hostname with context %}
+
+127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4
+::1         localhost localhost.localdomain localhost6 localhost6.localdomain6
+
+{{ privateip }}  {{ fqdn }} {{ hostname }}
+
+52.11.139.0      dev-salt.symphony.com dev-salt
+52.1.224.221     prod-salt.symphony.com prod-salt

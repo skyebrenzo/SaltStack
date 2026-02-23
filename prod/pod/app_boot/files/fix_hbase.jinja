@@ -1,0 +1,11 @@
+#!/bin/sh
+
+cd {{ cwd }}
+
+for ea in `ls 0-3-*/*.sh | grep -v ROLLBACK | grep -v rollback | grep -v BACKWARD | grep -v VERIFY`
+do
+  echo $ea
+  {{ hbase_exe }} shell $ea
+done
+
+exit 0

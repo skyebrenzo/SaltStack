@@ -1,0 +1,1670 @@
+{% from 'common/env_vars.sls' import env -%}
+{
+    "dashboard": {
+        "__inputs": [
+            {
+                "name": "telegraf",
+                "label": "telegraf",
+                "description": "",
+                "type": "datasource",
+                "pluginId": "influxdb",
+                "pluginName": "InfluxDB"
+            }
+        ],
+        "__requires": [
+            {
+                "type": "grafana",
+                "id": "grafana",
+                "name": "Grafana",
+                "version": "4.4.3"
+            },
+            {
+                "type": "panel",
+                "id": "graph",
+                "name": "Graph",
+                "version": ""
+            },
+            {
+                "type": "datasource",
+                "id": "influxdb",
+                "name": "InfluxDB",
+                "version": "1.0.0"
+            }
+        ],
+        "annotations": {
+            "list": []
+        },
+        "description": "Metrics for DLP's Hazelcast queues/maps",
+        "editable": true,
+        "gnetId": null,
+        "graphTooltip": 0,
+        "hideControls": false,
+        "id": null,
+        "links": [
+            {
+                "icon": "external link",
+                "includeVars": true,
+                "keepTime": true,
+                "tags": [],
+                "targetBlank": false,
+                "title": "Home",
+                "type": "link",
+                "url": "http://infra-dev-ause1-mon1.symphony.com:3001/dashboard/home"
+            },
+            {
+                "icon": "external link",
+                "includeVars": true,
+                "tags": [],
+                "targetBlank": true,
+                "title": "Sensu",
+                "type": "link",
+                "url": "http://infra-dev-ause1-mon1.symphony.com:3000/#/clients?q=$client-$group-$env"
+            }
+        ],
+        "refresh": false,
+        "rows": [
+            {
+                "collapse": false,
+                "height": 250,
+                "panels": [
+                    {
+                        "aliasColors": {},
+                        "bars": false,
+                        "dashLength": 10,
+                        "dashes": false,
+                        "datasource": "telegraf",
+                        "fill": 1,
+                        "interval": ">60s",
+                        "id": 1,
+                        "legend": {
+                            "alignAsTable": true,
+                            "avg": true,
+                            "current": true,
+                            "max": true,
+                            "min": true,
+                            "show": true,
+                            "total": false,
+                            "values": true
+                        },
+                        "lines": true,
+                        "linewidth": 1,
+                        "links": [],
+                        "minSpan": 3,
+                        "nullPointMode": "null",
+                        "percentage": false,
+                        "pointradius": 5,
+                        "points": false,
+                        "renderer": "flot",
+                        "seriesOverrides": [],
+                        "spaceLength": 10,
+                        "span": 3,
+                        "stack": false,
+                        "steppedLine": false,
+                        "targets": [
+                            {
+                                "alias": "$col",
+                                "dsType": "influxdb",
+                                "groupBy": [
+                                    {
+                                        "params": [
+                                            "$__interval"
+                                        ],
+                                        "type": "time"
+                                    },
+                                    {
+                                        "params": [
+                                            "host"
+                                        ],
+                                        "type": "group"
+                                    },
+                                    {
+                                        "params": [
+                                            "null"
+                                        ],
+                                        "type": "fill"
+                                    }
+                                ],
+                                "measurement": "jolokia.jolokia",
+                                "orderByTime": "ASC",
+                                "policy": "default",
+                                "refId": "A",
+                                "resultFormat": "time_series",
+                                "select": [
+                                    [
+                                        {
+                                            "params": [
+                                                "localOfferOperationCount"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Offer Count"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "params": [
+                                                "localPollOperationCount"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Poll Count"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ]
+                                ],
+                                "tags": [
+                                    {
+                                        "key": "client",
+                                        "operator": "=~",
+                                        "value": "/^$client$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "group",
+                                        "operator": "=~",
+                                        "value": "/^$group$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "name",
+                                        "operator": "=",
+                                        "value": "validateTextService_containerManagerBroker_remote-requests"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "host",
+                                        "operator": "=~",
+                                        "value": "/^$host_name$/"
+                                    }
+                                ]
+                            }
+                        ],
+                        "thresholds": [],
+                        "timeFrom": null,
+                        "timeShift": null,
+                        "title": "Messages Operations",
+                        "tooltip": {
+                            "shared": true,
+                            "sort": 0,
+                            "value_type": "individual"
+                        },
+                        "type": "graph",
+                        "xaxis": {
+                            "buckets": null,
+                            "mode": "time",
+                            "name": null,
+                            "show": true,
+                            "values": []
+                        },
+                        "yaxes": [
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            },
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            }
+                        ]
+                    },
+                    {
+                        "aliasColors": {},
+                        "bars": false,
+                        "dashLength": 10,
+                        "dashes": false,
+                        "datasource": "telegraf",
+                        "fill": 1,
+                        "interval": ">60s",
+                        "id": 2,
+                        "legend": {
+                            "alignAsTable": true,
+                            "avg": true,
+                            "current": true,
+                            "max": true,
+                            "min": true,
+                            "show": true,
+                            "total": false,
+                            "values": true
+                        },
+                        "lines": true,
+                        "linewidth": 1,
+                        "links": [],
+                        "minSpan": 3,
+                        "nullPointMode": "null",
+                        "percentage": false,
+                        "pointradius": 5,
+                        "points": false,
+                        "renderer": "flot",
+                        "seriesOverrides": [],
+                        "spaceLength": 10,
+                        "span": 3,
+                        "stack": false,
+                        "steppedLine": false,
+                        "targets": [
+                            {
+                                "alias": "$col",
+                                "dsType": "influxdb",
+                                "groupBy": [
+                                    {
+                                        "params": [
+                                            "$__interval"
+                                        ],
+                                        "type": "time"
+                                    },
+                                    {
+                                        "params": [
+                                            "host"
+                                        ],
+                                        "type": "tag"
+                                    },
+                                    {
+                                        "params": [
+                                            "null"
+                                        ],
+                                        "type": "fill"
+                                    }
+                                ],
+                                "measurement": "jolokia.jolokia",
+                                "orderByTime": "ASC",
+                                "policy": "default",
+                                "refId": "A",
+                                "resultFormat": "time_series",
+                                "select": [
+                                    [
+                                        {
+                                            "params": [
+                                                "localOfferOperationCount"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Offer Count"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "params": [
+                                                "localPollOperationCount"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Poll Count"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ]
+                                ],
+                                "tags": [
+                                    {
+                                        "key": "client",
+                                        "operator": "=~",
+                                        "value": "/^$client$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "group",
+                                        "operator": "=~",
+                                        "value": "/^$group$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "name",
+                                        "operator": "=",
+                                        "value": "validateAttachmentsService_containerManagerBroker_remote-requests"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "host",
+                                        "operator": "=~",
+                                        "value": "/^$host_name$/"
+                                    }
+                                ]
+                            }
+                        ],
+                        "thresholds": [],
+                        "timeFrom": null,
+                        "timeShift": null,
+                        "title": "Attachments Operations",
+                        "tooltip": {
+                            "shared": true,
+                            "sort": 0,
+                            "value_type": "individual"
+                        },
+                        "type": "graph",
+                        "xaxis": {
+                            "buckets": null,
+                            "mode": "time",
+                            "name": null,
+                            "show": true,
+                            "values": []
+                        },
+                        "yaxes": [
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            },
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            }
+                        ]
+                    },
+                    {
+                        "aliasColors": {},
+                        "bars": false,
+                        "dashLength": 10,
+                        "dashes": false,
+                        "datasource": "telegraf",
+                        "fill": 1,
+                        "interval": ">60s",
+                        "id": 4,
+                        "legend": {
+                            "alignAsTable": true,
+                            "avg": true,
+                            "current": true,
+                            "max": true,
+                            "min": true,
+                            "show": true,
+                            "total": false,
+                            "values": true
+                        },
+                        "lines": true,
+                        "linewidth": 1,
+                        "links": [],
+                        "minSpan": 3,
+                        "nullPointMode": "null",
+                        "percentage": false,
+                        "pointradius": 5,
+                        "points": false,
+                        "renderer": "flot",
+                        "seriesOverrides": [],
+                        "spaceLength": 10,
+                        "span": 3,
+                        "stack": false,
+                        "steppedLine": false,
+                        "targets": [
+                            {
+                                "alias": "$col",
+                                "dsType": "influxdb",
+                                "groupBy": [
+                                    {
+                                        "params": [
+                                            "$__interval"
+                                        ],
+                                        "type": "time"
+                                    },
+                                    {
+                                        "params": [
+                                            "group"
+                                        ],
+                                        "type": "tag"
+                                    },
+                                    {
+                                        "params": [
+                                            "null"
+                                        ],
+                                        "type": "fill"
+                                    }
+                                ],
+                                "measurement": "jolokia.jolokia",
+                                "orderByTime": "ASC",
+                                "policy": "default",
+                                "refId": "A",
+                                "resultFormat": "time_series",
+                                "select": [
+                                    [
+                                        {
+                                            "params": [
+                                                "localMaxAge"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Max age"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "params": [
+                                                "localAvgAge"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Avg age"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "params": [
+                                                "localMinAge"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Min Age"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ]
+                                ],
+                                "tags": [
+                                    {
+                                        "key": "client",
+                                        "operator": "=~",
+                                        "value": "/^$client$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "group",
+                                        "operator": "=~",
+                                        "value": "/^$group$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "host",
+                                        "operator": "=~",
+                                        "value": "/^$host_name$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "name",
+                                        "operator": "=",
+                                        "value": "validateTextService_containerManagerBroker_remote-requests"
+                                    }
+                                ]
+                            }
+                        ],
+                        "thresholds": [],
+                        "timeFrom": null,
+                        "timeShift": null,
+                        "title": "Text Queued Messages Age",
+                        "tooltip": {
+                            "shared": true,
+                            "sort": 0,
+                            "value_type": "individual"
+                        },
+                        "type": "graph",
+                        "xaxis": {
+                            "buckets": null,
+                            "mode": "time",
+                            "name": null,
+                            "show": true,
+                            "values": []
+                        },
+                        "yaxes": [
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            },
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            }
+                        ]
+                    },
+                    {
+                        "aliasColors": {},
+                        "bars": false,
+                        "dashLength": 10,
+                        "dashes": false,
+                        "datasource": "telegraf",
+                        "fill": 1,
+                        "interval": ">60s",
+                        "id": 5,
+                        "legend": {
+                            "alignAsTable": true,
+                            "avg": true,
+                            "current": true,
+                            "max": true,
+                            "min": true,
+                            "show": true,
+                            "total": false,
+                            "values": true
+                        },
+                        "lines": true,
+                        "linewidth": 1,
+                        "links": [],
+                        "minSpan": 3,
+                        "nullPointMode": "null",
+                        "percentage": false,
+                        "pointradius": 5,
+                        "points": false,
+                        "renderer": "flot",
+                        "seriesOverrides": [],
+                        "spaceLength": 10,
+                        "span": 3,
+                        "stack": false,
+                        "steppedLine": false,
+                        "targets": [
+                            {
+                                "alias": "$col",
+                                "dsType": "influxdb",
+                                "groupBy": [
+                                    {
+                                        "params": [
+                                            "$__interval"
+                                        ],
+                                        "type": "time"
+                                    },
+                                    {
+                                        "params": [
+                                            "group"
+                                        ],
+                                        "type": "tag"
+                                    },
+                                    {
+                                        "params": [
+                                            "null"
+                                        ],
+                                        "type": "fill"
+                                    }
+                                ],
+                                "measurement": "jolokia.jolokia",
+                                "orderByTime": "ASC",
+                                "policy": "default",
+                                "refId": "A",
+                                "resultFormat": "time_series",
+                                "select": [
+                                    [
+                                        {
+                                            "params": [
+                                                "localMaxAge"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Max age"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "params": [
+                                                "localAvgAge"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Avg age"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "params": [
+                                                "localMinAge"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Min Age"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ]
+                                ],
+                                "tags": [
+                                    {
+                                        "key": "client",
+                                        "operator": "=~",
+                                        "value": "/^$client$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "group",
+                                        "operator": "=~",
+                                        "value": "/^$group$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "host",
+                                        "operator": "=~",
+                                        "value": "/^$host_name$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "name",
+                                        "operator": "=",
+                                        "value": "validateAttachmentsService_containerManagerBroker_remote-requests"
+                                    }
+                                ]
+                            }
+                        ],
+                        "thresholds": [],
+                        "timeFrom": null,
+                        "timeShift": null,
+                        "title": "Attachment Queued Messages Age",
+                        "tooltip": {
+                            "shared": true,
+                            "sort": 0,
+                            "value_type": "individual"
+                        },
+                        "type": "graph",
+                        "xaxis": {
+                            "buckets": null,
+                            "mode": "time",
+                            "name": null,
+                            "show": true,
+                            "values": []
+                        },
+                        "yaxes": [
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            },
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            }
+                        ]
+                    }
+                ],
+                "repeat": null,
+                "repeatIteration": null,
+                "repeatRowId": null,
+                "showTitle": true,
+                "title": "Request Queue",
+                "titleSize": "h6"
+            },
+            {
+                "collapse": false,
+                "height": 250,
+                "panels": [
+                    {
+                        "aliasColors": {},
+                        "bars": false,
+                        "dashLength": 10,
+                        "dashes": false,
+                        "datasource": "telegraf",
+                        "fill": 1,
+                        "interval": ">60s",
+                        "id": 3,
+                        "legend": {
+                            "alignAsTable": true,
+                            "avg": true,
+                            "current": true,
+                            "max": true,
+                            "min": true,
+                            "show": true,
+                            "total": false,
+                            "values": true
+                        },
+                        "lines": true,
+                        "linewidth": 1,
+                        "links": [],
+                        "minSpan": 6,
+                        "nullPointMode": "null",
+                        "percentage": false,
+                        "pointradius": 5,
+                        "points": false,
+                        "renderer": "flot",
+                        "seriesOverrides": [],
+                        "spaceLength": 10,
+                        "span": 3,
+                        "stack": false,
+                        "steppedLine": false,
+                        "targets": [
+                            {
+                                "alias": "$col",
+                                "dsType": "influxdb",
+                                "groupBy": [
+                                    {
+                                        "params": [
+                                            "$__interval"
+                                        ],
+                                        "type": "time"
+                                    },
+                                    {
+                                        "params": [
+                                            "group"
+                                        ],
+                                        "type": "tag"
+                                    },
+                                    {
+                                        "params": [
+                                            "null"
+                                        ],
+                                        "type": "fill"
+                                    }
+                                ],
+                                "measurement": "jolokia.jolokia",
+                                "orderByTime": "ASC",
+                                "policy": "default",
+                                "refId": "A",
+                                "resultFormat": "time_series",
+                                "select": [
+                                    [
+                                        {
+                                            "params": [
+                                                "localPutOperationCount"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Put Count"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "params": [
+                                                "localGetOperationCount"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Get Count"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "params": [
+                                                "localRemoveOperationCount"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Remove"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ]
+                                ],
+                                "tags": [
+                                    {
+                                        "key": "client",
+                                        "operator": "=~",
+                                        "value": "/^$client$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "group",
+                                        "operator": "=~",
+                                        "value": "/^$group$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "host",
+                                        "operator": "=~",
+                                        "value": "/^$host_name$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "name",
+                                        "operator": "=",
+                                        "value": "containerManagerBroker_remote-responses"
+                                    }
+                                ]
+                            }
+                        ],
+                        "thresholds": [],
+                        "timeFrom": null,
+                        "timeShift": null,
+                        "title": "Container Manager Response (Operations)",
+                        "tooltip": {
+                            "shared": true,
+                            "sort": 0,
+                            "value_type": "individual"
+                        },
+                        "type": "graph",
+                        "xaxis": {
+                            "buckets": null,
+                            "mode": "time",
+                            "name": null,
+                            "show": true,
+                            "values": []
+                        },
+                        "yaxes": [
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            },
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            }
+                        ]
+                    },
+                    {
+                        "aliasColors": {},
+                        "bars": false,
+                        "dashLength": 10,
+                        "dashes": false,
+                        "datasource": "telegraf",
+                        "fill": 1,
+                        "interval": ">60s",
+                        "id": 6,
+                        "legend": {
+                            "alignAsTable": true,
+                            "avg": true,
+                            "current": true,
+                            "max": true,
+                            "min": true,
+                            "show": true,
+                            "total": false,
+                            "values": true
+                        },
+                        "lines": true,
+                        "linewidth": 1,
+                        "links": [],
+                        "minSpan": 6,
+                        "nullPointMode": "null",
+                        "percentage": false,
+                        "pointradius": 5,
+                        "points": false,
+                        "renderer": "flot",
+                        "seriesOverrides": [],
+                        "spaceLength": 10,
+                        "span": 3,
+                        "stack": false,
+                        "steppedLine": false,
+                        "targets": [
+                            {
+                                "alias": "$col",
+                                "dsType": "influxdb",
+                                "groupBy": [
+                                    {
+                                        "params": [
+                                            "$__interval"
+                                        ],
+                                        "type": "time"
+                                    },
+                                    {
+                                        "params": [
+                                            "group"
+                                        ],
+                                        "type": "tag"
+                                    },
+                                    {
+                                        "params": [
+                                            "null"
+                                        ],
+                                        "type": "fill"
+                                    }
+                                ],
+                                "measurement": "jolokia.jolokia",
+                                "orderByTime": "ASC",
+                                "policy": "default",
+                                "refId": "A",
+                                "resultFormat": "time_series",
+                                "select": [
+                                    [
+                                        {
+                                            "params": [
+                                                "size"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Size"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ]
+                                ],
+                                "tags": [
+                                    {
+                                        "key": "client",
+                                        "operator": "=~",
+                                        "value": "/^$client$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "group",
+                                        "operator": "=~",
+                                        "value": "/^$group$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "host",
+                                        "operator": "=~",
+                                        "value": "/^$host_name$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "name",
+                                        "operator": "=",
+                                        "value": "containerManagerBroker_remote-responses"
+                                    }
+                                ]
+                            }
+                        ],
+                        "thresholds": [],
+                        "timeFrom": null,
+                        "timeShift": null,
+                        "title": "Container Manager Response (Size)",
+                        "tooltip": {
+                            "shared": true,
+                            "sort": 0,
+                            "value_type": "individual"
+                        },
+                        "type": "graph",
+                        "xaxis": {
+                            "buckets": null,
+                            "mode": "time",
+                            "name": null,
+                            "show": true,
+                            "values": []
+                        },
+                        "yaxes": [
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            },
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            }
+                        ]
+                    },
+                    {
+                        "aliasColors": {},
+                        "bars": false,
+                        "dashLength": 10,
+                        "dashes": false,
+                        "datasource": "telegraf",
+                        "fill": 1,
+                        "interval": ">60s",
+                        "id": 7,
+                        "legend": {
+                            "alignAsTable": true,
+                            "avg": true,
+                            "current": true,
+                            "max": true,
+                            "min": true,
+                            "show": true,
+                            "total": false,
+                            "values": true
+                        },
+                        "lines": true,
+                        "linewidth": 1,
+                        "links": [],
+                        "minSpan": 6,
+                        "nullPointMode": "null",
+                        "percentage": false,
+                        "pointradius": 5,
+                        "points": false,
+                        "renderer": "flot",
+                        "seriesOverrides": [],
+                        "spaceLength": 10,
+                        "span": 3,
+                        "stack": false,
+                        "steppedLine": false,
+                        "targets": [
+                            {
+                                "alias": "Max $col",
+                                "dsType": "influxdb",
+                                "groupBy": [
+                                    {
+                                        "params": [
+                                            "$__interval"
+                                        ],
+                                        "type": "time"
+                                    },
+                                    {
+                                        "params": [
+                                            "group"
+                                        ],
+                                        "type": "tag"
+                                    },
+                                    {
+                                        "params": [
+                                            "null"
+                                        ],
+                                        "type": "fill"
+                                    }
+                                ],
+                                "measurement": "jolokia.jolokia",
+                                "orderByTime": "ASC",
+                                "policy": "default",
+                                "refId": "A",
+                                "resultFormat": "time_series",
+                                "select": [
+                                    [
+                                        {
+                                            "params": [
+                                                "localMaxGetLatency"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Get Latency"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "params": [
+                                                "localMaxPutLatency"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Put Latency"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "params": [
+                                                "localMaxRemoveLatency"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Remove Latency"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ]
+                                ],
+                                "tags": [
+                                    {
+                                        "key": "client",
+                                        "operator": "=~",
+                                        "value": "/^$client$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "group",
+                                        "operator": "=~",
+                                        "value": "/^$group$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "host",
+                                        "operator": "=~",
+                                        "value": "/^$host_name$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "name",
+                                        "operator": "=",
+                                        "value": "containerManagerBroker_remote-responses"
+                                    }
+                                ]
+                            }
+                        ],
+                        "thresholds": [],
+                        "timeFrom": null,
+                        "timeShift": null,
+                        "title": "Container Manager Response (Latencies)",
+                        "tooltip": {
+                            "shared": true,
+                            "sort": 0,
+                            "value_type": "individual"
+                        },
+                        "type": "graph",
+                        "xaxis": {
+                            "buckets": null,
+                            "mode": "time",
+                            "name": null,
+                            "show": true,
+                            "values": []
+                        },
+                        "yaxes": [
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            },
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            }
+                        ]
+                    },
+                    {
+                        "aliasColors": {},
+                        "bars": false,
+                        "dashLength": 10,
+                        "dashes": false,
+                        "datasource": "telegraf",
+                        "fill": 1,
+                        "interval": ">60s",
+                        "id": 8,
+                        "legend": {
+                            "alignAsTable": true,
+                            "avg": true,
+                            "current": true,
+                            "max": true,
+                            "min": true,
+                            "show": true,
+                            "total": false,
+                            "values": true
+                        },
+                        "lines": true,
+                        "linewidth": 1,
+                        "links": [],
+                        "minSpan": 6,
+                        "nullPointMode": "null",
+                        "percentage": false,
+                        "pointradius": 5,
+                        "points": false,
+                        "renderer": "flot",
+                        "seriesOverrides": [],
+                        "spaceLength": 10,
+                        "span": 3,
+                        "stack": false,
+                        "steppedLine": false,
+                        "targets": [
+                            {
+                                "alias": "Total $col",
+                                "dsType": "influxdb",
+                                "groupBy": [
+                                    {
+                                        "params": [
+                                            "$__interval"
+                                        ],
+                                        "type": "time"
+                                    },
+                                    {
+                                        "params": [
+                                            "group"
+                                        ],
+                                        "type": "tag"
+                                    },
+                                    {
+                                        "params": [
+                                            "null"
+                                        ],
+                                        "type": "fill"
+                                    }
+                                ],
+                                "measurement": "jolokia.jolokia",
+                                "orderByTime": "ASC",
+                                "policy": "default",
+                                "refId": "B",
+                                "resultFormat": "time_series",
+                                "select": [
+                                    [
+                                        {
+                                            "params": [
+                                                "localTotalGetLatency"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Get Latency"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "params": [
+                                                "localTotalPutLatency"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Put Latency"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "params": [
+                                                "localTotalRemoveLatency"
+                                            ],
+                                            "type": "field"
+                                        },
+                                        {
+                                            "params": [],
+                                            "type": "mean"
+                                        },
+                                        {
+                                            "params": [
+                                                "Remove Latency"
+                                            ],
+                                            "type": "alias"
+                                        }
+                                    ]
+                                ],
+                                "tags": [
+                                    {
+                                        "key": "client",
+                                        "operator": "=~",
+                                        "value": "/^$client$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "group",
+                                        "operator": "=~",
+                                        "value": "/^$group$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "host",
+                                        "operator": "=~",
+                                        "value": "/^$host_name$/"
+                                    },
+                                    {
+                                        "condition": "AND",
+                                        "key": "name",
+                                        "operator": "=",
+                                        "value": "containerManagerBroker_remote-responses"
+                                    }
+                                ]
+                            }
+                        ],
+                        "thresholds": [],
+                        "timeFrom": null,
+                        "timeShift": null,
+                        "title": "Container Manager Response (Latencies)",
+                        "tooltip": {
+                            "shared": true,
+                            "sort": 0,
+                            "value_type": "individual"
+                        },
+                        "type": "graph",
+                        "xaxis": {
+                            "buckets": null,
+                            "mode": "time",
+                            "name": null,
+                            "show": true,
+                            "values": []
+                        },
+                        "yaxes": [
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            },
+                            {
+                                "format": "short",
+                                "label": null,
+                                "logBase": 1,
+                                "max": null,
+                                "min": null,
+                                "show": true
+                            }
+                        ]
+                    }
+                ],
+                "repeat": null,
+                "repeatIteration": null,
+                "repeatRowId": null,
+                "showTitle": true,
+                "title": "Response Maps",
+                "titleSize": "h6"
+            }
+        ],
+        "schemaVersion": 14,
+        "style": "dark",
+        "tags": [
+            "supported"
+        ],
+        "templating": {
+            "list": [
+                {
+                    "allValue": null,
+                    "current": {
+                        "text": "sym",
+                        "value": "sym"
+                    },
+                    "datasource": "telegraf",
+                    "hide": 0,
+                    "includeAll": true,
+                    "label": "Client",
+                    "multi": false,
+                    "name": "client",
+                    "options": [],
+                    "query": "SHOW TAG VALUES WITH KEY = \"client\"",
+                    "refresh": 1,
+                    "regex": "",
+                    "sort": 1,
+                    "tagValuesQuery": "",
+                    "tags": [],
+                    "tagsQuery": "",
+                    "type": "query",
+                    "useTags": false
+                },
+                {
+                    "allValue": null,
+                    "current": {
+                        "text": "perfdlp",
+                        "value": "perfdlp"
+                    },
+                    "datasource": "telegraf",
+                    "hide": 0,
+                    "includeAll": true,
+                    "label": "Group",
+                    "multi": false,
+                    "name": "group",
+                    "options": [],
+                    "query": "SHOW TAG VALUES WITH KEY = \"group\" WHERE  client =~ /^$client$/ and jolokia_name=~ /hazelcast/",
+                    "refresh": 1,
+                    "regex": "",
+                    "sort": 1,
+                    "tagValuesQuery": "",
+                    "tags": [],
+                    "tagsQuery": "",
+                    "type": "query",
+                    "useTags": false
+                },
+                {
+                    "allValue": null,
+                    "current": {
+                        "text": "All",
+                        "value": "$__all"
+                    },
+                    "datasource": "telegraf",
+                    "hide": 0,
+                    "includeAll": true,
+                    "label": "Env",
+                    "multi": false,
+                    "name": "env",
+                    "options": [],
+                    "query": "SHOW TAG VALUES WITH KEY = \"env\" WHERE client =~ /^$client$/ and \"group\" =~ /^$group$/",
+                    "refresh": 1,
+                    "regex": "",
+                    "sort": 1,
+                    "tagValuesQuery": null,
+                    "tags": [],
+                    "tagsQuery": null,
+                    "type": "query",
+                    "useTags": false
+                },
+                {
+                    "allValue": null,
+                    "current": {
+                        "text": "All",
+                        "value": "$__all"
+                    },
+                    "datasource": "telegraf",
+                    "hide": 0,
+                    "includeAll": true,
+                    "label": "Type",
+                    "multi": false,
+                    "name": "type",
+                    "options": [],
+                    "query": "SHOW TAG VALUES WITH KEY = \"type\" WHERE client =~ /^$client$/ and \"group\" =~ /^$group$/ and env =~ /^$env$/",
+                    "refresh": 1,
+                    "regex": "",
+                    "sort": 1,
+                    "tagValuesQuery": null,
+                    "tags": [],
+                    "tagsQuery": null,
+                    "type": "query",
+                    "useTags": false
+                },
+                {
+                    "allValue": null,
+                    "current": {
+                        "text": "All",
+                        "value": "$__all"
+                    },
+                    "datasource": "telegraf",
+                    "hide": 0,
+                    "includeAll": true,
+                    "label": "Region",
+                    "multi": false,
+                    "name": "logicalRegion",
+                    "options": [],
+                    "query": "SHOW TAG VALUES WITH KEY = \"logicalRegion\" WHERE client =~ /^$client$/ and \"group\" =~ /^$group$/ and env =~ /^$env$/ and type =~ /^$type$/",
+                    "refresh": 1,
+                    "regex": "",
+                    "sort": 1,
+                    "tagValuesQuery": null,
+                    "tags": [],
+                    "tagsQuery": null,
+                    "type": "query",
+                    "useTags": false
+                },
+                {
+                    "allValue": null,
+                    "current": {
+                        "text": "All",
+                        "value": "$__all"
+                    },
+                    "datasource": "telegraf",
+                    "hide": 0,
+                    "includeAll": true,
+                    "label": "Instance",
+                    "multi": false,
+                    "name": "instance",
+                    "options": [],
+                    "query": "SHOW TAG VALUES WITH KEY = \"instanceCount\" WHERE client =~ /^$client$/ and \"group\" =~ /^$group$/ and env =~ /^$env$/ and type =~ /^$type$/ and logicalRegion =~ /^$logicalRegion$/",
+                    "refresh": 1,
+                    "regex": "",
+                    "sort": 1,
+                    "tagValuesQuery": null,
+                    "tags": [],
+                    "tagsQuery": null,
+                    "type": "query",
+                    "useTags": false
+                },
+                {
+                    "allValue": null,
+                    "current": {
+                        "text": "All",
+                        "value": "$__all"
+                    },
+                    "datasource": "telegraf",
+                    "hide": 0,
+                    "includeAll": true,
+                    "label": "Host",
+                    "multi": false,
+                    "name": "host_name",
+                    "options": [],
+                    "query": "SHOW TAG VALUES WITH KEY = \"host\" where client =~ /^$client$/ and \"group\" =~ /^$group$/ ",
+                    "refresh": 1,
+                    "regex": "",
+                    "sort": 1,
+                    "tagValuesQuery": "",
+                    "tags": [],
+                    "tagsQuery": "",
+                    "type": "query",
+                    "useTags": false
+                }
+            ]
+        },
+        "time": {
+            "from": "now-3h",
+            "to": "now"
+        },
+        "timepicker": {
+            "refresh_intervals": [
+                "5s",
+                "10s",
+                "30s",
+                "1m",
+                "5m",
+                "15m",
+                "30m",
+                "1h",
+                "2h",
+                "1d"
+            ],
+            "time_options": [
+                "5m",
+                "15m",
+                "1h",
+                "6h",
+                "12h",
+                "24h",
+                "2d",
+                "7d",
+                "30d"
+            ]
+        },
+        "timezone": "browser",
+        "title": "- DLP HazelCast Metrics",
+        "version": 5
+    }
+}

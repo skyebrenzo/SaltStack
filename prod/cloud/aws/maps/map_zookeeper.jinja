@@ -1,0 +1,30 @@
+#-------------------------------------------------------------------------------
+# Zookeeper Server Group
+#-------------------------------------------------------------------------------
+
+{{ av1_profile_prefix }}_zookeeper:
+  - {{ hostname_prefix }}-zk1:
+      grains:
+        zk_boot: True
+        zk_id: 1
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+  - {{ hostname_prefix }}-zk2:
+      grains:
+        zk_id: 2
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+
+{{ av2_profile_prefix }}_zookeeper:
+  - {{ hostname_prefix }}-zk3:
+      grains:
+        zk_id: 3
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+

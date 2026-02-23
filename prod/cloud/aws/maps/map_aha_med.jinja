@@ -1,0 +1,390 @@
+#-------------------------------------------------------------------------------
+# All-In-One 3-Node Cluster
+#-------------------------------------------------------------------------------
+
+{{ av1_profile_prefix }}_allinone_2xlarge:
+  - {{ hostname_prefix }}-aha1:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hmaster
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - sftp
+          - xpod
+        sroles:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hmaster
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - sftp
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        pod_env: {{ pod_env }}
+        env: {{ pod_env }}
+        zk_boot: True
+        zk_id: 1
+        zookeepers:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        mongo_boot: True
+        mongo_replicas:
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        mongos:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        kafka_boot: True
+        kafka_broker_id: 0
+        kafkas:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        solr_boot: True
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha1
+        hbase_boot: True
+        hslaves:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha2:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        pod_env: {{ pod_env }}
+        env: {{ pod_env }}
+        zk_id: 2
+        zookeepers:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        mongos:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        kafka_broker_id: 1
+        kafkas:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha1
+        hslaves:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+        install_ib_remediation: True
+
+{{ av2_profile_prefix }}_allinone_2xlarge:
+  - {{ hostname_prefix }}-aha3:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        pod_env: {{ pod_env }}
+        env: {{ pod_env }}
+        zk_id: 3
+        zookeepers:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        mongos:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        kafka_broker_id: 2
+        kafkas:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha1
+        hslaves:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha4:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        pod_env: {{ pod_env }}
+        env: {{ pod_env }}
+        zk_id: 4
+        zookeepers:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        mongos:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        kafka_broker_id: 3
+        kafkas:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha1
+        hslaves:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+
+{{ av3_profile_prefix }}_allinone_2xlarge:
+  - {{ hostname_prefix }}-aha5:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        pod_env: {{ pod_env }}
+        env: {{ pod_env }}
+        zk_id: 5
+        zookeepers:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        mongos:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        kafka_broker_id: 4
+        kafkas:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha1
+        hslaves:
+          - {{ hostname_prefix }}-aha1
+          - {{ hostname_prefix }}-aha2
+          - {{ hostname_prefix }}-aha3
+          - {{ hostname_prefix }}-aha4
+          - {{ hostname_prefix }}-aha5
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+

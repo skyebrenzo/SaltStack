@@ -1,0 +1,12 @@
+{#  write a line in the sensu checks file #}
+{% macro write(check) -%}
+    "{{ check.label }}": {
+
+{% set check_ssl = '-s' if (check.ssl is not defined or check.ssl == '') else '' -%}
+{% set check_user = ' --username {}'.format( check.user ) if (check.user is defined and check.user != '') else '' -%}
+{% set check_query = ' -q \'{}\''.format( check.query ) if (check.query is defined and check.query !='') else '' -%}
+{% set check_password = ' --password {}'.format( check.password ) if (check.password is defined and check.password !='') else '' -%}
+{% set check_negate = ' -n \'{}\''.format( check.negate ) if (check.negate is defined and check.negate !='') else '' -%}
+  "command": "/etc/sensu/plugins/symphony/check-http.rb --hostname {{ check.address }} --port {{ check.port }} {{ check_ssl }} -k --request-uri {{ check.uri }}{{ check_user }}{{ check_password }}{{ check_negate }}{{ check_query }}"
+
+{%  endmacro -%}

@@ -1,0 +1,23 @@
+{% from 'monitor/common/inc.sls' import runbook_root, runbook_postfix, dashboard_url, sort_prefix, grafana_url, jira_es, jira_esi, jira_ess, enable_ess, enable_esi, enable_es, jira_esi_description -%}
+
+{% macro write(check) -%}
+
+  {% set jira_description = "Customer%20:::pod.client:::%0aGroup:%20:::pod.group:::%0aInstance:%20:::pod.instance:::%0aAccount:%20:::aws_account:::" -%}
+  {% set jira_title = 'Alert%20triggered%20on%20:::name:::%20-%20Check:%20' + check.name -%}
+
+  {% if enable_es %}
+    "{{ sort_prefix }}_create_ES_ticket": "{{ jira_es }}&summary={{ jira_title }}&description={{ jira_description }}",
+  {% endif -%}
+  {% if enable_ess %}
+    "{{ sort_prefix }}_create_ESS_ticket": "{{ jira_ess }}&summary={{ jira_title }}&description={{ jira_description }}&labels=ES-PAGERDUTY&labels=ES-STASH&labels=ES-SENSU&customfield_10200=ES-6832",
+  {% endif -%}
+  {% if enable_esi %}
+    "{{ sort_prefix }}_create_ESI_ticket": "{{ jira_esi }}&summary={{ jira_title }}&{{ jira_esi_description }}='{{ jira_description }}'&labels=ES-PAGERDUTY&labels=ES-SENSU",
+    "{{ sort_prefix }}jira_historical": "https://perzoinc.atlassian.net/wiki/spaces/ES/pages/145370587/ES+Operations+-+On+Call+Pager+Duty+Process+-+Handoff",
+  {% endif -%}
+    "{{ sort_prefix }}rca_collection": "https://perzoinc.atlassian.net/wiki/spaces/ES/pages/147339864/ES+Operations+-+Runbooks+-+RCA+Data+collection",
+    "{{ sort_prefix }}charts": "{{ grafana_url }}",
+    "{{ sort_prefix }}dashboard_{{ check.category }}": "{{ dashboard_url }}",
+    "{{ sort_prefix }}runbook_home": "{{ runbook_root }}+{{  runbook_postfix }}+-+{{ check.category }}",
+    "{{ sort_prefix }}runbook_{{ check.category }}_{{ check.name }}": "{{ runbook_root }}+{{ runbook_postfix }}+-+{{ check.category }}+{{ check.name }}"
+{% endmacro -%}

@@ -1,0 +1,65 @@
+#-------------------------------------------------------------------------------
+# Data Storage
+#-------------------------------------------------------------------------------
+
+{{ av1_profile_prefix }}_ensds_large:
+  - {{ hostname_prefix }}-ensds1:
+      grains:
+        stype:
+          - ensemble
+          - ensds
+        sroles:
+          - ensemble
+          - ensds
+        pod_name: {{ pod_name }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+
+{{ av2_profile_prefix }}_ensds_large:
+  - {{ hostname_prefix }}-ensds2:
+      grains:
+        stype:
+          - ensemble
+          - ensds
+        sroles:
+          - ensemble
+          - ensds
+        pod_name: {{ pod_name }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+
+
+#-------------------------------------------------------------------------------
+# REST API
+#-------------------------------------------------------------------------------
+
+{{ av1_profile_prefix }}_ensrapi_large:
+  - {{ hostname_prefix }}-ensrapi1:
+      grains:
+        stype:
+          - ensemble
+          - ensproxy
+          - ensrapi
+        sroles:
+          - ensemble
+          - ensproxy
+          - ensrapi
+        pod_name: {{ pod_name }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+
+{{ av2_profile_prefix }}_ensrapi_large:
+  - {{ hostname_prefix }}-ensrapi2:
+      grains:
+        stype:
+          - ensemble
+          - ensproxy
+          - ensrapi
+        sroles:
+          - ensemble
+          - ensproxy
+          - ensrapi
+        pod_name: {{ pod_name }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+

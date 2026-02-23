@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+. ~/.bashrc
+/opt/hbase/bin/stop-hbase.sh
+
+running=1
+while [ "$running" != "0" ]; do
+    ps -e -o pid,cmd=ABCDEFGHIJKLMNOPQRSTVABCDEFGHIJKLMNOPQRSTV,user | grep -v grep | grep -e "java.*hbase$"
+    running=`ps -e -o pid,cmd=ABCDEFGHIJKLMNOPQRSTVABCDEFGHIJKLMNOPQRSTV,user | grep -v grep | grep -e "java.*hbase$" | wc -l`
+    echo "running is $running; about to wait"
+    sleep 5
+done
+
+echo "Exited the stop HBase script!"

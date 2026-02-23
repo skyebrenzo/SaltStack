@@ -1,0 +1,59 @@
+<source>
+  @type tail
+  format none
+  rotate_wait 86410
+  path /data/tomcat/logs/audit.log
+  pos_file /var/lib/google-fluentd/pos/audit.pos
+  read_from_head true
+  tag "{{ pod_name }}_audit.log"
+</source>
+
+<filter {{ pod_name }}**>
+  @type record_transformer
+  enable_ruby
+  <record>
+    timestamp ${time.strftime('%Y-%m-%dT%H:%M:%S%z')}
+    customer {{ pod_name }}
+    # Context needs explicit exception's raised and raised by code instrumentation
+    context '{ "reportLocation" : { "filePath" : "${tag}", "lineNumber": "1", "functionName" : "${tag}" } }'
+    serviceContext '{ "service" : "audit", "version" : "${tag}" }'
+    severity ${if record["message"] =~ /ERROR/ then "ERROR" elsif record["message"] =~ /WARN/ then "WARNING" elsif record["message"] =~ /DEBUG/ then "DEBUG" else "INFO" end}
+    tag ${tag}
+  </record>
+</filter>
+
+# Multi-line logs are concatenated based on timestamp.
+<filter {{ pod_name }}**>
+  @type concat
+  key record["message"]
+  multiline_start_regexp /^\d{4}-\d{1,2}-\d{1,2}/
+</filter>
+
+# Do not collect fluentd's own logs to avoid infinite loops.
+<match fluent.**>
+  @type null
+</match>
+
+<filter {{ pod_name }}_audit.log>
+  @type record_transformer
+  enable_ruby
+  renew_record
+  <record>
+  jsonPayload ${record}
+  tag ${tag}
+  resource '{"labels":{"instance_id":"${hostname}","project_id":"{{ performance_analytics_project_id }}","aws_account":"","region":"aws:"},"type":"aws_instance"}'
+  </record>
+</filter>
+
+<match {{ pod_name }}_audit.log>
+  @type gcloud_pubsub
+  project {{ performance_analytics_project_id }}
+  key /etc/google/auth/performance_analytics_credentials.json
+  topic {{ pubsub_topic_audit }}
+  autocreate_topic true
+  max_messages 1000
+  max_total_size 9800000
+  flush_interval 1s
+  try_flush_interval 0.1
+  format json
+</match>

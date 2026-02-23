@@ -1,0 +1,37 @@
+#-------------------------------------------------------------------------------
+# Kafka Server Group
+#-------------------------------------------------------------------------------
+
+{{ av1_profile_prefix }}_kafka:
+  - {{ hostname_prefix }}-kafka1:
+      grains:
+        kafka_boot: True
+        kafka_broker_id: 0
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+  - {{ hostname_prefix }}-kafka2:
+      grains:
+        kafka_broker_id: 1
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+
+{{ av2_profile_prefix }}_kafka:
+  - {{ hostname_prefix }}-kafka3:
+      grains:
+        kafka_broker_id: 2
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+  - {{ hostname_prefix }}-kafka4:
+      grains:
+        kafka_broker_id: 3
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+

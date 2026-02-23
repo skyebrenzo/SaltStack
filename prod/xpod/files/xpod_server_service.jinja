@@ -1,0 +1,22 @@
+[Unit]
+Description=Xpod Router Server
+After=network.target
+# zookeeper.service solr.service hbase.service hadoop.service kafka.service mongod.service elasticsearch.service
+
+[Service]
+User=xpod
+Group=xpod
+SyslogIdentifier=xpodserver
+WorkingDirectory={{ xpod_dir }}
+ExecStart={{ xpod_dir }}/run-xpod-server.sh
+Environment="KEYSTORE={{ keystore }}" "TRUSTSTORE={{ truststore }}" "JMX_PORT={{ jmx_port }}" "HOSTNAME={{ fqdn }}"
+Environment="XPOD_SERVER_OPTS={{ xpod_server_opts or '' }}"
+Environment="XPOD_SERVER_MAX_DIRECT_MEMORY_SIZE={{ xpod_server_max_direct_mem or '' }}"
+Environment="XPOD_SERVER_PERM_GEN_SIZE={{ xpod_server_perm_gen or '' }}"
+Environment="MAX_DIRECT_MEMORY_SIZE={{ xpod_server_max_direct_mem or '' }}"
+Environment="PERM_GEN_SIZE={{ xpod_server_perm_gen or '' }}"
+Environment="XPOD_SERVER_PROFILE={{ xpod_server_profile or 'router' }}"
+
+[Install]
+WantedBy=multi-user.target
+

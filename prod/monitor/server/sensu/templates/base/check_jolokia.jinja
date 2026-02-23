@@ -1,0 +1,4 @@
+{% macro write(check) -%}
+    "{{ check.label }}": {
+      "command": "/etc/sensu/plugins/symphony/check-jmx-jolokia.rb -u http://:::address::::{{ check.port }} -p /{{ check.context }}/read -m {{  check.mbean }} -a {{  check.attribute }} {{ check.path }} -w {{ check.warning }} -c {{ check.critical }}"
+{% endmacro -%}

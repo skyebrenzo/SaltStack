@@ -1,0 +1,8 @@
+<source>
+  @type tail
+  format none
+  path /var/named/data/named.run
+  pos_file /var/lib/google-fluentd/pos/dnsforwarder-named.pos
+  read_from_head true
+  tag "{{ pod_name }}_dnsforwarder-named.log"
+</source>

@@ -1,0 +1,145 @@
+#!/bin/bash
+
+TIMESTAMP=`date +"%Y_%m_%d_%H_%M_%S"`
+SALT_REPO_VERS="{{ salt_repo_vers }}"
+
+PIP_PKGS_REMOVE='
+salt
+M2Crypto
+PyYAML
+pyzmq
+tornado
+pycrypto
+pycryptodome
+pycryptodomex
+Jinja2
+msgpack-python
+psutil
+'
+
+PIP_PKGS_ADD='
+requests>=2.23
+pyOpenSSL>=19.1.0
+'
+
+YUM_PKGS_REMOVE='
+salt
+salt-api
+salt-cloud
+salt-master
+salt-minion
+salt-repo
+PyYAML
+python-tornado
+python-zmq
+zeromq
+python-futures
+python-msgpack
+python2-msgpack
+python-psutil
+python2-psutil
+m2crypto
+python-crypto
+python2-crypto
+python2-pycryptodome
+python2-pycryptodomex
+openpgm
+python-jinja2
+libsodium
+'
+
+function install_salt_repo() {
+  cat >> /etc/yum.repos.d/saltstack.repo <<EOF
+[salt-$SALT_REPO_VERS-repo]
+name=Salt repo for RHEL/CentOS 7 PY2
+baseurl=https://archive.repo.saltproject.io/yum/redhat/7/x86_64/$SALT_REPO_VERS
+skip_if_unavailable=True
+failovermethod=priority
+enabled=1
+enabled_metadata=1
+gpgcheck=1
+gpgkey=https://archive.repo.saltproject.io/yum/redhat/7/x86_64/$SALT_REPO_VERS/SALTSTACK-GPG-KEY.pub, https://archive.repo.saltproject.io/yum/redhat/7/x86_64/$SALT_REPO_VERS/base/RPM-GPG-KEY-CentOS-7
+EOF
+}
+
+function uninstall_salt_repo() {
+  # remove salt-repo pkg
+  echo 'yum erase -y salt-repo'
+  yum erase -y salt-repo
+
+  # remove any old leftover salt repos
+  echo 'rm -f /etc/yum.repos.d/*salt*'
+  rm -f /etc/yum.repos.d/*salt*
+}
+
+function fix_clear_yum_cache() {
+  echo 'yum clean all'
+  yum clean all
+
+  echo 'yum makecache fast'
+  yum makecache fast
+
+  echo 'rpm --rebuilddb'
+  rpm --rebuilddb
+
+  echo 'package-cleanup --problems'
+  package-cleanup --problems
+
+  echo 'yum-complete-transaction --cleanup-only'
+  yum-complete-transaction --cleanup-only
+}
+
+function install_minion() {
+  # save config
+  echo "/bin/cp -p /etc/salt/minion /etc/salt/minion_$TIMESTAMP"
+  /bin/cp -p /etc/salt/minion /etc/salt/minion_$TIMESTAMP
+
+  # fix any broken yum cache data
+  fix_clear_yum_cache
+
+  # remove yum packages
+  for ea in $YUM_PKGS_REMOVE
+  do
+    echo "yum erase -y $ea"
+    yum erase -y $ea
+  done
+
+  # remove pip packages
+  for ea in $PIP_PKGS_REMOVE
+  do
+    echo "pip uninstall -y $ea"
+    pip uninstall -y $ea
+  done
+
+  # clean old salt repos
+  uninstall_salt_repo
+
+  # install
+  install_salt_repo
+  echo 'yum install -y salt'
+  yum install -y salt
+
+  echo 'yum install -y salt-minion'
+  yum install -y salt-minion
+
+  # add pip packages
+  for ea in $PIP_PKGS_ADD
+  do
+    echo "pip install $ea"
+    pip install $ea
+  done
+
+  # restore config
+  echo "/bin/cp -p /etc/salt/minion_$TIMESTAMP /etc/salt/minion"
+  /bin/cp -p /etc/salt/minion_$TIMESTAMP /etc/salt/minion
+}
+
+if [ $# -le 0 ]
+then
+  TYPE='minion'
+  install_minion
+else
+  echo "invalid args"
+  exit 1
+fi
+

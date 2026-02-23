@@ -1,0 +1,40 @@
+{% from 'common/env_vars.sls' import env,pod_defaults,hostname_prefix -%}
+{% set sensu_api_pw = salt['pillar.get'](pod_defaults + ':sensu_api_pw', 'no_password') -%}
+
+{
+  "sensu": [
+    {
+      "name": "{{ hostname_prefix }}",
+      "host": "127.0.0.1",
+      "port": 4567,
+      "user": "admin",
+      "pass": "{{ sensu_api_pw }}",
+      "timeout": 5
+    }
+  ],
+  "uchiwa": {
+    "users": [{
+      "username": "admin",
+      "password": "secret",
+      "accessToken": "vFzX6rDANGER-XrfdRow4Hd5CXXOUZ5NsTw4h3k3l4jAw__",
+      "readonly": false
+    }, {
+      "username": "guest",
+      "password": "guest",
+      "readonly": true
+    }],
+    "usersOptions": {
+{#       "favicon": "favicon.png", -#}
+      "requireSilencingReason": true,
+      "disableNoExpiration": true,
+      "silenceDurations": [ 0.25, 1, 24, 48, 96, 168 ]
+},
+    "host": "0.0.0.0",
+    "port": 3000,
+    "interval": 5,
+    "ssl": {
+      "certfile": "/etc/sensu/ssl/sym_infra_{{ env }}_wildcard4_full.pem",
+      "keyfile": "/etc/sensu/ssl/sym_infra_{{ env }}_wildcard4.key"
+    }
+  }
+}

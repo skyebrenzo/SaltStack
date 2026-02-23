@@ -1,0 +1,100 @@
+input {
+  pipeline {
+    address => "nginxevents"
+  }
+}
+filter {
+  if [type] == "proxy-error" {
+    mutate {
+      gsub => [ "message", "\"", "'" ]
+    }
+    grok {
+      patterns_dir => '/data/logstash/patterns'
+      match => [ 'message' , '(?<timestamp>\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}) \[%{LOGLEVEL:loglevel}\] (%{NUMBER:pid:int}#%{NUMBER}: \*%{NUMBER}|\*%{NUMBER}) %{DATA:err_message}(?:, client: (?<client_ip>%{IP}|%{HOSTNAME})),%{SPACE}server:%{DATA:server}(?:, request: %{QS:request})(?:, host: %{QS:host})(?:, referrer: %{QS:referrer})',
+                'message', '(?<timestamp>\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}) \[%{DATA:loglevel}\] %{GREEDYDATA:err_message}' ]
+    }
+    date{
+      match => [ "timestamp", "yyyy/MM/dd HH:mm:ss" ]
+    }
+  }
+  elseif [type] == "proxy-access" {
+    grok {
+      patterns_dir => '/data/logstash/patterns'
+      match => [ 'message', ['%{NGINXLOG}', '%{NGINXCHECK}', '%{NGINXBLANK}'] ]
+    }
+    mutate {
+      add_field => { "read_timestamp" => "%{@timestamp}" }
+    }
+    mutate {
+      convert => ["response", "integer"]
+      convert => ["bytes", "integer"]
+      convert => ["request_time", "float"]
+      convert => ["response_duration", "float"]
+    }
+    geoip {
+      source => "clientip"
+      target => "geoip"
+      add_tag => [ "nginx-geoip" ]
+    }
+    useragent {
+      source => "agent"
+    }
+    date {
+      match => [ "timestamp", "dd/MMM/yyyy:HH:mm:ss Z" ]
+      timezone => "UCT"
+    }
+  }
+  ruby {
+    code => "event.set('epoch', event.get('@timestamp').to_i)"
+  }
+}
+output {
+  if [type] == "proxy-access" {
+    elasticsearch {
+      id => "nginx-{{ env }}"
+      hosts => ['{{elastic_cloud_url}}']
+      index => "%{type}-{{region_hash}}-%{+xxxx.ww}"
+      manage_template => true
+      template_name => "jumbo-template"
+      template => "{{ template_dir }}jumbo-template.json"
+      template_overwrite => true
+    }
+    http {
+      http_method => "post"
+      url => "{{splunk_hec_endpoint}}"
+      headers => ["Authorization", "Splunk {{splunk_hec_token_nginx_proxy_access}}"]
+      mapping => {
+        "time" => "%{epoch}"
+        "host" => "%{host[name]}"
+        "event" => "%{message}"
+        "fields" => {
+          "pod_name" => "%{pod_name}"
+        }
+      }
+    }
+  }
+  elseif [type] == "proxy-error" {
+    elasticsearch {
+      id => "nginxerror-{{ env }}"
+      hosts => ['{{elastic_cloud_url}}']
+      index => "%{type}-%{+xxxx.ww}"
+      manage_template => true
+      template_name => "bulk-template"
+      template => "{{ template_dir }}bulk-template.json"
+      template_overwrite => true
+    }
+    http {
+      http_method => "post"
+      url => "{{splunk_hec_endpoint}}"
+      headers => ["Authorization", "Splunk {{splunk_hec_token_nginx_proxy_error}}"]
+      mapping => {
+        "time" => "%{epoch}"
+        "host" => "%{host[name]}"
+        "event" => "%{message}"
+        "fields" => {
+          "pod_name" => "%{pod_name}"
+        }
+      }
+    }
+  }
+}

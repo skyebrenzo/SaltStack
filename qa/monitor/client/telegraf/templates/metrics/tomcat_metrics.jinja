@@ -1,0 +1,50 @@
+{% from 'common/env_vars.sls' import pod_defaults,pod_config,stype -%}
+{% macro metrics() -%}
+
+  {% set tc_mbean_root = "Catalina:type=ThreadPool,name=\"https-jsse-nio-8443\"" %}
+  {%  set tc_metrics = [
+    { "mbean": tc_mbean_root, "name": "maxConnections", "label":  "max_connections" },
+    { "mbean": tc_mbean_root, "name": "connectionCount", "label":  "connection_count" },
+    { "mbean": tc_mbean_root, "name": "currentThreadCount", "label":  "current_thread_count" },
+    { "mbean": tc_mbean_root, "name": "currentThreadsBusy", "label":  "current_threads_busy" },
+    { "mbean": tc_mbean_root, "name": "keepAliveTimeout", "label": "keep_alive_timeout" }
+  ] -%}
+
+  {% import "monitor/client/telegraf/templates/base/metrics_body.jinja" as builder -%}
+  {{ builder.build_conf(tc_metrics, 'tomcat') }}
+
+  {% import "monitor/client/telegraf/templates/metrics/tomcat_hystrix_metrics.jinja" as builder_hystrix -%}
+  {{ builder_hystrix.hystrix() }}
+
+  {% import "monitor/client/telegraf/templates/metrics/tomcat_forwarder_metrics.jinja" as builder_forwarder -%}
+  {{ builder_forwarder.forwarder_conf() }}
+
+  {% import "monitor/client/telegraf/templates/metrics/content_export_metrics.jinja" as builder_cc -%}
+  {{ builder_cc.contentexport_conf() }}
+
+  {% import "monitor/client/telegraf/templates/metrics/tomcat_malware_scanner.jinja" as builder_malware -%}
+  {{ builder_malware.malware_scanner() }}
+
+  {% import "monitor/client/telegraf/templates/metrics/tomcat_container_connector_and_efv3.jinja" as builder_container_con -%}
+  {{ builder_container_con.container_connector() }}
+
+  {% import "monitor/client/telegraf/templates/metrics/tomcat_dlp_hystrix.jinja" as builder_dlp_hy -%}
+  {{ builder_dlp_hy.dlp_hystrix() }}
+
+{% if hz_server is not defined or hz_server == '' %}
+    {% set hz_server = salt['grains.get']('hz_server', False) %}
+{% endif %}
+
+{% set dlp_pod_name = salt['grains.get']('pod_name') -%}
+{% set dlp_monitor_value = salt['pillar.get']('micro_services:single:%s:services_list' % dlp_pod_name, '') -%}
+{% if dlp_monitor_value == 'dlp' or 'dlp' in dlp_monitor_value %}
+  {% if (stype == 'tomcat' or 'tomcat' in stype) and hz_server != True -%}
+
+  {% import "monitor/client/telegraf/templates/metrics/tomcat_dlp_metrics.jinja" as builder_dlp -%}
+  {{ builder_dlp.dlp_conf() }}
+
+  {% endif %}
+
+{% endif %}
+
+{%  endmacro -%}

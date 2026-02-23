@@ -1,0 +1,275 @@
+
+#------------------------------------------------------------------------------
+# Profiles
+#------------------------------------------------------------------------------
+
+{% for av in salt['pillar.get'](pod_name + ':AVAILABILITY_ZONES') -%}
+
+{% set idx = loop.index|string -%}
+{% set av_underscores = av.replace("-", "_") -%}
+
+{% set av_region = av[:-1] -%}
+{% set short_region = salt['pillar.get']('aws_info:regions:' + av_region + ':short_name') -%}
+{% set profile_base = pod_name_underscores + '_' + short_region -%}
+
+{% set profile_global = profile_base + '_' + idx + '_global' -%}
+{% set profile_global_base = profile_base + '_base_global' -%}
+{% set profile_2xlarge = profile_base + '_' + idx + '_2xlarge' -%}
+{% set profile_2xlarge_base = profile_base + '_base_2xlarge' -%}
+{% set profile_xlarge = profile_base + '_' + idx + '_xlarge' -%}
+{% set profile_xlarge_base = profile_base + '_base_xlarge' -%}
+{% set profile_large = profile_base + '_' + idx + '_large' -%}
+{% set profile_large_base = profile_base + '_base_large' -%}
+{% set profile_med = profile_base + '_' + idx + '_med' -%}
+{% set profile_med_base = profile_base + '_base_med' -%}
+{% set profile_small = profile_base + '_' + idx + '_small' -%}
+{% set profile_small_base = profile_base + '_base_small' -%}
+{% set provider = 'aws_' + pod_name_underscores + '_' + av_underscores -%}
+{% set pod_region = av_region -%}
+
+#------------------------------------------------------------------------------
+# Servers - {{ av }}
+#------------------------------------------------------------------------------
+{{ profile_global }}:
+  extends: {{ profile_global_base }}
+  provider: {{ provider }}
+
+{{ profile_2xlarge }}:
+  extends: {{ profile_2xlarge_base }}
+  provider: {{ provider }}
+
+{{ profile_xlarge }}:
+  extends: {{ profile_xlarge_base }}
+  provider: {{ provider }}
+
+{{ profile_large }}:
+  extends: {{ profile_large_base }}
+  provider: {{ provider }}
+
+{{ profile_med }}:
+  extends: {{ profile_med_base }}
+  provider: {{ provider }}
+
+{{ profile_small }}:
+  extends: {{ profile_small_base }}
+  provider: {{ provider }}
+
+{% endfor -%}
+
+{% for av in salt['pillar.get'](pod_name + ':AVAILABILITY_ZONES')[0:1] -%}
+
+{% set av_underscores = av.replace("-", "_") -%}
+
+{% set av_region = av[:-1] -%}
+{% set short_region = salt['pillar.get']('aws_info:regions:' + av_region + ':short_name') -%}
+{% set profile_base = pod_name_underscores + '_' + short_region -%}
+
+{% set profile_global_base = profile_base + '_base_global' -%}
+{% set profile_2xlarge_base = profile_base + '_base_2xlarge' -%}
+{% set profile_xlarge_base = profile_base + '_base_xlarge' -%}
+{% set profile_large_base = profile_base + '_base_large' -%}
+{% set profile_med_base = profile_base + '_base_med' -%}
+{% set profile_small_base = profile_base + '_base_small' -%}
+{% set provider = 'aws_' + pod_name_underscores + '_' + av_underscores -%}
+{% set pod_region = av_region -%}
+{% set ami_image = salt['pillar.get']('aws_info:regions:' + av_region + ':ami_centos7') -%}
+
+#------------------------------------------------------------------------------
+# Base Profiles - {{ pod_region }}
+#------------------------------------------------------------------------------
+{{ profile_global_base }}:
+  provider: {{ provider }}   # should be overridden by extending profile
+  image: {{ ami_image }}
+  size: m4.4xlarge
+  ssh_username: centos
+  rename_on_destroy: True
+  ebs_optimized: True
+  {% if pod_env != 'prod' -%}
+    del_root_vol_on_destroy: True
+  del_all_vols_on_destroy: True
+  {% endif -%}
+  block_device_mappings:
+    - DeviceName: /dev/sda1
+      Ebs.VolumeSize: 30
+      Ebs.VolumeType: gp2
+  volumes:
+    - { size: 2000, device: /dev/xvdf, type: gp2 }
+  grains:
+    user: centos
+    group: centos
+    client_short: {{ client_short }}
+    client_group: {{ client_group }}
+    env: {{ pod_env }}
+    pod_env: {{ pod_env }}
+    pod_type: {{ pod_type }}
+    pod_region: {{ pod_region }}
+    pod_logical_region: {{ pod_logical_region }}
+    pod_instance: {{ pod_instance }}
+    pod_name: {{ pod_name }}
+    stype: base
+    sroles:
+      - base
+
+{{ profile_2xlarge_base }}:
+  provider: {{ provider }}   # should be overridden by extending profile
+  image: {{ ami_image }}
+  size: m4.2xlarge
+  ssh_username: centos
+  rename_on_destroy: True
+  ebs_optimized: True
+  {% if pod_env != 'prod' -%}
+    del_root_vol_on_destroy: True
+  del_all_vols_on_destroy: True
+  {% endif -%}
+  block_device_mappings:
+    - DeviceName: /dev/sda1
+      Ebs.VolumeSize: 15
+      Ebs.VolumeType: gp2
+  volumes:
+    - { size: 100, device: /dev/xvdf, type: gp2 }
+  grains:
+    user: centos
+    group: centos
+    client_short: {{ client_short }}
+    client_group: {{ client_group }}
+    env: {{ pod_env }}
+    pod_env: {{ pod_env }}
+    pod_type: {{ pod_type }}
+    pod_region: {{ pod_region }}
+    pod_logical_region: {{ pod_logical_region }}
+    pod_instance: {{ pod_instance }}
+    pod_name: {{ pod_name }}
+    stype: base
+    sroles:
+      - base
+
+{{ profile_xlarge_base }}:
+  provider: {{ provider }}   # should be overridden by extending profile
+  image: {{ ami_image }}
+  size: m4.xlarge
+  ssh_username: centos
+  rename_on_destroy: True
+  ebs_optimized: True
+  {% if pod_env != 'prod' -%}
+    del_root_vol_on_destroy: True
+  del_all_vols_on_destroy: True
+  {% endif -%}
+  block_device_mappings:
+    - DeviceName: /dev/sda1
+      Ebs.VolumeSize: 15
+      Ebs.VolumeType: gp2
+  volumes:
+    - { size: 100, device: /dev/xvdf, type: gp2 }
+  grains:
+    user: centos
+    group: centos
+    client_short: {{ client_short }}
+    client_group: {{ client_group }}
+    env: {{ pod_env }}
+    pod_env: {{ pod_env }}
+    pod_type: {{ pod_type }}
+    pod_region: {{ pod_region }}
+    pod_logical_region: {{ pod_logical_region }}
+    pod_instance: {{ pod_instance }}
+    pod_name: {{ pod_name }}
+    stype: base
+    sroles:
+      - base
+
+{{ profile_large_base }}:
+  provider: {{ provider }}   # should be overridden by extending profile
+  image: {{ ami_image }}
+  size: m4.large
+  ssh_username: centos
+  rename_on_destroy: True
+  ebs_optimized: True
+  {% if pod_env != 'prod' -%}
+    del_root_vol_on_destroy: True
+  del_all_vols_on_destroy: True
+  {% endif -%}
+  block_device_mappings:
+    - DeviceName: /dev/sda1
+      Ebs.VolumeSize: 15
+      Ebs.VolumeType: gp2
+  volumes:
+    - { size: 100, device: /dev/xvdf, type: gp2 }
+  grains:
+    user: centos
+    group: centos
+    client_short: {{ client_short }}
+    client_group: {{ client_group }}
+    env: {{ pod_env }}
+    pod_env: {{ pod_env }}
+    pod_type: {{ pod_type }}
+    pod_region: {{ pod_region }}
+    pod_logical_region: {{ pod_logical_region }}
+    pod_instance: {{ pod_instance }}
+    pod_name: {{ pod_name }}
+    stype: base
+    sroles:
+      - base
+
+{{ profile_med_base }}:
+  provider: {{ provider }}   # should be overridden by extending profile
+  image: {{ ami_image }}
+  size: m3.medium
+  ssh_username: centos
+  rename_on_destroy: True
+  {% if pod_env != 'prod' -%}
+    del_root_vol_on_destroy: True
+  del_all_vols_on_destroy: True
+  {% endif -%}
+  block_device_mappings:
+    - DeviceName: /dev/sda1
+      Ebs.VolumeSize: 15
+      Ebs.VolumeType: gp2
+  volumes:
+    - { size: 20, device: /dev/xvdf, type: gp2 }
+  grains:
+    user: centos
+    group: centos
+    client_short: {{ client_short }}
+    client_group: {{ client_group }}
+    env: {{ pod_env }}
+    pod_env: {{ pod_env }}
+    pod_type: {{ pod_type }}
+    pod_region: {{ pod_region }}
+    pod_logical_region: {{ pod_logical_region }}
+    pod_instance: {{ pod_instance }}
+    pod_name: {{ pod_name }}
+    stype: base
+    sroles:
+      - base
+
+{{ profile_small_base }}:
+  provider: {{ provider }}   # should be overridden by extending profile
+  image: {{ ami_image }}
+  size: t2.small
+  ssh_username: centos
+  rename_on_destroy: True
+  {% if pod_env != 'prod' -%}
+    del_root_vol_on_destroy: True
+  del_all_vols_on_destroy: True
+  {% endif -%}
+  block_device_mappings:
+    - DeviceName: /dev/sda1
+      Ebs.VolumeSize: 15
+      Ebs.VolumeType: gp2
+  grains:
+    user: centos
+    group: centos
+    client_short: {{ client_short }}
+    client_group: {{ client_group }}
+    env: {{ pod_env }}
+    pod_env: {{ pod_env }}
+    pod_type: {{ pod_type }}
+    pod_region: {{ pod_region }}
+    pod_logical_region: {{ pod_logical_region }}
+    pod_instance: {{ pod_instance }}
+    pod_name: {{ pod_name }}
+    stype: base
+    sroles:
+      - base
+
+{% endfor %}
+

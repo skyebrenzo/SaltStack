@@ -1,0 +1,38 @@
+# -*- coding: utf-8 -*-
+# vim: ft=yaml
+---
+driver:
+  name: vagrant
+
+provisioner:
+  name: salt_solo
+  is_file_root: true
+  salt_copy_filter:
+    - ../.kitchen
+    - ../.git
+  state_top:
+    base:
+      "../*":
+        - filebeat
+  pillars:
+    top.sls:
+      base:
+        "../*":
+          - filebeat
+
+platforms:
+  - name: bento/centos7
+
+suites:
+  - name: default
+    provisioner:
+      pillars:
+        filebeat.sls:
+          filebeat:
+            enabled: true
+            repo_managed: true
+
+  - name: custom
+    provisioner:
+      pillars-from-files:
+        filebeat.sls: pillar-custom.sls

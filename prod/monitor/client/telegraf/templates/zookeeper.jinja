@@ -1,0 +1,17 @@
+{% from 'common/env_vars.sls' import stype, hostname -%}
+{% if stype == 'zookeeper' or 'zookeeper' in stype -%}
+    {% from 'common/jolokia.sls' import zookeeper -%}
+
+    {% import "monitor/client/telegraf/templates/base/procstat_body.jinja" as proc -%}
+    {{ proc.write(zookeeper) }}
+
+    {% import "monitor/client/telegraf/templates/base/metrics_header.jinja" as header -%}
+    {{ header.write(hostname, zookeeper) }}
+
+    {% import "monitor/client/telegraf/templates/metrics/jvm_metrics.jinja" as jvm -%}
+    {{ jvm.metrics() }}
+
+    {% import "monitor/client/telegraf/templates/metrics/zookeeper_metrics.jinja" as zookeeper -%}
+    {{ zookeeper.metrics() }}
+
+{%  endif -%}

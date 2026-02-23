@@ -1,0 +1,5002 @@
+{% from 'common/env_vars.sls' import env -%}
+{
+  "dashboard": {
+    "__inputs": [
+      {
+        "name": "telegraf",
+        "label": "telegraf",
+        "description": "",
+        "type": "datasource",
+        "pluginId": "influxdb",
+        "pluginName": "InfluxDB"
+      }
+    ],
+    "__requires": [
+      {
+        "type": "grafana",
+        "id": "grafana",
+        "name": "Grafana",
+        "version": "4.4.3"
+      },
+      {
+        "type": "panel",
+        "id": "graph",
+        "name": "Graph",
+        "version": ""
+      },
+      {
+        "type": "datasource",
+        "id": "influxdb",
+        "name": "InfluxDB",
+        "version": "1.0.0"
+      },
+      {
+        "type": "panel",
+        "id": "singlestat",
+        "name": "Singlestat",
+        "version": ""
+      }
+    ],
+    "annotations": {
+      "list": []
+    },
+    "description": "Host system metrics",
+    "editable": true,
+    "gnetId": 1138,
+    "graphTooltip": 0,
+    "hideControls": false,
+    "id": null,
+    "links": [],
+    "refresh": false,
+    "rows": [
+      {
+        "collapse": false,
+        "height": 233,
+        "panels": [
+          {
+            "cacheTimeout": null,
+            "colorBackground": true,
+            "colorValue": false,
+            "colors": [
+              "rgba(50, 172, 45, 0.97)",
+              "rgba(237, 129, 40, 0.89)",
+              "rgba(245, 54, 54, 0.9)"
+            ],
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "format": "s",
+            "gauge": {
+              "maxValue": 100,
+              "minValue": 0,
+              "show": false,
+              "thresholdLabels": false,
+              "thresholdMarkers": true
+            },
+            "id": 2,
+            "interval": null,
+            "links": [],
+            "mappingType": 1,
+            "mappingTypes": [
+              {
+                "name": "value to text",
+                "value": 1
+              },
+              {
+                "name": "range to text",
+                "value": 2
+              }
+            ],
+            "maxDataPoints": 100,
+            "nullPointMode": "connected",
+            "nullText": null,
+            "postfix": "",
+            "postfixFontSize": "50%",
+            "prefix": "",
+            "prefixFontSize": "50%",
+            "rangeMaps": [
+              {
+                "from": "null",
+                "text": "N/A",
+                "to": "null"
+              }
+            ],
+            "span": 1,
+            "sparkline": {
+              "fillColor": "rgba(31, 118, 189, 0.18)",
+              "full": false,
+              "lineColor": "rgb(31, 120, 193)",
+              "show": false
+            },
+            "tableColumn": "",
+            "targets": [
+              {
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [],
+                "intervalFactor": 2,
+                "measurement": "system",
+                "policy": "default",
+                "query": "SELECT last(\"uptime\") FROM \"system\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": false,
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "uptime"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [
+                        "uptime"
+                      ],
+                      "type": "alias"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "client",
+                    "operator": "=~",
+                    "value": "/^$client$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "group",
+                    "operator": "=~",
+                    "value": "/^$group$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "env",
+                    "operator": "=~",
+                    "value": "/^$env$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "type",
+                    "operator": "=~",
+                    "value": "/^$type$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "logicalRegion",
+                    "operator": "=~",
+                    "value": "/^$logicalRegion$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "instanceCount",
+                    "operator": "=~",
+                    "value": "/^$instance$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host_name$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": "5,15",
+            "title": "Uptime",
+            "type": "singlestat",
+            "valueFontSize": "80%",
+            "valueMaps": [
+              {
+                "op": "=",
+                "text": "N/A",
+                "value": "null"
+              }
+            ],
+            "valueName": "avg"
+          },
+          {
+            "cacheTimeout": null,
+            "colorBackground": false,
+            "colorValue": false,
+            "colors": [
+              "rgba(245, 54, 54, 0.9)",
+              "rgba(237, 129, 40, 0.89)",
+              "rgba(50, 172, 45, 0.97)"
+            ],
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "format": "percent",
+            "gauge": {
+              "maxValue": 100,
+              "minValue": 0,
+              "show": true,
+              "thresholdLabels": false,
+              "thresholdMarkers": true
+            },
+            "id": 5,
+            "interval": ">10s",
+            "links": [],
+            "mappingType": 1,
+            "mappingTypes": [
+              {
+                "name": "value to text",
+                "value": 1
+              },
+              {
+                "name": "range to text",
+                "value": 2
+              }
+            ],
+            "maxDataPoints": 100,
+            "nullPointMode": "connected",
+            "nullText": null,
+            "postfix": "",
+            "postfixFontSize": "50%",
+            "prefix": "",
+            "prefixFontSize": "50%",
+            "rangeMaps": [
+              {
+                "from": "null",
+                "text": "N/A",
+                "to": "null"
+              }
+            ],
+            "span": 2,
+            "sparkline": {
+              "fillColor": "rgba(31, 118, 189, 0.18)",
+              "full": false,
+              "lineColor": "rgb(31, 120, 193)",
+              "show": false
+            },
+            "tableColumn": "",
+            "targets": [
+              {
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "intervalFactor": 2,
+                "measurement": "mem",
+                "policy": "default",
+                "query": "SELECT mean(\"available_percent\") FROM \"mem\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": true,
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "available_percent"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": "30,70",
+            "title": "Memory available",
+            "transparent": true,
+            "type": "singlestat",
+            "valueFontSize": "80%",
+            "valueMaps": [
+              {
+                "op": "=",
+                "text": "N/A",
+                "value": "null"
+              }
+            ],
+            "valueName": "avg"
+          },
+          {
+            "cacheTimeout": null,
+            "colorBackground": true,
+            "colorValue": false,
+            "colors": [
+              "rgba(244, 42, 42, 0.9)",
+              "rgba(237, 129, 40, 0.89)",
+              "rgba(58, 190, 53, 0.97)"
+            ],
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "format": "bytes",
+            "gauge": {
+              "maxValue": 100,
+              "minValue": 0,
+              "show": false,
+              "thresholdLabels": false,
+              "thresholdMarkers": true
+            },
+            "id": 6,
+            "interval": ">10s",
+            "links": [],
+            "mappingType": 1,
+            "mappingTypes": [
+              {
+                "name": "value to text",
+                "value": 1
+              },
+              {
+                "name": "range to text",
+                "value": 2
+              }
+            ],
+            "maxDataPoints": 100,
+            "nullPointMode": "connected",
+            "nullText": null,
+            "postfix": "",
+            "postfixFontSize": "50%",
+            "prefix": "",
+            "prefixFontSize": "50%",
+            "rangeMaps": [
+              {
+                "from": "null",
+                "text": "N/A",
+                "to": "null"
+              }
+            ],
+            "span": 1,
+            "sparkline": {
+              "fillColor": "rgba(31, 118, 189, 0.18)",
+              "full": false,
+              "lineColor": "rgb(31, 120, 193)",
+              "show": false
+            },
+            "tableColumn": "",
+            "targets": [
+              {
+                "alias": "",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": true,
+                "intervalFactor": 2,
+                "measurement": "mem",
+                "policy": "default",
+                "query": "SELECT mean(\"available\") FROM \"mem\" WHERE \"host\" =~ /^$host$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": true,
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "available"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "mem",
+                "policy": "default",
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "available"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    },
+                    {
+                      "params": [
+                        "memory available"
+                      ],
+                      "type": "alias"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "client",
+                    "operator": "=~",
+                    "value": "/^$client$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "group",
+                    "operator": "=~",
+                    "value": "/^$group$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "env",
+                    "operator": "=~",
+                    "value": "/^$env$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "type",
+                    "operator": "=~",
+                    "value": "/^$type$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "logicalRegion",
+                    "operator": "=~",
+                    "value": "/^$logicalRegion$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "instanceCount",
+                    "operator": "=~",
+                    "value": "/^$instance$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host_name$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": "",
+            "title": "RAM Available",
+            "type": "singlestat",
+            "valueFontSize": "80%",
+            "valueMaps": [
+              {
+                "op": "=",
+                "text": "OK",
+                "value": "200"
+              },
+              {
+                "op": "=",
+                "text": "",
+                "value": ""
+              }
+            ],
+            "valueName": "avg"
+          },
+          {
+            "cacheTimeout": null,
+            "colorBackground": true,
+            "colorValue": false,
+            "colors": [
+              "rgba(245, 54, 54, 0.9)",
+              "rgba(237, 129, 40, 0.89)",
+              "rgba(50, 172, 45, 0.97)"
+            ],
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "format": "none",
+            "gauge": {
+              "maxValue": 100,
+              "minValue": 0,
+              "show": false,
+              "thresholdLabels": false,
+              "thresholdMarkers": true
+            },
+            "id": 15,
+            "interval": null,
+            "links": [],
+            "mappingType": 1,
+            "mappingTypes": [
+              {
+                "name": "value to text",
+                "value": 1
+              },
+              {
+                "name": "range to text",
+                "value": 2
+              }
+            ],
+            "maxDataPoints": 100,
+            "nullPointMode": "connected",
+            "nullText": null,
+            "postfix": "",
+            "postfixFontSize": "50%",
+            "prefix": "",
+            "prefixFontSize": "50%",
+            "rangeMaps": [
+              {
+                "from": "null",
+                "text": "N/A",
+                "to": "null"
+              }
+            ],
+            "span": 1,
+            "sparkline": {
+              "fillColor": "rgba(31, 118, 189, 0.18)",
+              "full": false,
+              "lineColor": "rgb(31, 120, 193)",
+              "show": false
+            },
+            "tableColumn": "",
+            "targets": [
+              {
+                "dimensions": {},
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": true,
+                "metricName": "",
+                "namespace": "",
+                "orderByTime": "ASC",
+                "period": "",
+                "policy": "default",
+                "query": "SELECT mean(\"value\") FROM \"measurement\" WHERE $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": true,
+                "refId": "A",
+                "region": "us-west-2",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "value"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "statistics": [
+                  "Average"
+                ],
+                "tags": []
+              },
+              {
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "processes",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "total_threads"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "client",
+                    "operator": "=~",
+                    "value": "/^$client$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "group",
+                    "operator": "=~",
+                    "value": "/^$group$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "env",
+                    "operator": "=~",
+                    "value": "/^$env$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "type",
+                    "operator": "=~",
+                    "value": "/^$type$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "logicalRegion",
+                    "operator": "=~",
+                    "value": "/^$logicalRegion$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "instanceCount",
+                    "operator": "=~",
+                    "value": "/^$instance$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host_name$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": "50,80",
+            "title": "Total Threads",
+            "type": "singlestat",
+            "valueFontSize": "80%",
+            "valueMaps": [
+              {
+                "op": "=",
+                "text": "N/A",
+                "value": "null"
+              }
+            ],
+            "valueName": "avg"
+          },
+          {
+            "cacheTimeout": null,
+            "colorBackground": true,
+            "colorValue": false,
+            "colors": [
+              "rgba(50, 172, 45, 0.97)",
+              "rgba(237, 129, 40, 0.89)",
+              "rgba(208, 81, 25, 0.9)"
+            ],
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "format": "none",
+            "gauge": {
+              "maxValue": 100,
+              "minValue": 0,
+              "show": false,
+              "thresholdLabels": false,
+              "thresholdMarkers": true
+            },
+            "id": 20,
+            "interval": null,
+            "links": [],
+            "mappingType": 1,
+            "mappingTypes": [
+              {
+                "name": "value to text",
+                "value": 1
+              },
+              {
+                "name": "range to text",
+                "value": 2
+              }
+            ],
+            "maxDataPoints": 100,
+            "nullPointMode": "connected",
+            "nullText": null,
+            "postfix": "",
+            "postfixFontSize": "50%",
+            "prefix": "",
+            "prefixFontSize": "50%",
+            "rangeMaps": [
+              {
+                "from": "null",
+                "text": "N/A",
+                "to": "null"
+              }
+            ],
+            "span": 1,
+            "sparkline": {
+              "fillColor": "rgba(31, 118, 189, 0.18)",
+              "full": false,
+              "lineColor": "rgb(31, 120, 193)",
+              "show": false
+            },
+            "tableColumn": "",
+            "targets": [
+              {
+                "dimensions": {},
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": true,
+                "metricName": "",
+                "namespace": "",
+                "period": "",
+                "policy": "default",
+                "query": "SELECT mean(\"value\") FROM \"measurement\" WHERE $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": true,
+                "refId": "A",
+                "region": "us-west-2",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "value"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "statistics": [
+                  "Average"
+                ],
+                "tags": []
+              },
+              {
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "processes",
+                "policy": "default",
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "total"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    },
+                    {
+                      "params": [
+                        "total processes"
+                      ],
+                      "type": "alias"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "client",
+                    "operator": "=~",
+                    "value": "/^$client$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "group",
+                    "operator": "=~",
+                    "value": "/^$group$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "env",
+                    "operator": "=~",
+                    "value": "/^$env$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "type",
+                    "operator": "=~",
+                    "value": "/^$type$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "logicalRegion",
+                    "operator": "=~",
+                    "value": "/^$logicalRegion$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "instanceCount",
+                    "operator": "=~",
+                    "value": "/^$instance$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host_name$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": "5,15",
+            "title": "Total Processes",
+            "type": "singlestat",
+            "valueFontSize": "80%",
+            "valueMaps": [
+              {
+                "op": "=",
+                "text": "N/A",
+                "value": "null"
+              }
+            ],
+            "valueName": "avg"
+          },
+          {
+            "cacheTimeout": null,
+            "colorBackground": false,
+            "colorValue": false,
+            "colors": [
+              "rgba(50, 172, 45, 0.97)",
+              "rgba(237, 129, 40, 0.89)",
+              "rgba(245, 54, 54, 0.9)"
+            ],
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "format": "percent",
+            "gauge": {
+              "maxValue": 100,
+              "minValue": 0,
+              "show": true,
+              "thresholdLabels": false,
+              "thresholdMarkers": true
+            },
+            "id": 17,
+            "interval": ">10s",
+            "links": [],
+            "mappingType": 1,
+            "mappingTypes": [
+              {
+                "name": "value to text",
+                "value": 1
+              },
+              {
+                "name": "range to text",
+                "value": 2
+              }
+            ],
+            "maxDataPoints": 100,
+            "nullPointMode": "connected",
+            "nullText": null,
+            "postfix": "",
+            "postfixFontSize": "50%",
+            "prefix": "",
+            "prefixFontSize": "50%",
+            "rangeMaps": [
+              {
+                "from": "null",
+                "text": "N/A",
+                "to": "null"
+              }
+            ],
+            "span": 1,
+            "sparkline": {
+              "fillColor": "rgba(31, 118, 189, 0.18)",
+              "full": false,
+              "lineColor": "rgb(31, 120, 193)",
+              "show": false
+            },
+            "tableColumn": "",
+            "targets": [
+              {
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": true,
+                "intervalFactor": 2,
+                "measurement": "swap",
+                "policy": "default",
+                "query": "SELECT mean(\"used_percent\") FROM \"swap\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": false,
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "used_percent"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "system",
+                "policy": "default",
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "load1"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "last"
+                    },
+                    {
+                      "params": [
+                        "load per/min"
+                      ],
+                      "type": "alias"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "client",
+                    "operator": "=~",
+                    "value": "/^$client$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "group",
+                    "operator": "=~",
+                    "value": "/^$group$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "env",
+                    "operator": "=~",
+                    "value": "/^$env$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "type",
+                    "operator": "=~",
+                    "value": "/^$type$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "logicalRegion",
+                    "operator": "=~",
+                    "value": "/^$logicalRegion$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "instanceCount",
+                    "operator": "=~",
+                    "value": "/^$instance$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host_name$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": "30,70",
+            "title": "load 1",
+            "transparent": true,
+            "type": "singlestat",
+            "valueFontSize": "80%",
+            "valueMaps": [
+              {
+                "op": "=",
+                "text": "N/A",
+                "value": "null"
+              }
+            ],
+            "valueName": "avg"
+          },
+          {
+            "cacheTimeout": null,
+            "colorBackground": false,
+            "colorValue": false,
+            "colors": [
+              "rgba(50, 172, 45, 0.97)",
+              "rgba(237, 129, 40, 0.89)",
+              "rgba(245, 54, 54, 0.9)"
+            ],
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "format": "percent",
+            "gauge": {
+              "maxValue": 100,
+              "minValue": 0,
+              "show": true,
+              "thresholdLabels": false,
+              "thresholdMarkers": true
+            },
+            "id": 18,
+            "interval": ">10s",
+            "links": [],
+            "mappingType": 1,
+            "mappingTypes": [
+              {
+                "name": "value to text",
+                "value": 1
+              },
+              {
+                "name": "range to text",
+                "value": 2
+              }
+            ],
+            "maxDataPoints": 100,
+            "nullPointMode": "connected",
+            "nullText": null,
+            "postfix": "",
+            "postfixFontSize": "50%",
+            "prefix": "",
+            "prefixFontSize": "50%",
+            "rangeMaps": [
+              {
+                "from": "null",
+                "text": "N/A",
+                "to": "null"
+              }
+            ],
+            "span": 1,
+            "sparkline": {
+              "fillColor": "rgba(31, 118, 189, 0.18)",
+              "full": false,
+              "lineColor": "rgb(31, 120, 193)",
+              "show": false
+            },
+            "tableColumn": "",
+            "targets": [
+              {
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": true,
+                "intervalFactor": 2,
+                "measurement": "swap",
+                "policy": "default",
+                "query": "SELECT mean(\"used_percent\") FROM \"swap\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": false,
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "used_percent"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "system",
+                "policy": "default",
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "load5"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "last"
+                    },
+                    {
+                      "params": [
+                        "load per/5 min"
+                      ],
+                      "type": "alias"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "client",
+                    "operator": "=~",
+                    "value": "/^$client$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "group",
+                    "operator": "=~",
+                    "value": "/^$group$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "env",
+                    "operator": "=~",
+                    "value": "/^$env$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "type",
+                    "operator": "=~",
+                    "value": "/^$type$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "logicalRegion",
+                    "operator": "=~",
+                    "value": "/^$logicalRegion$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "instanceCount",
+                    "operator": "=~",
+                    "value": "/^$instance$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host_name$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": "30,70",
+            "title": "load 5",
+            "transparent": true,
+            "type": "singlestat",
+            "valueFontSize": "80%",
+            "valueMaps": [
+              {
+                "op": "=",
+                "text": "N/A",
+                "value": "null"
+              }
+            ],
+            "valueName": "avg"
+          },
+          {
+            "cacheTimeout": null,
+            "colorBackground": false,
+            "colorValue": false,
+            "colors": [
+              "rgba(50, 172, 45, 0.97)",
+              "rgba(237, 129, 40, 0.89)",
+              "rgba(245, 54, 54, 0.9)"
+            ],
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "format": "percent",
+            "gauge": {
+              "maxValue": 100,
+              "minValue": 0,
+              "show": true,
+              "thresholdLabels": false,
+              "thresholdMarkers": true
+            },
+            "id": 19,
+            "interval": ">10s",
+            "links": [],
+            "mappingType": 1,
+            "mappingTypes": [
+              {
+                "name": "value to text",
+                "value": 1
+              },
+              {
+                "name": "range to text",
+                "value": 2
+              }
+            ],
+            "maxDataPoints": 100,
+            "nullPointMode": "connected",
+            "nullText": null,
+            "postfix": "",
+            "postfixFontSize": "50%",
+            "prefix": "",
+            "prefixFontSize": "50%",
+            "rangeMaps": [
+              {
+                "from": "null",
+                "text": "N/A",
+                "to": "null"
+              }
+            ],
+            "span": 1,
+            "sparkline": {
+              "fillColor": "rgba(31, 118, 189, 0.18)",
+              "full": false,
+              "lineColor": "rgb(31, 120, 193)",
+              "show": false
+            },
+            "tableColumn": "",
+            "targets": [
+              {
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "system",
+                "policy": "default",
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "load15"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "last"
+                    },
+                    {
+                      "params": [
+                        "load per/15 min"
+                      ],
+                      "type": "alias"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "client",
+                    "operator": "=~",
+                    "value": "/^$client$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "group",
+                    "operator": "=~",
+                    "value": "/^$group$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "env",
+                    "operator": "=~",
+                    "value": "/^$env$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "type",
+                    "operator": "=~",
+                    "value": "/^$type$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "logicalRegion",
+                    "operator": "=~",
+                    "value": "/^$logicalRegion$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "instanceCount",
+                    "operator": "=~",
+                    "value": "/^$instance$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host_name$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": "30,70",
+            "title": "load 15",
+            "transparent": true,
+            "type": "singlestat",
+            "valueFontSize": "80%",
+            "valueMaps": [
+              {
+                "op": "=",
+                "text": "N/A",
+                "value": "null"
+              }
+            ],
+            "valueName": "avg"
+          },
+          {
+            "cacheTimeout": null,
+            "colorBackground": true,
+            "colorValue": false,
+            "colors": [
+              "rgba(184, 47, 198, 0.97)",
+              "rgba(237, 129, 40, 0.89)",
+              "rgba(24, 37, 158, 0.9)"
+            ],
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "format": "none",
+            "gauge": {
+              "maxValue": 100,
+              "minValue": 0,
+              "show": false,
+              "thresholdLabels": false,
+              "thresholdMarkers": true
+            },
+            "id": 21,
+            "interval": null,
+            "links": [],
+            "mappingType": 1,
+            "mappingTypes": [
+              {
+                "name": "value to text",
+                "value": 1
+              },
+              {
+                "name": "range to text",
+                "value": 2
+              }
+            ],
+            "maxDataPoints": 100,
+            "nullPointMode": "connected",
+            "nullText": null,
+            "postfix": "",
+            "postfixFontSize": "50%",
+            "prefix": "",
+            "prefixFontSize": "50%",
+            "rangeMaps": [
+              {
+                "from": "null",
+                "text": "N/A",
+                "to": "null"
+              }
+            ],
+            "span": 1,
+            "sparkline": {
+              "fillColor": "rgba(31, 118, 189, 0.18)",
+              "full": false,
+              "lineColor": "rgb(31, 120, 193)",
+              "show": false
+            },
+            "tableColumn": "",
+            "targets": [
+              {
+                "dimensions": {},
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": true,
+                "metricName": "",
+                "namespace": "",
+                "period": "",
+                "policy": "default",
+                "query": "SELECT mean(\"value\") FROM \"measurement\" WHERE $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": true,
+                "refId": "A",
+                "region": "us-west-2",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "value"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "statistics": [
+                  "Average"
+                ],
+                "tags": []
+              },
+              {
+                "dsType": "influxdb",
+                "groupBy": [],
+                "measurement": "system",
+                "policy": "default",
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "n_cpus"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "last"
+                    },
+                    {
+                      "params": [
+                        "no of cpu"
+                      ],
+                      "type": "alias"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "client",
+                    "operator": "=~",
+                    "value": "/^$client$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "group",
+                    "operator": "=~",
+                    "value": "/^$group$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "env",
+                    "operator": "=~",
+                    "value": "/^$env$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "type",
+                    "operator": "=~",
+                    "value": "/^$type$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "logicalRegion",
+                    "operator": "=~",
+                    "value": "/^$logicalRegion$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "instanceCount",
+                    "operator": "=~",
+                    "value": "/^$instance$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host_name$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": "50,80",
+            "title": "No CPUs",
+            "type": "singlestat",
+            "valueFontSize": "80%",
+            "valueMaps": [
+              {
+                "op": "=",
+                "text": "N/A",
+                "value": "null"
+              }
+            ],
+            "valueName": "avg"
+          },
+          {
+            "cacheTimeout": null,
+            "colorBackground": false,
+            "colorValue": false,
+            "colors": [
+              "rgba(50, 172, 45, 0.97)",
+              "rgba(237, 129, 40, 0.89)",
+              "rgba(245, 54, 54, 0.9)"
+            ],
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "format": "percent",
+            "gauge": {
+              "maxValue": 100,
+              "minValue": 0,
+              "show": true,
+              "thresholdLabels": false,
+              "thresholdMarkers": true
+            },
+            "id": 13,
+            "interval": ">10s",
+            "links": [],
+            "mappingType": 1,
+            "mappingTypes": [
+              {
+                "name": "value to text",
+                "value": 1
+              },
+              {
+                "name": "range to text",
+                "value": 2
+              }
+            ],
+            "maxDataPoints": 100,
+            "nullPointMode": "connected",
+            "nullText": null,
+            "postfix": "",
+            "postfixFontSize": "50%",
+            "prefix": "",
+            "prefixFontSize": "50%",
+            "rangeMaps": [
+              {
+                "from": "null",
+                "text": "N/A",
+                "to": "null"
+              }
+            ],
+            "span": 2,
+            "sparkline": {
+              "fillColor": "rgba(31, 118, 189, 0.18)",
+              "full": false,
+              "lineColor": "rgb(31, 120, 193)",
+              "show": false
+            },
+            "tableColumn": "",
+            "targets": [
+              {
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": true,
+                "intervalFactor": 2,
+                "measurement": "swap",
+                "policy": "default",
+                "query": "SELECT mean(\"used_percent\") FROM \"swap\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": false,
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "used_percent"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "swap",
+                "policy": "default",
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "used_percent"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "client",
+                    "operator": "=~",
+                    "value": "/^$client$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "group",
+                    "operator": "=~",
+                    "value": "/^$group$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "env",
+                    "operator": "=~",
+                    "value": "/^$env$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "type",
+                    "operator": "=~",
+                    "value": "/^$type$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "logicalRegion",
+                    "operator": "=~",
+                    "value": "/^$logicalRegion$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "instanceCount",
+                    "operator": "=~",
+                    "value": "/^$instance$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host_name$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": "30,70",
+            "title": "Swap used",
+            "transparent": true,
+            "type": "singlestat",
+            "valueFontSize": "80%",
+            "valueMaps": [
+              {
+                "op": "=",
+                "text": "N/A",
+                "value": "null"
+              }
+            ],
+            "valueName": "avg"
+          }
+        ],
+        "repeat": null,
+        "repeatIteration": null,
+        "repeatRowId": null,
+        "showTitle": false,
+        "title": "Dashboard Row",
+        "titleSize": "h6"
+      },
+      {
+        "collapse": false,
+        "height": 253,
+        "panels": [
+          {
+            "aliasColors": {
+              "idle": "#EAB839",
+              "system": "#508642"
+            },
+            "bars": false,
+            "dashLength": 10,
+            "dashes": false,
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "fill": 4,
+            "id": 3,
+            "interval": ">10s",
+            "legend": {
+              "alignAsTable": true,
+              "avg": true,
+              "current": false,
+              "max": true,
+              "min": true,
+              "rightSide": true,
+              "show": true,
+              "sort": null,
+              "sortDesc": null,
+              "total": false,
+              "values": true
+            },
+            "lines": true,
+            "linewidth": 1,
+            "links": [],
+            "nullPointMode": "connected",
+            "percentage": true,
+            "pointradius": 5,
+            "points": false,
+            "renderer": "flot",
+            "seriesOverrides": [],
+            "spaceLength": 10,
+            "span": 12,
+            "stack": true,
+            "steppedLine": false,
+            "targets": [
+              {
+                "alias": "idle",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": true,
+                "measurement": "cpu",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"usage_idle\") FROM \"cpu\" WHERE \"cpu\" = 'cpu-total' and \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": true,
+                "refId": "E",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "usage_idle"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "cpu",
+                    "operator": "=",
+                    "value": "cpu-total"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host system",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "cpu",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"usage_system\") FROM \"cpu\" WHERE \"cpu\" = 'cpu-total' AND \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\"  fill(null)",
+                "rawQuery": true,
+                "refId": "F",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "usage_system"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "cpu",
+                    "operator": "=",
+                    "value": "cpu-total"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host nice",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "cpu",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"usage_nice\") FROM \"cpu\" WHERE \"cpu\" = 'cpu-total' AND \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\"  fill(null)",
+                "rawQuery": true,
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "usage_nice"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "cpu",
+                    "operator": "=",
+                    "value": "cpu-total"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host irq",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "cpu",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"usage_irq\") FROM \"cpu\" WHERE \"cpu\" = 'cpu-total' AND \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "usage_irq"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "cpu",
+                    "operator": "=",
+                    "value": "cpu-total"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host softirq",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "cpu",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"usage_softirq\") FROM \"cpu\" WHERE \"cpu\" = 'cpu-total' AND \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\"  fill(null)",
+                "rawQuery": true,
+                "refId": "C",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "usage_softirq"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "cpu",
+                    "operator": "=",
+                    "value": "cpu-total"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host iowait",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "cpu",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"usage_iowait\") FROM \"cpu\" WHERE \"cpu\" = 'cpu-total' AND \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "D",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "usage_iowait"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "cpu",
+                    "operator": "=",
+                    "value": "cpu-total"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host steal",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "cpu",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"usage_steal\") FROM \"cpu\" WHERE \"cpu\" = 'cpu-total' AND \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "G",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "usage_steal"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "cpu",
+                    "operator": "=",
+                    "value": "cpu-total"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host guest",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "cpu",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"usage_guest\") FROM \"cpu\" WHERE \"cpu\" = 'cpu-total' AND \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\"  fill(null)",
+                "rawQuery": true,
+                "refId": "H",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "usage_guest"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "cpu",
+                    "operator": "=",
+                    "value": "cpu-total"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host user",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "cpu",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"usage_user\") FROM \"cpu\" WHERE \"cpu\" = 'cpu-total' AND \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "I",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "usage_user"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "cpu",
+                    "operator": "=",
+                    "value": "cpu-total"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": [],
+            "timeFrom": null,
+            "timeShift": null,
+            "title": "CPU usage",
+            "tooltip": {
+              "msResolution": false,
+              "shared": true,
+              "sort": 0,
+              "value_type": "individual"
+            },
+            "type": "graph",
+            "xaxis": {
+              "buckets": null,
+              "mode": "time",
+              "name": null,
+              "show": true,
+              "values": []
+            },
+            "yaxes": [
+              {
+                "format": "short",
+                "label": "",
+                "logBase": 1,
+                "max": "100",
+                "min": "0",
+                "show": true
+              },
+              {
+                "format": "short",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": null,
+                "show": true
+              }
+            ]
+          }
+        ],
+        "repeat": null,
+        "repeatIteration": null,
+        "repeatRowId": null,
+        "showTitle": false,
+        "title": "Dashboard Row",
+        "titleSize": "h6"
+      },
+      {
+        "collapse": false,
+        "height": 250,
+        "panels": [
+          {
+            "aliasColors": {
+              "Load 15m": "#890F02",
+              "Load 1m": "#F2C96D",
+              "Load 5m": "#EF843C"
+            },
+            "bars": false,
+            "dashLength": 10,
+            "dashes": false,
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "fill": 1,
+            "id": 4,
+            "interval": ">10s",
+            "legend": {
+              "alignAsTable": true,
+              "avg": true,
+              "current": false,
+              "max": true,
+              "min": true,
+              "rightSide": true,
+              "show": true,
+              "sort": "min",
+              "sortDesc": false,
+              "total": false,
+              "values": true
+            },
+            "lines": true,
+            "linewidth": 1,
+            "links": [],
+            "nullPointMode": "connected",
+            "percentage": false,
+            "pointradius": 5,
+            "points": false,
+            "renderer": "flot",
+            "seriesOverrides": [
+              {
+                "alias": "Return code",
+                "yaxis": 2
+              }
+            ],
+            "spaceLength": 10,
+            "span": 6,
+            "stack": false,
+            "steppedLine": false,
+            "targets": [
+              {
+                "alias": "$tag_host Load 1m",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "system",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"load1\") FROM \"system\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "load1"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host Load 5m",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "system",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"load5\") FROM \"system\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\"  fill(null)",
+                "rawQuery": true,
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "load5"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host Load 15m",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "system",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"load15\") FROM \"system\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\"  fill(null)",
+                "rawQuery": true,
+                "refId": "C",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "load15"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": [],
+            "timeFrom": null,
+            "timeShift": null,
+            "title": "Load average",
+            "tooltip": {
+              "msResolution": false,
+              "shared": true,
+              "sort": 0,
+              "value_type": "individual"
+            },
+            "type": "graph",
+            "xaxis": {
+              "buckets": null,
+              "mode": "time",
+              "name": null,
+              "show": true,
+              "values": []
+            },
+            "yaxes": [
+              {
+                "format": "short",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": null,
+                "show": true
+              },
+              {
+                "format": "short",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": null,
+                "show": true
+              }
+            ]
+          },
+          {
+            "aliasColors": {},
+            "bars": true,
+            "dashLength": 10,
+            "dashes": false,
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "fill": 1,
+            "id": 10,
+            "interval": ">10s",
+            "legend": {
+              "avg": false,
+              "current": false,
+              "max": false,
+              "min": false,
+              "show": false,
+              "total": false,
+              "values": false
+            },
+            "lines": false,
+            "linewidth": 1,
+            "links": [],
+            "nullPointMode": "connected",
+            "percentage": false,
+            "pointradius": 5,
+            "points": false,
+            "renderer": "flot",
+            "seriesOverrides": [
+              {
+                "alias": "Sleeping",
+                "yaxis": 2
+              }
+            ],
+            "spaceLength": 10,
+            "span": 6,
+            "stack": true,
+            "steppedLine": false,
+            "targets": [
+              {
+                "alias": "$tag_host Running",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "intervalFactor": 2,
+                "measurement": "processes",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"running\") FROM \"processes\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "running"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host Stopped",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "intervalFactor": 2,
+                "measurement": "processes",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"stopped\") FROM \"processes\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "C",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "stopped"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host Blocked",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "intervalFactor": 2,
+                "measurement": "processes",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"blocked\") FROM \"processes\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "D",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "blocked"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host Paging",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "intervalFactor": 2,
+                "measurement": "processes",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"paging\") FROM \"processes\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "E",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "paging"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host Sleeping",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "intervalFactor": 2,
+                "measurement": "processes",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"sleeping\") FROM \"processes\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "sleeping"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": [],
+            "timeFrom": null,
+            "timeShift": null,
+            "title": "Proceses distribution",
+            "tooltip": {
+              "msResolution": false,
+              "shared": true,
+              "sort": 0,
+              "value_type": "individual"
+            },
+            "type": "graph",
+            "xaxis": {
+              "buckets": null,
+              "mode": "time",
+              "name": null,
+              "show": true,
+              "values": []
+            },
+            "yaxes": [
+              {
+                "format": "short",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": null,
+                "show": true
+              },
+              {
+                "format": "short",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": null,
+                "show": true
+              }
+            ]
+          }
+        ],
+        "repeat": null,
+        "repeatIteration": null,
+        "repeatRowId": null,
+        "showTitle": false,
+        "title": "Dashboard Row",
+        "titleSize": "h6"
+      },
+      {
+        "collapse": false,
+        "height": 250,
+        "panels": [
+          {
+            "aliasColors": {
+              "Load 15m": "#890F02",
+              "Load 1m": "#F2C96D",
+              "Load 5m": "#EF843C",
+              "telegraf": "#6ED0E0"
+            },
+            "bars": false,
+            "dashLength": 10,
+            "dashes": false,
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "fill": 1,
+            "id": 16,
+            "interval": ">60s",
+            "legend": {
+              "alignAsTable": true,
+              "avg": false,
+              "current": false,
+              "hideEmpty": true,
+              "hideZero": true,
+              "max": true,
+              "min": false,
+              "rightSide": true,
+              "show": true,
+              "sideWidth": 300,
+              "sort": null,
+              "sortDesc": null,
+              "total": false,
+              "values": true
+            },
+            "lines": true,
+            "linewidth": 2,
+            "links": [],
+            "nullPointMode": "connected",
+            "percentage": false,
+            "pointradius": 5,
+            "points": false,
+            "renderer": "flot",
+            "seriesOverrides": [
+              {
+                "alias": "Return code",
+                "yaxis": 2
+              }
+            ],
+            "spaceLength": 10,
+            "span": 12,
+            "stack": false,
+            "steppedLine": false,
+            "targets": [
+              {
+                "alias": "Load 1m",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": true,
+                "measurement": "system",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"load1\") FROM \"system\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": true,
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "load1"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "Load 5m",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": true,
+                "measurement": "system",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"load5\") FROM \"system\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": true,
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "load5"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "Load 15m",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": true,
+                "measurement": "system",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"load15\") FROM \"system\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": true,
+                "refId": "C",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "load15"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_process_name -- $tag_host",
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "process_name"
+                    ],
+                    "type": "tag"
+                  },
+                  {
+                    "params": [
+                      "host"
+                    ],
+                    "type": "tag"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "procstat",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT last(\"proc_list_cpu_usage\") FROM \"procstat\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"process_name\", \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "D",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "proc_list_cpu_usage"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "last"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "client",
+                    "operator": "=~",
+                    "value": "/^$client$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "group",
+                    "operator": "=~",
+                    "value": "/^$group$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "env",
+                    "operator": "=~",
+                    "value": "/^$env$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "type",
+                    "operator": "=~",
+                    "value": "/^$type$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "logicalRegion",
+                    "operator": "=~",
+                    "value": "/^$logicalRegion$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "instanceCount",
+                    "operator": "=~",
+                    "value": "/^$instance$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host_name$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": [],
+            "timeFrom": null,
+            "timeShift": null,
+            "title": "Process Info",
+            "tooltip": {
+              "msResolution": false,
+              "shared": true,
+              "sort": 2,
+              "value_type": "individual"
+            },
+            "type": "graph",
+            "xaxis": {
+              "buckets": null,
+              "mode": "time",
+              "name": null,
+              "show": true,
+              "values": [
+                "total"
+              ]
+            },
+            "yaxes": [
+              {
+                "format": "percent",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": "0",
+                "show": true
+              },
+              {
+                "format": "short",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": "0",
+                "show": true
+              }
+            ]
+          }
+        ],
+        "repeat": null,
+        "repeatIteration": null,
+        "repeatRowId": null,
+        "showTitle": false,
+        "title": "Dashboard Row",
+        "titleSize": "h6"
+      },
+      {
+        "collapse": false,
+        "height": 250,
+        "panels": [
+          {
+            "aliasColors": {
+              "Available": "#447EBC",
+              "Used": "#0A437C"
+            },
+            "bars": false,
+            "dashLength": 10,
+            "dashes": false,
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "fill": 6,
+            "id": 8,
+            "interval": ">10s",
+            "legend": {
+              "avg": false,
+              "current": false,
+              "max": false,
+              "min": false,
+              "show": false,
+              "total": false,
+              "values": false
+            },
+            "lines": true,
+            "linewidth": 2,
+            "links": [],
+            "nullPointMode": "null as zero",
+            "percentage": false,
+            "pointradius": 5,
+            "points": false,
+            "renderer": "flot",
+            "seriesOverrides": [],
+            "spaceLength": 10,
+            "span": 6,
+            "stack": false,
+            "steppedLine": false,
+            "targets": [
+              {
+                "alias": "$tag_host Used",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "intervalFactor": 2,
+                "measurement": "mem",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"used\") FROM \"mem\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "used"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host Available",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "intervalFactor": 2,
+                "measurement": "mem",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"available\") FROM \"mem\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "C",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "available"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": [],
+            "timeFrom": null,
+            "timeShift": null,
+            "title": "Memory",
+            "tooltip": {
+              "msResolution": false,
+              "shared": true,
+              "sort": 0,
+              "value_type": "individual"
+            },
+            "type": "graph",
+            "xaxis": {
+              "buckets": null,
+              "mode": "time",
+              "name": null,
+              "show": true,
+              "values": []
+            },
+            "yaxes": [
+              {
+                "format": "bytes",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": null,
+                "show": true
+              },
+              {
+                "format": "short",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": null,
+                "show": true
+              }
+            ]
+          },
+          {
+            "aliasColors": {},
+            "bars": false,
+            "dashLength": 10,
+            "dashes": false,
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "fill": 6,
+            "id": 9,
+            "interval": ">10s",
+            "legend": {
+              "alignAsTable": false,
+              "avg": false,
+              "current": false,
+              "max": false,
+              "min": false,
+              "rightSide": false,
+              "show": false,
+              "total": false,
+              "values": false
+            },
+            "lines": true,
+            "linewidth": 2,
+            "links": [],
+            "nullPointMode": "connected",
+            "percentage": false,
+            "pointradius": 5,
+            "points": false,
+            "renderer": "flot",
+            "seriesOverrides": [],
+            "spaceLength": 10,
+            "span": 6,
+            "stack": true,
+            "steppedLine": false,
+            "targets": [
+              {
+                "alias": "$tag_host Used",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "intervalFactor": 2,
+                "measurement": "mem",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"used\") FROM \"mem\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "used"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host Free",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "intervalFactor": 2,
+                "measurement": "mem",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"free\") FROM \"mem\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "free"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host Cached",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "intervalFactor": 2,
+                "measurement": "mem",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"cached\") FROM \"mem\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "C",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "cached"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "$tag_host Buffers",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "intervalFactor": 2,
+                "measurement": "mem",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT mean(\"buffered\") FROM \"mem\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval), \"host\" fill(null)",
+                "rawQuery": true,
+                "refId": "D",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "buffered"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": [],
+            "timeFrom": null,
+            "timeShift": null,
+            "title": "Memory Distribution",
+            "tooltip": {
+              "msResolution": false,
+              "shared": true,
+              "sort": 0,
+              "value_type": "individual"
+            },
+            "type": "graph",
+            "xaxis": {
+              "buckets": null,
+              "mode": "time",
+              "name": null,
+              "show": true,
+              "values": []
+            },
+            "yaxes": [
+              {
+                "format": "bytes",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": null,
+                "show": true
+              },
+              {
+                "format": "short",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": null,
+                "show": true
+              }
+            ]
+          }
+        ],
+        "repeat": null,
+        "repeatIteration": null,
+        "repeatRowId": null,
+        "showTitle": false,
+        "title": "Dashboard Row",
+        "titleSize": "h6"
+      },
+      {
+        "collapse": false,
+        "height": 243,
+        "panels": [
+          {
+            "aliasColors": {},
+            "bars": false,
+            "dashLength": 10,
+            "dashes": false,
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "fill": 1,
+            "id": 12,
+            "legend": {
+              "alignAsTable": true,
+              "avg": true,
+              "current": false,
+              "max": true,
+              "min": true,
+              "rightSide": true,
+              "show": true,
+              "total": false,
+              "values": true
+            },
+            "lines": true,
+            "linewidth": 1,
+            "links": [],
+            "nullPointMode": "connected",
+            "percentage": false,
+            "pointradius": 5,
+            "points": false,
+            "renderer": "flot",
+            "seriesOverrides": [
+              {
+                "alias": "Bytes OUT",
+                "transform": "negative-Y"
+              }
+            ],
+            "spaceLength": 10,
+            "span": 12,
+            "stack": false,
+            "steppedLine": false,
+            "targets": [
+              {
+                "alias": "Bytes IN",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "intervalFactor": 2,
+                "measurement": "net",
+                "policy": "default",
+                "query": "SELECT derivative(mean(\"bytes_recv\"), 1s) FROM \"net\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND \"interface\" = 'eth0' AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": true,
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "bytes_recv"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    },
+                    {
+                      "params": [
+                        "1s"
+                      ],
+                      "type": "derivative"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "interface",
+                    "operator": "=",
+                    "value": "eth0"
+                  }
+                ]
+              },
+              {
+                "alias": "Bytes OUT",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "intervalFactor": 2,
+                "measurement": "net",
+                "policy": "default",
+                "query": "SELECT derivative(mean(\"bytes_sent\"), 1s) FROM \"net\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND \"interface\" = 'eth0' AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": true,
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "bytes_sent"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    },
+                    {
+                      "params": [
+                        "1s"
+                      ],
+                      "type": "derivative"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "interface",
+                    "operator": "=",
+                    "value": "eth0"
+                  }
+                ]
+              }
+            ],
+            "thresholds": [],
+            "timeFrom": null,
+            "timeShift": null,
+            "title": "Eth0 Traffic",
+            "tooltip": {
+              "msResolution": false,
+              "shared": true,
+              "sort": 0,
+              "value_type": "individual"
+            },
+            "type": "graph",
+            "xaxis": {
+              "buckets": null,
+              "mode": "time",
+              "name": null,
+              "show": true,
+              "values": []
+            },
+            "yaxes": [
+              {
+                "format": "Bps",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": "0",
+                "show": true
+              },
+              {
+                "format": "short",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": null,
+                "show": true
+              }
+            ]
+          }
+        ],
+        "repeat": null,
+        "repeatIteration": null,
+        "repeatRowId": null,
+        "showTitle": false,
+        "title": "Dashboard Row",
+        "titleSize": "h6"
+      },
+      {
+        "collapse": false,
+        "height": 250,
+        "panels": [
+          {
+            "aliasColors": {},
+            "bars": false,
+            "dashLength": 10,
+            "dashes": false,
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "fill": 2,
+            "id": 11,
+            "legend": {
+              "avg": false,
+              "current": false,
+              "max": false,
+              "min": false,
+              "show": true,
+              "total": false,
+              "values": false
+            },
+            "lines": true,
+            "linewidth": 2,
+            "links": [],
+            "nullPointMode": "connected",
+            "percentage": false,
+            "pointradius": 5,
+            "points": false,
+            "renderer": "flot",
+            "seriesOverrides": [],
+            "spaceLength": 10,
+            "span": 6,
+            "stack": false,
+            "steppedLine": false,
+            "targets": [
+              {
+                "alias": "Read bytes",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": false,
+                "intervalFactor": 2,
+                "measurement": "diskio",
+                "policy": "default",
+                "query": "SELECT derivative(mean(\"read_bytes\"), 1m) FROM \"diskio\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": true,
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "read_bytes"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    },
+                    {
+                      "params": [
+                        "1m"
+                      ],
+                      "type": "derivative"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              },
+              {
+                "alias": "Write bytes",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "intervalFactor": 2,
+                "measurement": "diskio",
+                "policy": "default",
+                "query": "SELECT derivative(mean(\"write_bytes\"), 1m) FROM \"diskio\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": true,
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "write_bytes"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    },
+                    {
+                      "params": [
+                        "1m"
+                      ],
+                      "type": "derivative"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": [],
+            "timeFrom": null,
+            "timeShift": null,
+            "title": "I/O Activity",
+            "tooltip": {
+              "msResolution": false,
+              "shared": true,
+              "sort": 0,
+              "value_type": "individual"
+            },
+            "type": "graph",
+            "xaxis": {
+              "buckets": null,
+              "mode": "time",
+              "name": null,
+              "show": true,
+              "values": []
+            },
+            "yaxes": [
+              {
+                "format": "bytes",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": "0",
+                "show": true
+              },
+              {
+                "format": "short",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": null,
+                "show": true
+              }
+            ]
+          },
+          {
+            "aliasColors": {},
+            "bars": false,
+            "dashLength": 10,
+            "dashes": false,
+            "datasource": "telegraf",
+            "fill": 1,
+            "id": 25,
+            "legend": {
+              "avg": false,
+              "current": false,
+              "max": false,
+              "min": false,
+              "show": true,
+              "total": false,
+              "values": false
+            },
+            "lines": true,
+            "linewidth": 1,
+            "links": [],
+            "nullPointMode": "null",
+            "percentage": false,
+            "pointradius": 5,
+            "points": false,
+            "renderer": "flot",
+            "seriesOverrides": [],
+            "spaceLength": 10,
+            "span": 6,
+            "stack": false,
+            "steppedLine": false,
+            "targets": [
+              {
+                "dsType": "influxdb",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$__interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "host"
+                    ],
+                    "type": "tag"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "measurement": "processes",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "total_threads"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "client",
+                    "operator": "=~",
+                    "value": "/^$client$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "group",
+                    "operator": "=~",
+                    "value": "/^$group$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "env",
+                    "operator": "=~",
+                    "value": "/^$env$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "type",
+                    "operator": "=~",
+                    "value": "/^$type$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "instanceCount",
+                    "operator": "=~",
+                    "value": "/^$instance$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host_name$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": [],
+            "timeFrom": null,
+            "timeShift": null,
+            "title": "Threads",
+            "tooltip": {
+              "shared": true,
+              "sort": 0,
+              "value_type": "individual"
+            },
+            "type": "graph",
+            "xaxis": {
+              "buckets": null,
+              "mode": "time",
+              "name": null,
+              "show": true,
+              "values": []
+            },
+            "yaxes": [
+              {
+                "format": "short",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": null,
+                "show": true
+              },
+              {
+                "format": "short",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": null,
+                "show": true
+              }
+            ]
+          }
+        ],
+        "repeat": null,
+        "repeatIteration": null,
+        "repeatRowId": null,
+        "showTitle": false,
+        "title": "Dashboard Row",
+        "titleSize": "h6"
+      },
+      {
+        "collapse": false,
+        "height": 250,
+        "panels": [
+          {
+            "aliasColors": {},
+            "bars": false,
+            "dashLength": 10,
+            "dashes": false,
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "fill": 2,
+            "id": 23,
+            "legend": {
+              "avg": false,
+              "current": false,
+              "max": false,
+              "min": false,
+              "show": false,
+              "total": false,
+              "values": false
+            },
+            "lines": true,
+            "linewidth": 2,
+            "links": [],
+            "nullPointMode": "connected",
+            "percentage": false,
+            "pointradius": 5,
+            "points": false,
+            "renderer": "flot",
+            "seriesOverrides": [],
+            "spaceLength": 10,
+            "span": 6,
+            "stack": false,
+            "steppedLine": false,
+            "targets": [
+              {
+                "alias": "$tag_path -----> $tag_host",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "host"
+                    ],
+                    "type": "tag"
+                  },
+                  {
+                    "params": [
+                      "path"
+                    ],
+                    "type": "tag"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": false,
+                "intervalFactor": 2,
+                "measurement": "disk",
+                "policy": "default",
+                "query": "SELECT derivative(mean(\"read_bytes\"), 1m) FROM \"diskio\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": false,
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "used_percent"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "max"
+                    },
+                    {
+                      "params": [
+                        "disk % used"
+                      ],
+                      "type": "alias"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "client",
+                    "operator": "=~",
+                    "value": "/^$client$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "group",
+                    "operator": "=~",
+                    "value": "/^$group$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "env",
+                    "operator": "=~",
+                    "value": "/^$env$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "type",
+                    "operator": "=~",
+                    "value": "/^$type$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "logicalRegion",
+                    "operator": "=~",
+                    "value": "/^$logicalRegion$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "instanceCount",
+                    "operator": "=~",
+                    "value": "/^$instance$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host_name$/"
+                  }
+                ]
+              },
+              {
+                "alias": "Write bytes",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": true,
+                "intervalFactor": 2,
+                "measurement": "diskio",
+                "policy": "default",
+                "query": "SELECT derivative(mean(\"write_bytes\"), 1m) FROM \"diskio\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": true,
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "write_bytes"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    },
+                    {
+                      "params": [
+                        "1m"
+                      ],
+                      "type": "derivative"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": [],
+            "timeFrom": null,
+            "timeShift": null,
+            "title": "Disk Usage",
+            "tooltip": {
+              "msResolution": false,
+              "shared": true,
+              "sort": 0,
+              "value_type": "individual"
+            },
+            "type": "graph",
+            "xaxis": {
+              "buckets": null,
+              "mode": "time",
+              "name": null,
+              "show": true,
+              "values": []
+            },
+            "yaxes": [
+              {
+                "format": "percent",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": "0",
+                "show": true
+              },
+              {
+                "format": "short",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": null,
+                "show": true
+              }
+            ]
+          },
+          {
+            "aliasColors": {},
+            "bars": false,
+            "dashLength": 10,
+            "dashes": false,
+            "datasource": "telegraf",
+            "editable": true,
+            "error": false,
+            "fill": 2,
+            "id": 24,
+            "legend": {
+              "avg": false,
+              "current": false,
+              "max": false,
+              "min": false,
+              "show": false,
+              "total": false,
+              "values": false
+            },
+            "lines": true,
+            "linewidth": 2,
+            "links": [],
+            "nullPointMode": "connected",
+            "percentage": false,
+            "pointradius": 5,
+            "points": false,
+            "renderer": "flot",
+            "seriesOverrides": [],
+            "spaceLength": 10,
+            "span": 6,
+            "stack": false,
+            "steppedLine": false,
+            "targets": [
+              {
+                "alias": "$tag_host $col",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "host"
+                    ],
+                    "type": "tag"
+                  },
+                  {
+                    "params": [
+                      "path"
+                    ],
+                    "type": "tag"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": false,
+                "intervalFactor": 2,
+                "measurement": "diskio",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT derivative(mean(\"read_bytes\"), 1m) FROM \"diskio\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": false,
+                "refId": "A",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "read_bytes"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "max"
+                    },
+                    {
+                      "params": [
+                        "10s"
+                      ],
+                      "type": "non_negative_derivative"
+                    },
+                    {
+                      "params": [
+                        "reads"
+                      ],
+                      "type": "alias"
+                    }
+                  ],
+                  [
+                    {
+                      "params": [
+                        "write_bytes"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "max"
+                    },
+                    {
+                      "params": [
+                        "10s"
+                      ],
+                      "type": "non_negative_derivative"
+                    },
+                    {
+                      "params": [
+                        "writes"
+                      ],
+                      "type": "alias"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "client",
+                    "operator": "=~",
+                    "value": "/^$client$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "group",
+                    "operator": "=~",
+                    "value": "/^$group$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "env",
+                    "operator": "=~",
+                    "value": "/^$env$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "type",
+                    "operator": "=~",
+                    "value": "/^$type$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "logicalRegion",
+                    "operator": "=~",
+                    "value": "/^$logicalRegion$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "instanceCount",
+                    "operator": "=~",
+                    "value": "/^$instance$/"
+                  },
+                  {
+                    "condition": "AND",
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host_name$/"
+                  }
+                ]
+              },
+              {
+                "alias": "Write bytes",
+                "dsType": "influxdb",
+                "expr": "",
+                "groupBy": [
+                  {
+                    "params": [
+                      "$interval"
+                    ],
+                    "type": "time"
+                  },
+                  {
+                    "params": [
+                      "null"
+                    ],
+                    "type": "fill"
+                  }
+                ],
+                "hide": true,
+                "intervalFactor": 2,
+                "measurement": "diskio",
+                "orderByTime": "ASC",
+                "policy": "default",
+                "query": "SELECT derivative(mean(\"write_bytes\"), 1m) FROM \"diskio\" WHERE \"client\" =~ /^$client$/ AND \"group\" =~ /^$group$/ AND \"env\" =~ /^$env$/ AND \"type\" =~ /^$type$/ AND \"logicalRegion\" =~ /^$logicalRegion$/ AND \"instanceCount\" =~ /^$instance$/ AND \"host\" =~ /^$host_name$/ AND $timeFilter GROUP BY time($interval) fill(null)",
+                "rawQuery": true,
+                "refId": "B",
+                "resultFormat": "time_series",
+                "select": [
+                  [
+                    {
+                      "params": [
+                        "write_bytes"
+                      ],
+                      "type": "field"
+                    },
+                    {
+                      "params": [],
+                      "type": "mean"
+                    },
+                    {
+                      "params": [
+                        "1m"
+                      ],
+                      "type": "derivative"
+                    }
+                  ]
+                ],
+                "tags": [
+                  {
+                    "key": "host",
+                    "operator": "=~",
+                    "value": "/^$host$/"
+                  }
+                ]
+              }
+            ],
+            "thresholds": [],
+            "timeFrom": null,
+            "timeShift": null,
+            "title": "Disk IO",
+            "tooltip": {
+              "msResolution": false,
+              "shared": true,
+              "sort": 0,
+              "value_type": "individual"
+            },
+            "type": "graph",
+            "xaxis": {
+              "buckets": null,
+              "mode": "time",
+              "name": null,
+              "show": true,
+              "values": []
+            },
+            "yaxes": [
+              {
+                "format": "Bps",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": "0",
+                "show": true
+              },
+              {
+                "format": "short",
+                "label": null,
+                "logBase": 1,
+                "max": null,
+                "min": null,
+                "show": true
+              }
+            ]
+          }
+        ],
+        "repeat": null,
+        "repeatIteration": null,
+        "repeatRowId": null,
+        "showTitle": false,
+        "title": "Dashboard Row",
+        "titleSize": "h6"
+      }
+    ],
+    "schemaVersion": 14,
+    "style": "dark",
+    "tags": [
+      "supported"
+    ],
+    "templating": {
+      "list": [
+        {
+          "allValue": null,
+          "current": {},
+          "datasource": "telegraf",
+          "hide": 0,
+          "includeAll": false,
+          "label": "Client",
+          "multi": false,
+          "name": "client",
+          "options": [],
+          "query": "SHOW TAG VALUES WITH KEY = \"client\"",
+          "refresh": 1,
+          "regex": "",
+          "sort": 1,
+          "tagValuesQuery": null,
+          "tags": [],
+          "tagsQuery": null,
+          "type": "query",
+          "useTags": false
+        },
+        {
+          "allValue": null,
+          "current": {},
+          "datasource": "telegraf",
+          "hide": 0,
+          "includeAll": true,
+          "label": "Group",
+          "multi": false,
+          "name": "group",
+          "options": [],
+          "query": "SHOW TAG VALUES WITH KEY = \"group\" WHERE  client =~ /^$client$/",
+          "refresh": 1,
+          "regex": "",
+          "sort": 1,
+          "tagValuesQuery": null,
+          "tags": [],
+          "tagsQuery": null,
+          "type": "query",
+          "useTags": false
+        },
+        {
+          "allValue": null,
+          "current": {},
+          "datasource": "telegraf",
+          "hide": 0,
+          "includeAll": true,
+          "label": "Env",
+          "multi": false,
+          "name": "env",
+          "options": [],
+          "query": "SHOW TAG VALUES WITH KEY = \"env\" WHERE client =~ /^$client$/ and \"group\" =~ /^$group$/",
+          "refresh": 1,
+          "regex": "",
+          "sort": 1,
+          "tagValuesQuery": null,
+          "tags": [],
+          "tagsQuery": null,
+          "type": "query",
+          "useTags": false
+        },
+        {
+          "allValue": null,
+          "current": {},
+          "datasource": "telegraf",
+          "hide": 0,
+          "includeAll": true,
+          "label": "Type",
+          "multi": false,
+          "name": "type",
+          "options": [],
+          "query": "SHOW TAG VALUES WITH KEY = \"type\" WHERE client =~ /^$client$/ and \"group\" =~ /^$group$/ and env =~ /^$env$/",
+          "refresh": 1,
+          "regex": "",
+          "sort": 1,
+          "tagValuesQuery": null,
+          "tags": [],
+          "tagsQuery": null,
+          "type": "query",
+          "useTags": false
+        },
+        {
+          "allValue": null,
+          "current": {},
+          "datasource": "telegraf",
+          "hide": 0,
+          "includeAll": true,
+          "label": "Region",
+          "multi": false,
+          "name": "logicalRegion",
+          "options": [],
+          "query": "SHOW TAG VALUES WITH KEY = \"logicalRegion\" WHERE client =~ /^$client$/ and \"group\" =~ /^$group$/ and env =~ /^$env$/ and type =~ /^$type$/",
+          "refresh": 1,
+          "regex": "",
+          "sort": 1,
+          "tagValuesQuery": null,
+          "tags": [],
+          "tagsQuery": null,
+          "type": "query",
+          "useTags": false
+        },
+        {
+          "allValue": null,
+          "current": {},
+          "datasource": "telegraf",
+          "hide": 0,
+          "includeAll": true,
+          "label": "Instance",
+          "multi": false,
+          "name": "instance",
+          "options": [],
+          "query": "SHOW TAG VALUES WITH KEY = \"instanceCount\" WHERE client =~ /^$client$/ and \"group\" =~ /^$group$/ and env =~ /^$env$/ and type =~ /^$type$/ and logicalRegion =~ /^$logicalRegion$/",
+          "refresh": 1,
+          "regex": "",
+          "sort": 1,
+          "tagValuesQuery": null,
+          "tags": [],
+          "tagsQuery": null,
+          "type": "query",
+          "useTags": false
+        },
+        {
+          "allValue": null,
+          "current": {},
+          "datasource": "telegraf",
+          "hide": 0,
+          "includeAll": true,
+          "label": "Host",
+          "multi": false,
+          "name": "host_name",
+          "options": [],
+          "query": "SHOW TAG VALUES WITH KEY = \"host\" where client =~ /^$client$/ and \"group\" =~ /^$group$/ ",
+          "refresh": 1,
+          "regex": "",
+          "sort": 1,
+          "tagValuesQuery": null,
+          "tags": [],
+          "tagsQuery": null,
+          "type": "query",
+          "useTags": false
+        }
+      ]
+    },
+    "time": {
+      "from": "2017-10-04T02:14:50.135Z",
+      "to": "2017-10-04T07:09:17.357Z"
+    },
+    "timepicker": {
+      "refresh_intervals": [
+        "5s",
+        "10s",
+        "30s",
+        "1m",
+        "5m",
+        "15m",
+        "30m",
+        "1h",
+        "2h",
+        "1d"
+      ],
+      "time_options": [
+        "5m",
+        "15m",
+        "1h",
+        "6h",
+        "12h",
+        "24h",
+        "2d",
+        "7d",
+        "30d"
+      ]
+    },
+    "timezone": "utc",
+    "title": "- Host Metrics",
+    "version": 7
+  }
+}

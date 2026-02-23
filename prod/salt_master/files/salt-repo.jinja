@@ -1,0 +1,9 @@
+[salt-{{salt_repo_vers}}-repo]
+name=Salt repo for RHEL/CentOS 7 PY2
+baseurl=https://archive.repo.saltproject.io/yum/redhat/7/x86_64/{{salt_repo_vers}}
+skip_if_unavailable=True
+failovermethod=priority
+enabled=1
+enabled_metadata=1
+gpgcheck=1
+gpgkey=https://archive.repo.saltproject.io/yum/redhat/7/x86_64/{{salt_repo_vers}}/SALTSTACK-GPG-KEY.pub, https://archive.repo.saltproject.io/yum/redhat/7/x86_64/{{salt_repo_vers}}/base/RPM-GPG-KEY-CentOS-7

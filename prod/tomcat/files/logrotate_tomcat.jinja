@@ -1,0 +1,20 @@
+{{ tomcat_log_dir }}/catalina.log
+{{ tomcat_log_dir }}/access.log
+{{ tomcat_log_dir }}/api_access.log
+{{ tomcat_log_dir }}/jolokia_access.log
+{
+    rotate 7
+    daily
+    maxsize 1G
+    missingok
+    dateext
+    dateformat .%Y-%m-%d.%s
+    extension .log
+    copytruncate
+    compress
+    create 644 tomcat tomcat
+    postrotate
+        find /data/tomcat/logs -name "*.log.gz" -not -name "audit.*" -mtime +30 -delete
+    endscript
+}
+

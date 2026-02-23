@@ -1,0 +1,12 @@
+db.getCollection("users").update(
+    {"username": "agentservice" },
+    {
+      $set: { "authenticationKeys.currentKey": "{{ agentservice_key }}" }
+    }
+);
+db.getCollection("users").update(
+    {"username": "ceservice" },
+    {
+      $set: { "authenticationKeys.currentKey": "{{ ceservice_key }}" }
+    }
+);

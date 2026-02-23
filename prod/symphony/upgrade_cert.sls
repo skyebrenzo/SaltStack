@@ -1,0 +1,25 @@
+include:
+  - pod.stop
+  - tomcat.force_stop
+  - pod.force_stop
+  - zk.start
+  - infra.hosts.os.patches.truststore.init
+  - elk.elasticsearch.start
+  - elk.logstash.start
+  - hadoop.hadoop_config
+  - hadoop.hadoop_start
+  - hadoop.hbase_config
+  - hadoop.hbase_start
+  - mongo.config
+  - mongo.start
+  - solr.config
+  - solr.restart
+  - tomcat.config
+  - tomcat.start
+  - xpod.config_common
+  - xpod.start
+  - nginx.config
+  - nginx.start
+  - symphony.start
+  - dlp-api.start
+  - monitor.datadog.start

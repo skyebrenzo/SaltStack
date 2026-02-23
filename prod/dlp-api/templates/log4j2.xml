@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="INFO">
+    <Properties>
+        <Property name="log4j2.logDir">{{ log_dir }}</Property>
+        <Property name="log4j2.LogLevel">{{ log_level }}</Property>
+        <Property name="log4j2.consoleLogLevel">{{ console_log_level }}</Property>
+    </Properties>
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{ISO8601} %-5p [%t] %20c{1} %M %X{X-Trace-Id} - %m%n"/>
+        </Console>
+        <RollingFile name="rolling-file-client-logs"
+                     fileName="${sys:log4j2.logDir}/dlp-api-all.log"
+                     filePattern="${sys:log4j2.logDir}/dlp-api.%d{yyyy-MM-dd}.%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%d{ISO8601} %-5p [%t] %20c{1} %M %X{X-Trace-Id} - %m%n"/>
+            <!-- 3 days are enough as logs are forwarded to Splunk -->
+            <DefaultRolloverStrategy max="10">
+                <Delete basePath="${sys:log4j2.logDir}" maxDepth="1">
+                    <IfFileName glob="dlp-api.*.log.gz"/>
+                    <IfLastModified age="3d"/>
+                </Delete>
+            </DefaultRolloverStrategy>
+            <Policies>
+                <OnStartupTriggeringPolicy/>
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="1 GB"/>
+            </Policies>
+        </RollingFile>
+    </Appenders>
+    <Loggers>
+        <AsyncLogger name="com.symphony.dlp" level="info" additivity="false">
+            <AppenderRef ref="rolling-file-client-logs"/>
+        </AsyncLogger>
+        <AsyncLogger name="com.symphony.dlp.msgbus" level="debug" additivity="false">
+            <AppenderRef ref="rolling-file-client-logs"/>
+        </AsyncLogger>
+        <AsyncRoot level="{{ log_level }}">
+            <AppenderRef ref="rolling-file-client-logs"/>
+            <AppenderRef ref="Console" level="{{ console_log_level }}"/>
+        </AsyncRoot>
+    </Loggers>
+</Configuration>

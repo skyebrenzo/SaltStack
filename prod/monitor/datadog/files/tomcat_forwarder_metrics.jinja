@@ -1,0 +1,26 @@
+{% macro forwarder_conf() -%}
+{% import "monitor/datadog/files/templates/jmx_metrics.jinja" as builder -%}
+{% set doamin = "metrics" -%}
+{% set service = "forwarder" -%}
+{% set fwd_mbean_vals_1  = ["metrics:name=forwarder.bag.error","metrics:name=forwarder.bag.meter",
+                          "metrics:name=forwarder.envelope.error","metrics:name=forwarder.envelope.meter"] -%}
+
+{% set fwd_mbean_vals_2  = ["metrics:name=forwarder.envelope.time","metrics:name=forwarder.publish.time",
+                          "metrics:name=forwarder.request.time", "metrics:name=forwarder.message.time"] -%}
+
+{% set fwd_mbean_vals_3  = ["metrics:name=forwarder.bag.size"] -%}
+
+{% set fwd_attr_set_1 = [{ "name": "FiveMinuteRate", "label":  "five_minute_rate", "type": "gauge" } ] -%}
+
+{% set fwd_attr_set_3 = [{ "name": "75thPercentile", "label":  "75th_percentile", "type": "gauge" },
+                         { "name": "99thPercentile", "label":  "99th_percentile", "type": "gauge" }] -%}
+
+{% set fwd_attr_set_2 = [{ "name": "FiveMinuteRate", "label":  "five_minute_rate", "type": "gauge" },
+                         { "name": "75thPercentile", "label":  "75th_percentile", "type": "gauge" },
+                         { "name": "99thPercentile", "label":  "99th_percentile", "type": "gauge" }] -%}
+
+{{ builder.write(fwd_mbean_vals_1,service,doamin,fwd_attr_set_1) }}
+{{ builder.write(fwd_mbean_vals_2,service,doamin,fwd_attr_set_2) }}
+{{ builder.write(fwd_mbean_vals_3,service,doamin,fwd_attr_set_3) }}
+
+{% endmacro %}

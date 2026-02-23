@@ -1,0 +1,31 @@
+{%- from 'common/env_vars.sls' import env -%}
+ENV_SALT={{ env }}
+
+WHITE="\[\033[97m\]"
+WHITE_B="\[\033[107m\]"
+RED="\[\033[31m\]"
+RED_B="\[\033[41m\]"
+YELLOW="\[\033[33m\]"
+GREEN="\[\033[32m\]"
+BLUE="\[\033[34m\]"
+BOLD="\[\033[1m\]"
+NC="\[\033[0m\]"
+
+if [[ $ENV_SALT == "prod" ]]; then
+    # bold, red background, yellow foreground
+    ENV_COLOR="\[\033[1;33;41m\]"
+else
+    # default background, yellow foreground
+    ENV_COLOR="\[\033[49;33m\]"
+fi
+
+if [[ $USER == "root" ]]; then
+    # bold, red background, yellow foreground
+    USER_COLOR="\[\033[1;33;41m\]"
+else
+    # default background, green foreground
+    USER_COLOR="\[\033[49;32m\]"
+fi
+
+PS1="${ENV_COLOR}[\$ENV_SALT]${NC} ${USER_COLOR}\u${NC}${GREEN}@\h ${YELLOW}\w ${BLUE}\D{ %F %T %Z }${YELLOW}\n\$${NC} "
+export PS1

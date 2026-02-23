@@ -1,0 +1,12 @@
+[Unit]
+Description=Symphony Boot Service Using Vault
+ConditionFileIsExecutable=/etc/rc.d/init.d/sym_boot_vault
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/etc/rc.d/init.d/sym_boot_vault
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,38 @@
+# ===================================================================================
+# - host_esd_run_dir           local directory on host for docker compose commands
+# - host_esd_build_dir         local directory on host for docker compose commands
+#
+# - host_esd_home_dir:         The ES Dashboard home directory. e.g, /opt/esd.
+# 
+# - host_nginx_log_dir:         The directory in the host machine, e.g., the docker-engine host machine, that is supposed
+#                               to be mapped to the container's /var/log/nginx dir, in order to make the nginx logs
+#                               accessible from the host machine.
+#
+# - host_esd_log_dir:           The directory in the host machine, e.g., the docker-engine host machine, that is supposed
+#                               to be mapped to the container's PWD dir, in order to make the logs for the service apps,
+#                               e.g., puller, collector and dashboard logs, accessible from the host machine.
+#
+#
+# - dashboard_app_version:      The dasboardapp version, e.g., 1.0-SNAPSHOT. This version is used to build the
+#                               artifactory URL to download the artifacts.
+#
+# - dashboard_app_build:        The Jenkins build number related to the artifacts. This build is used to construct the
+#                               artifactory URL to download the jar artifacts.
+#
+# ===================================================================================
+{% from 'common/env_vars.sls' import pod_config, pod_defaults,env %}
+
+{% set env                        = env %}
+
+# host docker compose run directory
+{% set host_esd_build_dir          = salt['pillar.get'](pod_config + ':host_esd_biuld_dir') or '/tmp/esd_build' %}
+{% set host_esd_run_dir            = salt['pillar.get'](pod_config + ':host_esd_run_dir')   or '/tmp/esd_run' %}
+
+# host container directories
+{% set host_esd_log_dir             = salt['pillar.get'](pod_config + ':host_esd_log_dir')   or '/var/log/esd' %}
+{% set host_nginx_log_dir           = salt['pillar.get'](pod_config + ':host_nginx_log_dir') or '/var/log/esd' %}
+{% set host_esd_home_dir            = salt['pillar.get'](pod_config + ':host_esd_home_dir')  or '/opt/esd' %}
+
+{% set dashboard_app_version        = salt['pillar.get']('dashboard_app_version') %}
+{% set dashboard_app_build          = salt['pillar.get']('dashboard_app_build') %}
+{% set dashboard_app_version_full   = '{}-{}'.format(dashboard_app_version, dashboard_app_build) %}

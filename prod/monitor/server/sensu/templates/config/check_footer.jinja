@@ -1,0 +1,26 @@
+{% from 'common/env_vars.sls' import env -%}
+{# write standard parts of the sensu check - subscribers, interval, handlers -#}
+{%  macro write(check) -%}
+    {%if 'team' in check -%}
+        "team": "{{ check.team }}",
+    {% else -%}
+        "team": "operations",
+    {% endif -%}
+  {%if 'groups' in check -%}
+    "subscribers": [ "{{ check.groups|join('", "') }}" ],
+  {% else -%}
+    "subscribers": [ "{{  check.category }}" ],
+  {% endif -%}
+  {% if (env == 'uat' or env == 'prod' or env == 'stage') and ('handler_type' in check) -%}
+    "handlers": [ "{{ check.handler_type }}"{%if 'remediations' in check -%}, "remediator"{% endif -%} ],
+  {% else -%}
+    {% if env == 'dev' or env == 'hyperdrive' or env == 'deathstar' -%}
+      "handlers": [ "handler-logger"{%if 'remediations' in check -%}, "remediator"{% endif -%} ],
+    {%  else -%}
+      "handlers": [ "handler-pagerduty"{%if 'remediations' in check -%}, "remediator"{% endif -%} ],
+    {% endif -%}
+  {% endif -%}
+    "interval": {{ check.interval }},
+    "high_flap_threshold": 40,
+    "low_flap_threshold": 20
+{% endmacro -%}

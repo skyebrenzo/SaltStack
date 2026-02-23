@@ -1,0 +1,9 @@
+{% for zk in zk_list -%}
+{% if 'plm' in zk.split('-') -%}
+{% set zk_id = salt['grains.get']('zk_id') -%}
+{% set server = 'server' + '.' + zk_id|string -%}
+{% else -%}
+{% set server = 'server' + '.' + zk[-1] -%}
+{% endif -%}
+{{ server }}={{ zk }}.{{ domain }}:{{ zk_ports }}
+{% endfor -%}

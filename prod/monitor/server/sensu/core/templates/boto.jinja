@@ -1,0 +1,20 @@
+{% from 'common/env_vars.sls' import old_pod,pod_name,pod_config,client_short -%}
+
+{% set aws_access_key =
+          salt['pillar.get'](pod_config + ':access_keys:' + pod_name + '-infra-tools' + ':access_key') %}
+{% if not aws_access_key %}
+{% set aws_access_key =
+          salt['pillar.get'](pod_config + ':access_keys:' + client_short + '-infra-tools' + ':access_key') %}
+{% endif %}
+
+{% set aws_secret_access_key =
+          salt['pillar.get'](pod_config + ':access_keys:' + pod_name + '-infra-tools' + ':secret_access_key') %}
+{% if not aws_secret_access_key %}
+{% set aws_secret_access_key =
+          salt['pillar.get'](pod_config + ':access_keys:' + client_short + '-infra-tools' + ':secret_access_key') %}
+{% endif %}
+
+[profile {{ old_pod }}-infra-tools]
+aws_access_key_id={{ aws_access_key }}
+aws_secret_access_key={{ aws_secret_access_key }}
+

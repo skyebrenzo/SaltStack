@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hazelcast xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://www.hazelcast.com/schema/config
+                               https://www.hazelcast.com/schema/config/hazelcast-config-3.6.xsd"
+           xmlns="http://www.hazelcast.com/schema/config">
+
+    <properties>
+        <!-- Timeout to wait for a response when a remote call is sent, in milliseconds. -->
+        <property name="hazelcast.operation.call.timeout.millis">15000</property>
+
+        <!-- Maximum timeout of heartbeat in seconds for a node to assume it is dead. -->
+        <property name="hazelcast.max.no.heartbeat.seconds">10</property>
+
+        <!-- Time after which the node assumes the client is dead and closes its connections to the client. -->
+        <property name="hazelcast.client.max.no.heartbeat.seconds">10</property>
+
+        <!--Settings for Hazelcast Ping Failure Detector support -->
+        <property name="hazelcast.icmp.enabled">true</property>
+        <property name="hazelcast.icmp.parallel.mode">true</property>
+        <property name="hazelcast.icmp.timeout">1000</property>
+        <property name="hazelcast.icmp.max.attempts">3</property>
+        <property name="hazelcast.icmp.interval">1000</property>
+        <property name="hazelcast.icmp.ttl">0</property>
+        
+    </properties>
+
+</hazelcast>

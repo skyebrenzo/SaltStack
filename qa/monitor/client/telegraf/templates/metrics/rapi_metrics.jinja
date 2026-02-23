@@ -1,0 +1,26 @@
+{#  Enable rapi metrics -#}
+
+{% macro metrics() -%}
+  {% set metric_root = "metrics:name=" -%}
+  {% set rapi_all_metrics = [ "jersey-server.ThreadUtilization", "jersey-server.Threads", "jersey-server.busyThreads", "jersey-server.maxThreads",
+                              "jersey-server.queueSize", "jersey-server.rejectedCount", "jersey-server.rejectedRatio", "spring-async.ThreadUtilization",
+                              "spring-async.Threads", "spring-async.busyThreads", "spring-async.maxThreads", "spring-async.queueSize",
+                              "spring-async.rejectedCount", "spring-async.rejectedRatio", "jersey-server.maxFileDesc", "jersey-server.openFileDesc",
+                              "LDAPConnectionPool.DEFAULT.available", "LDAPConnectionPool.DEFAULT.failed", "LDAPConnectionPool.DEFAULT.max",
+                              "es.client.esClientManager.HttpClientUtilization", "es.client.esClientManager.Threads", "es.client.esClientManager.busyThreads",
+                              "es.client.esClientManager.maxThreads", "es.client.esClientManager.pending", "DirectoryApi.UserProfiles.search.rest",
+                              "UserProfiles.search.execute.maxrow.3", "DirectoryApi.UserProfiles.get", "DirectoryApi.userConnections.get.ldap",
+                              "DirectoryApi.userConnections.get.one.ldap", "DirectoryApi.authorize.actor" ]
+  -%}
+
+  {% set rapi_metrics = [] %}
+  {%  for rapi_mbean in rapi_all_metrics -%}
+            {%  set fake = rapi_metrics.append({ "mbean": metric_root + rapi_mbean, "name":'' , "label":  rapi_mbean }) -%}
+  {%  endfor -%}
+
+   {% import "monitor/client/telegraf/templates/base/metrics_body.jinja" as builder -%}
+   {{ builder.build_conf(rapi_metrics, 'rapi') }}
+
+{% endmacro -%}
+
+{#  #}

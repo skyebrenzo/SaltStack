@@ -1,0 +1,37 @@
+#-------------------------------------------------------------------------------
+# Solr Server Group
+#-------------------------------------------------------------------------------
+
+{{ av1_profile_prefix }}_solr:
+  - {{ hostname_prefix }}-solr1:
+      grains:
+        solr_boot: True
+        solr_shard: shard1
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+  - {{ hostname_prefix }}-solr2:
+      grains:
+        solr_shard: shard2
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+
+{{ av2_profile_prefix }}_solr:
+  - {{ hostname_prefix }}-solr1-replica1:
+      grains:
+        solr_shard: shard1
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+  - {{ hostname_prefix }}-solr2-replica1:
+      grains:
+        solr_shard: shard2
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+

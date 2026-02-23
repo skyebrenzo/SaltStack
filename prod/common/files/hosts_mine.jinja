@@ -1,0 +1,43 @@
+#
+# hosts file from salt mine
+#
+
+{% set nnn = 'nnn' %}
+{% set mmm = salt['mine.get']('*', 'test.ping') %}
+{% set xxx = salt['mine.get']('*', 'network.ip_addrs') %}
+{% set yyy = salt['mine.get']('*', 'network.ip_addrs') %}
+{% set zzz = salt['mine.get']('*', 'test.ping') %}
+{% set dev12 = salt['mine.get']('pod:dev12', 'network.ip_addrs') %}
+
+nnn {{ nnn }}
+mmm {{ mmm }}
+xxx {{ xxx }}
+yyy {{ yyy }}
+zzz {{ zzz }}
+
+###################################################################
+{% for server, addrs in xxx.items() %}
+{{ server }} {{ addrs[0] }}:80 check
+{% endfor %}
+
+###################################################################
+# all servers ip in salt mine
+###################################################################
+{% for server, addrs in salt['mine.get']('*', 'network.ip_addrs').items() %}
+server {{ server }} {{ addrs[0] }}:80 check
+{% endfor %}
+
+###################################################################
+# only dev12 pod
+###################################################################
+{% for server, addrs in salt['mine.get']('pod:dev12', 'network.ip_addrs', 'grain').items() %}
+server {{ server }} {{ addrs[0] }}:80 check
+{% endfor %}
+
+###################################################################
+# hosts file for dev12 pod
+###################################################################
+{% for server, addrs in salt['mine.get']('pod:dev12', 'network.ip_addrs', 'grain').items() -%}
+ {{ addrs[0] }}   {{ server }}.symphony.com   {{ server }}
+{% endfor -%}
+

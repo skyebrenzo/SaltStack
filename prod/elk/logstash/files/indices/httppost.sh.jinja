@@ -1,0 +1,20 @@
+#!/bin/bash
+
+SENSUAPI="{{ ls_sensu_api.url }}"
+USERPASS="{{ ls_sensu_api.auth }}"
+CTHEADER="Content-Type: application/json"
+HTTPWORD="POST"
+
+function usage {
+    echo "ERROR: Usage $0 { clients | results } <json-text>"
+    exit 1
+}
+
+[ -z "$1" -o \( "$1" != "clients" -a "$1" != "results" \) ] && usage
+[ -z "$2" ] && usage
+
+ENDPOINT=$1
+JSONTEXT="$2"
+
+#curl -m 3 -s -u"$USERPASS" -X"$HTTPWORD" -H"$CTHEADER" -d"$JSONTEXT" $SENSUAPI/$ENDPOINT
+exit $?

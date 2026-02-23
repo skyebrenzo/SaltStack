@@ -1,0 +1,4 @@
+{% macro write(check) -%}
+    "{{ check.label }}": {
+      "command": "/etc/sensu/plugins/symphony/check-aggregated-healthchecks.py {%if 'excludes' in check -%} -e {% for e in check.excludes %}{{ e }}{% if not loop.last %},{% endif %}{% endfor %}{% endif %}{%if 'includes' in check -%} -i {% for i in check.includes %}{{ i }}{% if not loop.last %},{% endif %}{% endfor %}{% endif %} :::name:::.symphony.com"
+{% endmacro -%}

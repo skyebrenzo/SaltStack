@@ -1,0 +1,70 @@
+# paths
+path.data: "{{ data_dir }}"
+path.logs: "{{ log_dir }}"
+action.auto_create_index: {{ auto_create_index }}
+
+cluster:
+  name: "{{ clustername|upper() }}"
+
+{% if is_data_node -%}
+bootstrap.mlockall: true
+{% endif -%}
+
+{% if allinone and not allinone_ha -%}
+index.number_of_shards: 1
+index.number_of_replicas: 0
+{% endif -%}
+
+watcher.actions.email.service.account:
+     ses_account:
+         email_defaults:
+             from: michael.milan@symphony.com
+         smtp:
+             auth: true
+             starttls.enable: true
+             starttls.required: true
+             host: email-smtp.us-east-1.amazonaws.com
+             port: 587
+             user: "AKIAI555UUP6XCWPLEWA"
+             password: "AjaH8wxUIT67DhCHPtCE6o9EL3NHH+TDv6ptFZoU6vcF"
+
+node:
+  machine: "{{ hostname }}"
+  name: "{{ hostname }}"
+  master: {{ is_master|lower() }}
+  data: {{ is_data_node|lower() }}
+  rack_id: {{ rack_id }}
+
+
+{% if is_master -%}
+cluster.routing.allocation.awareness.attributes: rack_id, machine
+{% endif -%}
+
+{% if directory_elasticsearch -%}
+index.cache.filter.expire: 10m
+index.cache.filter.size: 30%
+{% endif -%}
+
+{% if not is_vm -%}
+{% if cloud_provider == 'gce' -%}
+discovery.zen.ping.unicast.hosts: {{ elastics | json_encode_list }}
+
+{% else -%}
+cloud:
+  protocol: https
+  aws:
+    {% if aws_access_key -%}
+    access_key: "{{ aws_access_key }}"
+    secret_key: "{{ aws_secret_key }}"
+    {% endif -%}
+    region: {{ region }}
+    ec2.endpoint: ec2.{{ region }}.amazonaws.com
+    s3.endpoint: s3.{{ region }}.amazonaws.com
+
+discovery:
+  type: ec2
+  {% if allinone_ha -%}
+    ec2.tag.elk: {{ ec2tagname }}
+  {% endif -%}
+{% endif -%}
+{% endif -%}

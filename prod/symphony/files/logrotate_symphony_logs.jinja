@@ -1,0 +1,18 @@
+
+{{ tomcat_logs_dir }}/*.log {
+    # stop writing
+    copytruncate
+
+    # move daily
+    daily
+
+    # keep 5 old files
+    rotate 5
+
+    # zip
+    compress
+
+    # rotate on size
+    size 5M
+}
+

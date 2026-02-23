@@ -1,0 +1,47 @@
+filter {
+  if "zookeeper.log" == [source] {
+    grok {
+      match => ["message" , "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}(\[(?:%{GREEDYDATA:zkid}\])) - %{LOGLEVEL:loglevel}%{SPACE}\[%{GREEDYDATA:class}\] - %{GREEDYDATA:logmsg}" ]
+    }
+    date{
+      match => ["timestamp","yyyy-MM-dd HH:mm:ss,SSS" ]
+    }
+    if ([logmsg] =~ /LEADING - LEADER ELECTION TOOK \d+/)  {
+        # leader election time
+        # this will give us:
+        # leading => xxx
+        kv {
+            prefix => "zk_"
+            source => "logmsg"
+            value_split => " - LEADER ELECTION TOOK - "
+        }
+    }
+  }
+}
+output {
+  if "zookeeper.log" == [source] {
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "zookeeper-%{+YYYY.MM.dd}"
+    }
+    if [zk_LEADING] {
+        influxdb {
+            data_points => {
+                "leader_election_took" => "%{zk_LEADING}"
+                "host" => "%{host}"
+                "pod_name" => "%{pod_name}"
+            }
+            host => "{{ host }}"
+            port => "{{ port }}"
+            db => "{{ db }}"
+            exclude_fields => ["@version", "type"]
+            send_as_tags => ["host", "pod_name"]
+            measurement => "Distributed.Zookeeper"
+            retention_policy => "autogen"
+        }
+    }
+  }
+}

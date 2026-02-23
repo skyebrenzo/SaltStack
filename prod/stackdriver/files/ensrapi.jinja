@@ -1,0 +1,27 @@
+<source>
+  @type tail
+  format none
+  path /data/markit-directory-api/logs/access-%Y_%m_%d.log
+  pos_file /var/lib/google-fluentd/pos/ensrapi-access.pos
+  read_from_head true
+  tag "{{ pod_name }}_ensrapi-access-%Y_%m_%d.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/markit-directory-api/logs/gc.log
+  pos_file /var/lib/google-fluentd/pos/ensrapi-gc.pos
+  read_from_head true
+  tag "{{ pod_name }}_ensrapi-gc.log"
+</source>
+
+
+<source>
+  @type tail
+  format none
+  path /data/markit-directory-api/logs/directory-api-all.log
+  pos_file /var/lib/google-fluentd/pos/ensrapi-directory-api-all.pos
+  read_from_head true
+  tag "{{ pod_name }}_ensrapi-directory-api-all.log"
+</source>

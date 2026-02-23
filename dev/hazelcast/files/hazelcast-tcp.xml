@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hazelcast xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://www.hazelcast.com/schema/config
+                               http://www.hazelcast.com/schema/config/hazelcast-config-3.6.xsd"
+           xmlns="http://www.hazelcast.com/schema/config">
+
+    <import resource="hazelcast-map-config.xml"/>
+    <import resource="hazelcast-server-config.xml"/>
+
+    <network>
+        <port auto-increment="true" port-count="100">5701</port>
+        <join>
+            <multicast enabled="false">
+            </multicast>
+            <tcp-ip enabled="true">
+                <member-list>
+                    {%- for i in hazelcasts %}
+                    <member>{{ i }}</member>
+                    {%- endfor %}
+                </member-list>
+            </tcp-ip>
+            <aws enabled="false">
+            </aws>
+        </join>
+
+    </network>
+
+</hazelcast>

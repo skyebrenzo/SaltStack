@@ -1,0 +1,14 @@
+[Unit]
+Description=Mongo DB - Symphony Build
+After=network.target
+
+[Service]
+User=mongod
+Group=mongod
+SyslogIdentifier=mongod
+LimitNOFILE=65535
+ExecStart=/opt/mongo/bin/mongod -f /data/mongo/config/mongod.conf
+
+[Install]
+WantedBy=multi-user.target
+

@@ -1,0 +1,38 @@
+# Variables used by the perfdashboard state.
+#
+# Required pillars:
+#
+# - perfdash_tarball: The .tar.gz filename related to the artifact that is
+#                     going to be deployed, from the following artifactory
+#                     base repo:
+#                     https://repo.symphony.com/artifactory/es-tools-local
+#
+# - mysql_cnx_string: The string representing the mysql connection string
+#                     to be used by python. E.g.:
+#                     "mysql://username:password@host"
+#
+#
+# Authors: add your name below.
+#
+# - Francisco Portillo <fportillo@daitangroup.com>
+#
+#
+
+
+# perfuser definitions
+{% set perfuser_fullname = "User for the Performance Dashboard process"%}
+{% set perfuser_home = "/home/perfuser" %}
+{% set perfuser = "perfuser" %}
+{% set perfuser_group = "perfuser" %}
+
+# deploy.sls - tarball explosion and management
+{% set perfdash_tarball = salt['pillar.get']('perfdash_tarball') %}
+{% set perfdash_version = perfdash_tarball.split('-')[1] %}
+{% set perfdash_repo = salt['pillar.get']('perfdash_repo') %}
+{% set destination_file = "/".join([perfuser_home, perfdash_tarball]) %}
+{% set perfdashboard_current_link = perfuser_home + "/current" %}
+{% set perfdash_dir = "/".join([perfuser_home, perfdash_tarball.replace(".tar.gz", "")]) %}
+{% set dashboard_subdir = "/".join([perfdash_dir, "dashboard"]) %}
+
+# mysql connection string
+{% set mysql_cnx_string = salt['pillar.get']('mysql_cnx_string') %}

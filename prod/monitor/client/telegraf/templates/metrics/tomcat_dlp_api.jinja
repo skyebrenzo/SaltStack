@@ -1,0 +1,26 @@
+{% macro dlp_api() -%}
+
+ {% set mbean_root = "metrics:name=" %}
+
+  {% set mbean_meter_metrics = ["DLPVIOLATIONSERVICE_GETDLPVIOLATIONS_SUCCESS", "DLPVIOLATIONSERVICE_GETDLPVIOLATIONS_ERROR", "DLPVIOLATIONSERVICE_GETDLPVIOLATIONS",
+  "INFOSTORAGECONSUMERCALLBACK.MESSAGE_ARRIVED","INFOSTORAGECONSUMERCALLBACK.SUCCESS", "INFOSTORAGECONSUMERCALLBACK.MESSAGE_ARRIVED.ERROR",
+  "VIOLATIONSTORAGECONSUMERCALLBACK.MESSAGE_ARRIVED","VIOLATIONSTORAGECONSUMERCALLBACK.MESSAGE_ARRIVED.ERROR","VIOLATIONSTORAGECONSUMERCALLBACK.SUCCESS"] %}
+
+ {% set mbean_gauge_metrics = ["JVM_THREADS_COUNT", "METASPACE_TOTAL_SIZE_BYTES", "COMPRESSED_CLASS_TOTAL_SIZE_BYTES", "CODE_CACHE_TOTAL_SIZE_BYTES",
+ "HEAP_MEMORY_TOTAL_SIZE_BYTES", "EDEN_SPACE_TOTAL_SIZE_BYTES", "SURVIVOR_SPACE_TOTAL_SIZE_BYTES", "OLD_GEN_TOTAL_SIZE_BYTES", "GARBAGE_COLLECTOR_TIME_MS"] %}
+
+ {% import "monitor/client/telegraf/templates/metrics/metrics_attributes.jinja" as builder -%}
+
+     {% for mbean_meter_metric in mbean_meter_metrics -%}
+        {% set mbean_name = mbean_root + mbean_meter_metric -%}
+        {% set attr_names_meter = ["Count","MeanRate","RateUnit","OneMinuteRate","FiveMinuteRate","FifteenMinuteRate"] -%}
+       {{ builder.build_conf(mbean_meter_metric, mbean_name, attr_names_meter ) }}
+     {% endfor -%}
+
+       {% for mbean_gauge_metric in mbean_gauge_metrics -%}
+          {% set mbean_name = mbean_root + mbean_gauge_metric -%}
+          {% set attr_names_time = ["Value"] -%}
+         {{ builder.build_conf(mbean_gauge_metric, mbean_name, attr_names_time ) }}
+       {% endfor -%}
+
+{% endmacro %}

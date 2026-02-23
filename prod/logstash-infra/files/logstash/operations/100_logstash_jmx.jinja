@@ -1,0 +1,34 @@
+input {
+    jmx {
+        path => "{{ mbean_config_path }}"
+        # 10 seconds
+        polling_frequency => {{ polling_frequency }}
+        type => "metrics"
+        nb_thread => {{ number_of_workers }}
+    }
+}
+filter {
+    if [type] == "metrics" {
+        kv {
+            # parse metric_path
+            source => "metric_path"
+            field_split => ";"
+            allow_duplicate_values => false
+        }
+        mutate {
+            remove_field => [ "path", "metric_path" ]
+            rename => { "_.measurement" => "source" }
+        }
+        if [metric_value_string] {
+            # we want to keep some string from Hadoop/Hbase and Symphony.BE
+            if "Hadoop" in [source] or "HBase" in [source] or "BE" in [source] {
+            } else {
+                drop {}
+            }
+        }
+        if [topic] == "__consumer_offsets" {
+            # for now we don't care about the __consumer_offsets
+            drop {}
+        }
+    }
+}

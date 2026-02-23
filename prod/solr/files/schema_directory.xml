@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<schema name="people_alias" version="1.5">
+    <!--
+         =================================================
+         == types
+     =================================================
+    -->
+
+    <types>
+        <fieldType name="string" class="solr.StrField" sortMissingLast="true" />
+        <fieldType name="boolean" class="solr.BoolField" sortMissingLast="true"/>
+        <fieldType name="long" class="solr.TrieLongField" precisionStep="0" positionIncrementGap="0"/>
+
+        <!-- A general text field that has reasonable, generic
+             cross-language defaults: it tokenizes with StandardTokenizer,
+         removes stop words from case-insensitive "stopwords.txt"
+         (empty by default), and down cases.  At query time only, it
+         also applies synonyms. -->
+        <fieldType name="text_general" class="solr.TextField" positionIncrementGap="100">
+            <analyzer type="index">
+                <tokenizer class="solr.StandardTokenizerFactory"/>
+                <filter class="solr.StopFilterFactory" ignoreCase="true" words="stopwords.txt" enablePositionIncrements="true" />
+                <!-- in this example, we will only use synonyms at query time
+                <filter class="solr.SynonymFilterFactory" synonyms="index_synonyms.txt" ignoreCase="true" expand="false"/>
+                -->
+                <filter class="solr.LowerCaseFilterFactory"/>
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.StandardTokenizerFactory"/>
+                <filter class="solr.StopFilterFactory" ignoreCase="true" words="stopwords.txt" enablePositionIncrements="true" />
+                <filter class="solr.SynonymFilterFactory" synonyms="synonyms.txt" ignoreCase="true" expand="true"/>
+                <filter class="solr.LowerCaseFilterFactory"/>
+            </analyzer>
+        </fieldType>
+
+        <fieldType name="name_wild_card_type" class="solr.TextField"  positionIncrementGap="100">
+            <analyzer type="index">
+                <tokenizer class="solr.KeywordTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory" />
+                <filter class="solr.PatternReplaceFilterFactory" pattern="(\s+)" replacement="" replace="all" />
+                <filter class="solr.ReversedWildcardFilterFactory" />
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.KeywordTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory" />
+                <filter class="solr.PatternReplaceFilterFactory" pattern="(\s+)" replacement="" replace="all" />
+            </analyzer>
+        </fieldType>
+
+
+        <fieldType name="name_type" class="solr.TextField"  positionIncrementGap="100">
+            <analyzer>
+                <tokenizer class="solr.StandardTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory" />
+            </analyzer>
+        </fieldType>
+
+        <fieldType name="wild_card_type" class="solr.TextField"  positionIncrementGap="100">
+            <analyzer type="index">
+                <tokenizer class="solr.KeywordTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory" />
+                <filter class="solr.PatternReplaceFilterFactory" pattern="(\s+)" replacement="" replace="all" />
+                <filter class="solr.ReversedWildcardFilterFactory" />
+            </analyzer>
+            <analyzer type="query">
+                <tokenizer class="solr.KeywordTokenizerFactory"/>
+                <filter class="solr.LowerCaseFilterFactory" />
+                <filter class="solr.PatternReplaceFilterFactory" pattern="(\s+)" replacement="" replace="all" />
+            </analyzer>
+        </fieldType>
+
+
+    </types>
+
+    <fields>
+        <!--  indexed fields -->
+        <!-- solr document key -->
+        <field name="uuid" type="string" indexed="true" stored="true" required="true"  multiValued="false"/>
+        <field name="type" type="string" indexed="true" stored="true" required="true"  multiValued="false"/>
+
+        <!--  alias and connection strength fields -->
+        <field name="sendingUserId" type="string" indexed="true" stored="true" required="false"  multiValued="false"/>
+        <field name="connectionStrength" type="long" indexed="true" stored="true" required="false" multiValued="false"/>
+        <field name="alias" type="name_type"  indexed="true" stored="true" required="false" multiValued="false"/>
+        <field name="alias_s" type="name_wild_card_type"  indexed="true" stored="true" required="false" multiValued="true"/>
+
+        <!-- distribution list fields -->
+        <field name="dlName" type="name_type"  indexed="true" stored="true" required="false" multiValued="false"/>
+        <field name="dlName_s" type="name_wild_card_type"  indexed="true" stored="true" required="false" multiValued="false"/>
+        <field name="dlMemberCount" type="long"  indexed="true" stored="true" required="false" multiValued="false"/>
+        <field name="dlMemberIds" type="string"  indexed="true" stored="true" required="false" multiValued="true"/>
+
+        <!-- person fields -->
+        <field name="userId" type="string" indexed="true" stored="true" required="false"  multiValued="false"/>
+        <field name="userType" type="string" indexed="true" stored="true" required="false"  multiValued="false"/>
+        <field name="active" type="boolean" indexed="true" stored="true" required="false" multiValued="false"/>
+
+        <field name="imageUrl" type="string" indexed="false" stored="true" required="false" multiValued="false"/>
+        <field name="imageUrlSmall" type="string" indexed="false" stored="true" required="false" multiValued="false"/>
+
+        <field name="prettyName" type="name_type"  indexed="true" stored="true" required="false" multiValued="false"/>
+        <field name="prettyName_s" type="name_wild_card_type"  indexed="true" stored="false" required="false" multiValued="false"/>
+
+        <field name="screenName" type="name_type"  indexed="true" stored="true" required="false" multiValued="false"/>
+        <field name="screenName_s" type="wild_card_type"  indexed="true" stored="true" required="false" multiValued="false"/>
+
+        <field name="kerberos" type="name_type"  indexed="true" stored="true" required="false" multiValued="false"/>
+        <field name="kerberos_s" type="wild_card_type" indexed="true" stored="true" required="false" multiValued="false"/>
+
+        <field name="fullName" type="name_type"  indexed="true" stored="true" required="false" multiValued="false"/>
+        <field name="fullName_s" type="name_wild_card_type" indexed="true" stored="true" required="false"  multiValued="true"/>
+
+        <field name="division" type="name_type"  indexed="true" stored="true" required="false" multiValued="false"/>
+        <field name="division_s" type="name_wild_card_type"  indexed="true" stored="true" required="false" multiValued="true"/>
+
+        <field name="deptcode" type="name_type"  indexed="true" stored="true" required="false" multiValued="false"/>
+        <field name="deptcode_s" type="name_wild_card_type"  indexed="true" stored="true" required="false" multiValued="true"/>
+
+        <field name="departmentName" type="name_type"  indexed="true" stored="true" required="false" multiValued="false"/>
+        <field name="departmentName_s" type="name_wild_card_type"  indexed="true" stored="true" required="false" multiValued="true"/>
+
+        <field name="location" type="text_general"  indexed="true" stored="true" required="false" multiValued="false"/>
+        <field name="title" type="text_general"  indexed="true" stored="true" required="false" multiValued="false"/>
+
+        <field name="followingCount" type="string" indexed="true" stored="true" required="false" multiValued="false" />
+        <field name="followerCount" type="string"  indexed="true" stored="true" required="false" multiValued="false"/>
+
+        <!--  stored, but not indexed fields -->
+
+        <field name="email" type="string"  indexed="true" stored="true" required="false" multiValued="false"/>
+        <field name="picOptOut" type="string"  indexed="false" stored="true" required="false" multiValued="false"/>
+
+        <field name="followingUserId" type="string"  indexed="false" stored="true" required="false" multiValued="true"/>
+        <field name="followingUserType" type="string"  indexed="false" stored="true" required="false" multiValued="true"/>
+
+        <field name="followerUserId" type="string"  indexed="false" stored="true" required="false" multiValued="true"/>
+        <field name="followerUserType" type="string"  indexed="false" stored="true" required="false" multiValued="true"/>
+
+        <field name="currentThreadId" type="string"  indexed="false" stored="true" required="false" multiValued="false"/>
+
+        <!-- catchall field, containing all other searchable text fields (implemented
+          via copyField further on in this schema  -->
+        <field name="text" type="text_general" indexed="true" stored="false" required="false" multiValued="true"/>
+
+        <field name="_version_" type="long" indexed="true" stored="true"/>
+
+    </fields>
+
+    <uniqueKey>uuid</uniqueKey>
+
+    <copyField source="fullName" dest="fullName_s"/>
+    <copyField source="alias" dest="alias_s"/>
+    <copyField source="dlName" dest="dlName_s"/>
+    <copyField source="departmentName" dest="departmentName_s"/>
+    <copyField source="deptcode" dest="deptcode_s"/>
+    <copyField source="kerberos" dest="kerberos_s"/>
+    <copyField source="prettyName" dest="prettyName_s"/>
+    <copyField source="screenName" dest="screenName_s"/>
+    <copyField source="division" dest="division_s"/>
+
+    <copyField source="*" dest="text" />
+
+</schema>

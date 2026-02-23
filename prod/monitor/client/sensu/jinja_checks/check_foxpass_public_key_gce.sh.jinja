@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+## api call to foxpass to retrieve the public key.
+## add secret (foxpass_api_key pillar)
+
+sleep $[ ( $RANDOM % 3600 )  + 1 ]s
+
+user="foxpass.monitoring"
+secret="{{ foxpass_api_key }}"
+hostname=`hostname`
+data=`curl -s -q -m 5 -f -H "Authorization: Token ${secret}" "https://foxpass.symphony.com/api/sshkeys/?user=${user}&hostname=${hostname}" 2>/dev/null`
+
+if [ -z "$data" ];
+then
+    echo "foxpass public key for foxpass.monitoring not retrieved successfully"
+    exit 1
+else
+    echo "foxpass public key for foxpass.monitoring retrieved successfully"
+    exit 0
+fi
+
+exit $?

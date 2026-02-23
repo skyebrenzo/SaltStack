@@ -1,0 +1,78 @@
+{% from 'monitor/client/telegraf/templates/inc.sls' import monitoring_host, influx_host, influxdb_port, influxdb_username, influxdb_password,component_node_type -%}
+{% from 'common/env_vars.sls' import env -%}
+# Base Google-fluentd configuration
+
+# All the input log streams are read from component wise files located under config.d
+@include config.d/*.conf
+{#
+<filter {{ pod_name }}**>
+  @type record_transformer
+  enable_ruby
+  <record>
+    timestamp ${time.strftime('%Y-%m-%dT%H:%M:%S%z')}
+    customer {{ pod_name }}
+    # Context needs explicit exception's raised and raised by code instrumentation
+    context '{ "reportLocation" : { "filePath" : "${tag}", "lineNumber": "1", "functionName" : "${tag}" } }'
+    serviceContext '{ "service" : "{{ pod_name }}", "version" : "${tag}" }'
+    severity ${if record["message"] =~ /ERROR/ then "ERROR" elsif record["message"] =~ /WARN/ then "WARNING" elsif record["message"] =~ /DEBUG/ then "DEBUG" else "INFO" end}
+    tag ${tag}
+  </record>
+</filter>
+
+# Multi-line logs are concatenated based on timestamp.
+<filter {{ pod_name }}**>
+  @type concat
+  key record["message"]
+  multiline_start_regexp /^\d{4}-\d{1,2}-\d{1,2}/
+</filter>
+
+# Do not collect fluentd's own logs to avoid infinite loops.
+<match fluent.**>
+  @type null
+</match>
+#}
+# Push metrics to influxdb
+
+<match sym**>
+  @type influxdb
+  host {{ influx_host  }}
+  port {{ influxdb_port }}
+  dbname fluentd
+  user {{ influxdb_username }}
+  password {{ influxdb_password }}
+  use_ssl true
+  time_precision s
+  tag_keys ["group","client","instanceCount","ptype","logicalRegion","env","region","node_type","hostname","type","component","principal","SFE.NETWORK_REQUEST.url"]
+  buffer_type memory
+  buffer_chunk_limit 128m
+  buffer_queue_limit 64
+  flush_interval 60s
+  disable_retry_limit false
+  retry_limit 2
+  retry_wait 1s
+  max_retry_wait 2s
+</match>
+
+{#
+# Configure all sources to output to Google Cloud Logging
+<match **>
+  @type google_cloud
+  # Set the chunk limit conservatively to avoid exceeding the limit
+  # of 5MB per write request.
+  # Clustered POD need larger buffer for initial catchup of logs.
+  buffer_chunk_limit 5M
+  buffer_type file
+  buffer_path /data/google-fluentd/buffer
+  buffer_queue_full_action block
+  flush_interval 2s
+  # Never wait longer than 5 minutes between retries.
+  max_retry_wait 300
+  # Disable the limit on the number of retries (retry forever).
+  disable_retry_limit
+  # Use multiple threads for processing.
+  num_threads 8
+  {% if cloud_provider == 'aws' -%}
+  vm_id {{ host }}
+  {% endif -%}
+</match>
+#}

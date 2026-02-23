@@ -1,0 +1,117 @@
+var systemdefaultValue = true;
+var defaultValue = true;
+var isDefaultValueEditable = true;
+var disabledForPod = false;
+var visible = true;
+var UserdefaultValue = true;
+
+function updateWebRtcSettings() {
+    db.companyconfiguration.update({
+        configurationType: "webRtcSettings"
+    }, {
+        $set: {
+            config: {
+                jitsiSettings: {
+                    hosts: {
+                        domain: 'https://qa.collaboration.symphony.com/http-bind'
+                    },
+                    desktopSharingChromeMinExtVersion: '0.0.7',
+                    desktopSharingChromeExtId: 'ilmapokeijnjifeigijndajbmflikijg',
+                    desktopSharingChromeSources: [ 'screen', 'window', 'tab' ],
+                    clientNode: 'https://symphony.com',
+                    signalingAppId: '{{ webrtc_signaling_appid or 'rtc-signaling-qa' }}',
+                    keyStoreName: '{{ webrtc_keystore_name or '/data/tomcat/certs/webrtc.keystore' }}',
+                    keyStorePassword: '{{ webrtc_keystore_password or '' }}'
+                },
+                featureSettings: {
+                    auditTrail: false,
+                    contentExport: true,
+                    largeMeetings: false,
+                    organizerLess: false,
+                    maxParticipants: 100.0,
+                    maxParticipantsForLargeMeetings: 250.0
+                },
+                recordingSettings: {
+                    enabled: false,
+                    baseUrl: "",
+                    pathname: ""
+                }
+            }
+        }
+    }, {
+        multi: true
+    });
+}
+
+
+db.getCollection("companyconfiguration").update(
+    {configurationType: "podInfo"},
+    {$set: {
+        "config.featureRtcAudio" : true,
+        "config.featureRtcVideo" : true,
+        "config.featureRtcScreenSharing" : true,
+        "config.defaultMeetingViewMode" : "EMBEDDED",
+        "config.featureRtcSwitchMeetingViewModeAvailable" : true
+        }
+    }
+);
+
+db.users.update(
+    {"entitlement.name": {$ne: "canUseAudio"}},
+    {$push: {entitlement: {name: "canUseInternalAudio", value: defaultValue}}},
+    {multi: true}
+);
+db.users.update(
+    {"entitlement.name": {$ne: "canUseVideo"}},
+    {$push: {entitlement: {name: "canUseInternalVideo", value: defaultValue}}},
+    {multi: true}
+);
+db.users.update(
+    {"entitlement.name": {$ne: "canProjectScreenShare"}},
+    {$push: {entitlement: {name: "canProjectInternalScreenShare", value: defaultValue}}},
+    {multi: true}
+);
+db.users.update(
+    {"entitlement.name": {$ne: "canViewScreenShare"}},
+    {$push: {entitlement: {name: "canViewInternalScreenShare", value: defaultValue}}},
+    {multi: true}
+);
+
+function createUserLevelEntitlement(entitlementName, displayName, description, defaultValue, isDefaultValueEditable, visible, disabledForPod) {
+    // Update entitlement collection
+    db.entitlement.update(
+        {name: entitlementName},
+        {$set: {
+            "friendlyName": displayName,
+            "friendlyDescription": description,
+            "systemDefault": defaultValue,
+            "default.value": defaultValue,
+            "default.editable": isDefaultValueEditable,
+            "master.isSet": disabledForPod,
+            "master.value": !disabledForPod,
+            "visible": visible
+        }},
+        {upsert: true}
+    );
+}
+
+try {
+      updateWebRtcSettings();
+      // Audio and Video
+      createUserLevelEntitlement("canUseInternalAudio", "Can use Audio in internal Meetings", "If enabled, user can speak with and listen to other users in internal Meetings.",
+          defaultValue, isDefaultValueEditable, visible, disabledForPod);
+      createUserLevelEntitlement("canUseInternalVideo", "Can use Video in internal Meetings", "If enabled, user can show and watch other users in internal Meetings.",
+          defaultValue, isDefaultValueEditable, visible, disabledForPod);
+      // Screenshare
+      createUserLevelEntitlement("canProjectInternalScreenShare", "Can Share Screens in internal Meetings", "If enabled, user can share screens with others in internal Meetings.",
+          defaultValue, isDefaultValueEditable, visible, disabledForPod);
+      createUserLevelEntitlement("canViewInternalScreenShare", "Can view Shared Screens in internal Meetings", "If enabled, user can view other users' shared screens in internal Meetings.",
+          defaultValue, isDefaultValueEditable, visible, disabledForPod);
+      printjson({
+            response: true,
+            msg: "'webRtc enabled",
+            data: null
+      });
+} catch (e) {
+    print("Update error ", e);
+}

@@ -1,0 +1,70 @@
+#-------------------------------------------------------------------------------
+# (All-In-One) Server
+#-------------------------------------------------------------------------------
+
+{{ av1_profile_prefix }}_allinone_2xlarge:
+  - {{ hostname_prefix }}-all:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        allinone: True
+        allinone_ha: False
+        stype:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hmaster
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - sftp
+          - xpod
+        sroles:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hmaster
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - sftp
+          - xpod
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        pod_name: {{ pod_name }}
+        zk_boot: True
+        zk_id: 1
+        zookeepers:
+          - {{ hostname_prefix }}-all
+        mongo_boot: True
+        mongos:
+          - {{ hostname_prefix }}-all
+        mongo_replicas:
+          - {{ hostname_prefix }}-all
+        kafka_boot: True
+        kafka_broker_id: 0
+        solr_boot: True
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-all
+        hbase_boot: True
+        hslaves:
+          - {{ hostname_prefix }}-all
+        tomcat_shared_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        install_ib_remediation: True
+

@@ -1,0 +1,34 @@
+input {
+  file {
+    path => [ '/data/logstash/log/logstash-plain.log', '/data/curator/curator.log' ]
+    sincedb_path => '/data/logstash/sincedbs/logstash'
+    type => 'localstash'
+    exclude => "*.gz"
+    start_position => "beginning"
+    add_field => {
+        source => 'client-logstash'
+    }
+  }
+}
+
+filter {
+  if [type] == "localstash" {
+    grok {
+      patterns_dir => '/data/logstash/patterns'
+      match => ['message', '\{:timestamp=>"%{TIMESTAMP_ISO8601:timestamp}", :message=>"%{DATA:contents}", :level=>:%{LOGLEVEL:loglevel}\}' ]
+    }
+  }
+}
+
+output {
+  if [type] == "localstash" {
+    elasticsearch {
+      hosts => ['{{elastic_cloud_url}}']
+      index => "%{type}-collector-%{+xxxx.ww}"
+      manage_template => true
+      template_name => "logstash-slow"
+      template => "{{template_dir}}logstash-template.json"
+      template_overwrite => true
+    }
+  }
+}

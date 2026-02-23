@@ -1,0 +1,12 @@
+{% macro write(check) -%}
+    "{{ check.label }}": {
+    {% if check.name == 'ensemble_appHealthCheck_uri_v2' -%}
+        "command": "/etc/sensu/plugins/symphony/check-dir-healthcheck.py :::name:::.symphony.com"
+    {% elif  check.name == 'ensemble_backup' -%}
+        "command": "/etc/sensu/plugins/symphony/check-ensemble-backup.sh"
+    {% elif ( check.name == 'ensemble_rapi_check_process' or check.name == 'ensemble_ds_check_process') -%}
+        "command": "/etc/sensu/plugins/symphony/check-process.rb --pattern {{check.pattern}} --critical-over {{check.crit_over}} --critical-under {{check.crit_under}}"
+    {% elif ( check.name == 'ensemble_replicationlog' or check.name == 'ensemble_errorlog') -%}
+        "command": "sudo -u unboundid /etc/sensu/plugins/symphony/check-es-log.py {{ check.url }} '{{ check.severity }}'"
+    {% endif -%}
+{% endmacro -%}

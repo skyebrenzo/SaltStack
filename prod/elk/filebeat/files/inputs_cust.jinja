@@ -1,0 +1,22 @@
+{% for path_file,path in domain_paths %}
+- type: log
+  enabled: true
+  paths:
+    - {{ path }}
+  exclude_files: ['.gz$']
+  fields_under_root: true
+  fields:
+    type: {{path_file }}
+    pipeline: {{domain_id}}
+    pod_name: {{pod_name}}
+    env: {{ env }}
+    region: {{region}}
+    cloud_provider: {{ cloud_provider }}
+    pod_type: {{pod_type}}
+    pod_eid: {{ pod_eid }}
+  close_inactive: 5m
+  ignore_older: 24h
+{% if domain_paths['processors'] is defined %}
+  {{ domain_paths.processors | yaml(False)}}
+{% endif %}
+{% endfor %}

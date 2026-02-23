@@ -1,0 +1,12 @@
+[Service]
+ExecStart=/data/kibana/bin/kibana
+Restart=always
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=kibana4
+User=kibana
+Group=kibana
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

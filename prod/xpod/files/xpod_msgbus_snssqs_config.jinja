@@ -1,0 +1,22 @@
+{% from 'common/env_vars.sls' import pod_defaults %}
+{% set xpod_namespace = salt['pillar.get'](pod_defaults + ':xpod:namespace', 'xpod') %}
+{% set xpod_aws_access_key_id = salt['pillar.get'](pod_defaults + ':xpod:aws_access_key_id', '') %}
+{% set xpod_aws_region_name = salt['pillar.get'](pod_defaults + ':xpod:aws_region_name') %}
+{% set xpod_aws_secret_key = salt['pillar.get'](pod_defaults + ':xpod:aws_secret_key', '') %}
+{% set xpod_aws_encryption_key = salt['pillar.get'](pod_defaults + ':xpod:snssqs_encryption_key', '') %}
+{% set xpod_s3_bucket_name = salt['pillar.get'](pod_defaults + ':xpod:s3_bucket_name', '') %}
+{% set xpod_max_connections = salt['pillar.get'](pod_defaults + ':xpod:max_connections', '50') %}
+{
+    "xpod.managedrouter.meta.provider": "snssqs",
+    "xpod.managedrouter.meta.className": "com.symphony.messaging.impl.aws.snssqs.SNSSQSBroker",
+    "xpod.managedrouter.meta.namespace": "{{ xpod_namespace }}",
+    "xpod.managedrouter.snssqs.aws.accessKeyId": "{{ xpod_aws_access_key_id }}",
+    "xpod.managedrouter.snssqs.aws.region.name": "{{ xpod_aws_region_name }}",
+    "xpod.managedrouter.snssqs.aws.secretKey": "{{ xpod_aws_secret_key }}",
+    "xpod.managedrouter.snssqs.encryption.key": "{{ xpod_aws_encryption_key }}",
+    "xpod.managedrouter.snssqs.useEncryption": "true",
+    "xpod.managedrouter.snssqs.visibilityTimeout": 60,
+    "xpod.managedrouter.snssqs.s3LargeMessageBucketName": "{{ xpod_s3_bucket_name }}",
+    "xpod.managedrouter.snssqs.maxConnections": "{{ xpod_max_connections }}",
+    "infobarrier.store.type": "SINGLE"
+}

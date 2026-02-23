@@ -1,0 +1,12 @@
+[Unit]
+Description=Symphony Boot Service Using Salt
+ConditionFileIsExecutable=/etc/rc.d/init.d/sym_boot_salt
+After=salt-minion.service
+
+[Service]
+Type=oneshot
+ExecStart=/etc/rc.d/init.d/sym_boot_salt
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

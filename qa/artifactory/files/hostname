@@ -1,0 +1,2 @@
+{% from 'artifactory/files/vars.jinja' import fqdn with context %}
+{{ fqdn }}

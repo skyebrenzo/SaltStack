@@ -1,0 +1,11 @@
+[Unit]
+Description=DLP-API service
+
+[Service]
+User=dlp
+Group=dlp
+Type=simple
+ExecStart=/bin/bash {{ dlp_install_dir }}/startup.sh
+
+[Install]
+WantedBy=multi-user.target

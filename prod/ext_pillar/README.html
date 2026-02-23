@@ -1,0 +1,59 @@
+<h1>Installation of Salt to Consul and Vault</h1>
+
+ <h2>Install Prerequisites</h2>
+
+  <h3>Install Consul Python Dependencies</h3>
+      <pre>
+      pip install consul
+      </pre>
+
+  <h3>Install Saltstack from "develop" branch (with Vault support)</h3>
+      <pre>
+      ssh test-salt1           (or, target salt-master)
+      mkdir /data/git
+      cd /data/git
+      git clone git@github.com:saltstack/salt.git
+      git checkout develop
+      cp /srv/salt/prod/ext_pillar/sym_consul.py ./salt/pillar/sym_consul.py
+      cp /srv/salt/prod/ext_pillar/sym_vault.py ./salt/pillar/sym_vault.py
+      ./setup.py install
+      </pre>
+
+ <h2>Configure Salt Master</h2>
+
+  <h3>1) Add the Consul Profile Definition to /etc/salt/master</h2>
+
+      <pre>
+      # Consul
+      sym_consul_profile:
+        consul.host: consul-dev.symphony.com
+        consul.port: 8500
+      </pre>
+
+  <h3>2) Add the Vault Profile Definition to /etc/salt/master</h2>
+
+      <pre>
+      # Vault
+      sym_vault_profile:
+        vault.host: vault-dev.symphony.com
+        vault.port: 8200
+        vault.scheme: https
+        vault.token: <VAULT_ACCESS_TOKEN>
+      </pre>
+
+  <h3>3) Add the External Pillar Definition to /etc/salt/master</h2>
+
+      <pre>
+      # consul + vault
+      # order of precedence: last appearance takes precedence
+      ext_pillar:
+        - sym_consul: sym_consul_profile root=salt/pillar/%(env)s/%(config_vers)s/defaults
+        - sym_consul: sym_consul_profile root=salt/pillar/%(env)s/%(config_vers)s/pods/%(pod_name)s
+        - sym_vault: sym_vault_profile path=secret/pods/common
+        - sym_vault: sym_vault_profile path=secret/pods/%(pod_name)s/kv
+      </pre>
+
+   <h3>4) Restart Salt-master</h3>
+      <pre>
+       systemctl restart salt-master
+      </pre>

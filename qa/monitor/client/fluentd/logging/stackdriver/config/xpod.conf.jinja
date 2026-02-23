@@ -1,0 +1,17 @@
+<source>
+  @type tail
+  format none
+  path /data/xpod/audit.log
+  pos_file /var/lib/google-fluentd/pos/xpod-audit.pos
+  read_from_head true
+  tag "{{ pod_name }}_xpod-audit.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/xpod/symphony.log
+  pos_file /var/lib/google-fluentd/pos/xpod-symphony.pos
+  read_from_head true
+  tag "{{ pod_name }}_xpod-symphony.log"
+</source>

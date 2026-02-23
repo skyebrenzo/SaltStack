@@ -1,0 +1,33 @@
+{#  Enable hadoop region server metrics -#}
+
+{% macro metrics() -%}
+  {% set hbase_regionserver_all_metrics = {
+    "Hadoop:name=IPC,service=HBase,sub=IPC" : [ "authenticationFailures", "authenticationSuccesses", "numActiveHandler" , "numCallsInGeneralQueue", "numCallsInPriorityQueue", "numCallsInReplicationQueue", "numOpenConnections" ],
+    "Hadoop:name=RegionServer,service=HBase,sub=Server": [ "blockCacheExpressHitPercent", "blockCacheHitCount", "blockCacheMissCount", "compactionQueueLength", "flushQueueLength", "hlogFileCount", "mutationsWithoutWALCount", "percentFilesLocal", "readRequestCount", "regionCount", "slowAppendCount", "slowIncrementCount", "slowPutCount", "slowGetCount", "slowDeleteCount", "splitSuccessCounnt", "storeFileCount", "storeFileSize", "totalRequestCount", "updatesBlockedTime", "writeRequestCount" ],
+    "Hadoop:name=JvmMetrics,service=HBase": [ "GcTimeMillis", "GcTimeMillisConcurrentMarkSweep", "GcTimeMillisParNew"],
+    "Hadoop:name=RegionServer,service=HBase,sub=Replication": [ "sink.appliedOps", "sink.ageOfLastAppliedOp"]
+  } -%}
+
+  {% set hbase_regionserver_metrics = [] %}
+  {%  for hbase_regionserver_mbean in hbase_regionserver_all_metrics -%}
+    {%  for metric_name in hbase_regionserver_all_metrics[hbase_regionserver_mbean] -%}
+        {%  set fake = hbase_regionserver_metrics.append({ "mbean": hbase_regionserver_mbean, "name": metric_name, "label":  metric_name })
+        -%}
+    {%  endfor -%}
+  {%  endfor -%}
+
+   {% import "monitor/client/telegraf/templates/base/metrics_body.jinja" as builder -%}
+   {{ builder.build_conf(hbase_regionserver_metrics, 'hbase_regionserver') }}
+
+  {%  set jvm_metrics = [
+    { "mbean": "java.lang:type=Memory", "name": "HeapMemoryUsage", "label":  "heap_memory_usage" },
+    { "mbean": "java.lang:name=Code Cache,type=MemoryPool", "name": "Usage", "label":  "codeCache" },
+    { "mbean": "java.lang:type=Threading", "name": "TotalStartedThreadCount,ThreadCount,DaemonThreadCount,PeakThreadCount", "label":  "thread_count" },
+    { "mbean": "java.lang:type=ClassLoading", "name": "LoadedClassCount,UnloadedClassCount,TotalLoadedClassCount", "label": "class_count" }
+  ] -%}
+
+    {% import "monitor/client/telegraf/templates/base/metrics_body.jinja" as builder -%}
+    {{ builder.build_conf(jvm_metrics, 'jvm') }}
+{%  endmacro -%}
+
+{#  #}

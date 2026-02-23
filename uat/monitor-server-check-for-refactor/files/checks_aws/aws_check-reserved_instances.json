@@ -1,0 +1,14 @@
+{
+	"checks": {
+		"aws_check-reserved-instances": {
+			"command": "check-reserved-instances.rb -r {{ ec2_region }}",
+			"subscribers": [
+				"monitor-server"
+			],
+			"handlers": [
+				"pagerduty"
+			],
+			"interval": 60
+		}
+	}
+}

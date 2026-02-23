@@ -1,0 +1,63 @@
+output {
+    if [type] == "metrics" {
+        if [metric_value_string] {
+            influxdb {
+                data_points => {
+                    "%{name}" => "%{[metric_value_string]}"
+                    "host" => "%{host}"
+                    "pod_name" => "%{pod_name}"
+                    "topic" => "%{topic}"
+                    "partition" => "%{partition}"
+                }
+                host => "{{ host }}"
+                port => "{{ port }}"
+                db => "{{ db }}"
+                exclude_fields => ["@version", "type"]
+                send_as_tags => ["host", "pod_name", "topic", "partition"]
+                measurement => "%{source}"
+                retention_policy => "autogen"
+            }
+        } else {
+            influxdb {
+                data_points => {
+                    "%{name}" => "%{metric_value_number}"
+                    "host" => "%{host}"
+                    "pod_name" => "%{pod_name}"
+                    "topic" => "%{topic}"
+                    "partition" => "%{partition}"
+                }
+                host => "{{ host }}"
+                port => "{{ port }}"
+                db => "{{ db }}"
+                exclude_fields => ["@version", "type"]
+                send_as_tags => ["host", "pod_name", "topic", "partition"]
+                measurement => "%{source}"
+                retention_policy => "autogen"
+            }
+        }
+    }
+    if [type] == "logstashmetrics" {
+        influxdb {
+            data_points => {
+                "count" => "%{[events][count]}"
+                "rate_1m" => "%{[events][rate_1m]}"
+                "rate_5m" => "%{[events][rate_5m]}"
+                "rate_15m" => "%{[events][rate_15m]}"
+                "host" => "%{host}"
+                "pod_name" => "%{pod_name}"
+            }
+            host => "{{ host }}"
+            port => "{{ port }}"
+            db => "{{ db }}"
+            exclude_fields => ["@version", "type"]
+            send_as_tags => ["host", "pod_name"]
+            measurement => "%{source}"
+            retention_policy => "autogen"
+        }
+
+        stdout {
+           codec => rubydebug { metadata => true }
+        }
+
+    }
+}

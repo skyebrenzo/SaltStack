@@ -1,0 +1,16 @@
+{{ $pod_env := env "POD_ENV" -}}
+{{ $pod_name := env "POD_NAME" -}}
+{{ $pod_config := printf "salt/pillar/%s/pods/%s/%s" $pod_env $pod_name $pod_name -}}
+{{ $zk_quorum := printf "%s/%s" $pod_config "zk_quorum" -}}
+#Backend configuration data storage, e.g. ZooKeeper, Memory
+DataStorage=ZooKeeper
+
+#ZooKeeper server host address.
+{{ if key $zk_quorum -}}
+ZKAddress={{ key $zk_quorum -}}
+{{ else }}
+ZKAddress=localhost:2181
+{{ end }}
+
+#The services base path on ZooKeeper server
+ServiceBasePath=Symphony/ServiceConfiguration

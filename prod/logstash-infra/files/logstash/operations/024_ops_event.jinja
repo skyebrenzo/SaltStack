@@ -1,0 +1,41 @@
+filter {
+  if "tomcat/ops.log" == [source] {
+    grok {
+      match => ["message" , "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[(?<logger>[^\]]+)\]%{SPACE}\((?<threadname>[^\]]+)\)%{SPACE}%{LOGLEVEL}%{SPACE}%{GREEDYDATA:event}"]
+    }
+  }
+
+  if "logstash.log" == [source] {
+    grok {
+      patterns_dir => '/data/logstash/patterns'
+      match => ['message', '\{:timestamp=>"%{TIMESTAMP_ISO8601:timestamp}", :message=>"%{DATA:contents}", :level=>:%{LOGLEVEL:loglevel}\}' ]
+    }
+    mutate {
+      gsub => [ "host", "\..*$", "" ]
+      gsub => [ "contents", "\"", "'" ]
+    }
+  }
+}
+output {
+  if "tomcat/ops.log" == [source] {
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "opsevents-%{+YYYY.MM.dd}"
+    }
+  }
+
+  if "logstash.log" == [source] {
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "logstash-%{+YYYY.MM.dd}"
+    }
+  }
+}
+
+

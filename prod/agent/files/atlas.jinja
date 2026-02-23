@@ -1,0 +1,43 @@
+{%- from 'agent/inc.sls' import pod_host,pod_port,key_manager_host,key_manager_port,sessionauth_host,sessionauth_port,keyauth_host,keyauth_port,agent_cert_pw,ceservice_cert_pw,agent_host,agent_port,mds_active,vanity_name -%}
+{%- from 'common/env_vars.sls' import env, cloud_provider, pod_config, pod_defaults -%}
+
+{%- set mds_host = pod_config + '.' + env + 'i.symphony.com' -%}
+
+{%- if mds_active and 'aws' in cloud_provider -%}
+
+symphony.url=https://{{ mds_host }}:{{ pod_port }}
+agent.url=https://{{ mds_host }}:{{ agent_port }}/agent
+keymanager.url=https://{{ mds_host }}:{{ key_manager_port }}/relay
+login.url=https://{{ mds_host }}:{{ pod_port }}/login
+firehose.url=https://{{ mds_host }}:{{ pod_port }}/firehose2
+
+{%- else -%}
+
+symphony.url=https://{{ pod_host }}:{{ pod_port }}
+agent.url=https://{{ agent_host }}:{{ agent_port }}/agent
+keymanager.url=https://{{ key_manager_host }}:{{ key_manager_port }}/relay
+login.url=https://{{ pod_host }}:{{ pod_port }}/login
+firehose.url=https://{{ pod_host }}:{{ pod_port }}/firehose2
+
+{%- endif -%}
+
+{%- if mds_active and 'gce' in cloud_provider %}
+
+session.auth.url=https://{{ vanity_name }}-api.symphony.com:8444/sessionauth
+keymanager.auth.url=https://{{ vanity_name }}-api.symphony.com:8444/keyauth
+
+{%- elif mds_active and 'aws' in cloud_provider %}
+session.auth.url=https://{{ vanity_name }}-api.symphony.com:{{ sessionauth_port }}/sessionauth
+keymanager.auth.url=https://{{ vanity_name }}-api.symphony.com:{{ keyauth_port }}/keyauth
+
+{%- else %}
+session.auth.url=https://{{ sessionauth_host }}:{{ sessionauth_port }}/sessionauth
+keymanager.auth.url=https://{{ keyauth_host }}:{{ keyauth_port }}/keyauth
+
+{%- endif %}
+agent.cert.file=/data/tomcat/certs/agentservice.p12
+agent.cert.password={{ agent_cert_pw }}
+agent.cert.type=pkcs12
+ceservice.cert.file=/data/tomcat/certs/ceservice.p12
+ceservice.cert.password={{ ceservice_cert_pw }}
+ceservice.cert.type=pkcs12

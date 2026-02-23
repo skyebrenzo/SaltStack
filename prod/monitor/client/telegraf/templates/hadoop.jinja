@@ -1,0 +1,17 @@
+{% from 'common/env_vars.sls' import stype, hostname -%}
+{% if 'hmaster' or 'hslave' in stype -%}
+  {% from 'common/jolokia.sls' import hadoop -%}
+
+  {% import "monitor/client/telegraf/templates/base/procstat_body.jinja" as proc -%}
+  {{ proc.write(hadoop) }}
+
+  {% import "monitor/client/telegraf/templates/base/metrics_header.jinja" as header -%}
+  {{ header.write(hostname, hadoop) }}
+
+  {% import "monitor/client/telegraf/templates/metrics/jvm_metrics.jinja" as jvm -%}
+  {{ jvm.metrics() }}
+
+  {% import "monitor/client/telegraf/templates/metrics/hadoop_metrics.jinja" as hadoop -%}
+  {{ hadoop.metrics() }}
+
+{%  endif -%}

@@ -1,0 +1,178 @@
+init_config:
+instances:
+    - name: tools-uat-internal-tools-1
+      url: https://community.uat.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:uat'
+        - 'service_name:internal-tools'
+        - 'domain_name:community.uat.symphony.com'
+    - name: tools-prod-internal-tools-2
+      url: https://assets.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'service_name:internal-tools'
+        - 'domain_name:assets.symphony.com'
+    - name: tools-prod-internal-tools-3
+      url: https://static.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'service_name:internal-tools'
+        - 'domain_name:static.symphony.com'
+    - name: tools-prod-internal-tools-4
+      url: https://repo.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'service_name:internal-tools'
+        - 'domain_name:repo.symphony.com'
+    - name: tools-uat-internal-tools-5
+      url: https://wcgw-uat.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:uat'
+        - 'service_name:internal-tools'
+        - 'domain_name:wcgw-uat.symphony.com'
+    - name: tools-prod-internal-tools-6
+      url: https://wcgw.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'service_name:internal-tools'
+        - 'domain_name:wcgw.symphony.com'
+    - name: tools-prod-internal-tools-7
+      url: https://connect.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'service_name:internal-tools'
+        - 'domain_name:connect.symphony.com'
+    - name: tools-uat-internal-tools-8
+      url: https://connect.uat.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:uat'
+        - 'service_name:internal-tools'
+        - 'domain_name:connect.uat.symphony.com'
+    - name: tools-prod-internal-tools-9
+      url: https://sa-docker-510220345.eu-west-1.elb.amazonaws.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'service_name:internal-tools'
+        - 'domain_name:docker.symphony.com'
+    - name: tools-prod-internal-tools-10
+      url: https://sfs-prod-api-ext-fc2ea72fe4d7f43a.elb.us-east-1.amazonaws.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'service_name:internal-tools'
+        - 'domain_name:connect-api.symphony.com'
+    - name: tools-uat-internal-tools-11
+      url: https://sfs-uat-api-ext-9a2c333e80621f5c.elb.us-east-1.amazonaws.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:uat'
+        - 'service_name:internal-tools'
+        - 'domain_name:connect-api.uat.symphony.com'
+    - name: tools-prod-internal-tools-12
+      url: https://assets.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'service_name:internal-tools'
+        - 'domain_name:assets.symphony.com'
+    - name: tools-prod-internal-tools-13
+      url: https://static.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'service_name:internal-tools'
+        - 'domain_name:static.symphony.com'
+    - name: tools-prod-internal-tools-14
+      url: https://loginservice.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'service_name:internal-tools'
+        - 'domain_name:loginservice.symphony.com'
+    - name: tools-uat-internal-tools-15
+      url: https://loginservice.uat.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:uat'
+        - 'service_name:internal-tools'
+        - 'domain_name:loginservice.uat.symphony.com'
+    - name: tools-prod-internal-tools-16
+      url: https://community.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'service_name:internal-tools'
+        - 'domain_name:community.symphony.com'
+    - name: tools-prod-internal-tools-17
+      url: https://meet.test.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:uat'
+        - 'service_name:internal-tools'
+        - 'domain_name:meet.test.symphony.com'
+    - name: tools-prod-internal-tools-18
+      url: https://meet.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'service_name:internal-tools'
+        - 'domain_name:meet.symphony.com'
+    - name: tools-prod-internal-tools-19
+      url: https://meet.corporate.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'service_name:internal-tools'
+        - 'domain_name:meet.corporate.symphony.com'
+    - name: tools-prod-internal-tools-20
+      url: https://jpm-external.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'service_name:internal-tools'
+        - 'domain_name:jpm-external.symphony.com'
+    - name: tools-uat-internal-tools-21
+      url: https://connect-bofa.uat.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:uat'
+        - 'service_name:internal-tools'
+        - 'domain_name:connect-bofa.uat.symphony.com'
+    - name: tools-prod-internal-tools-22
+      url: https://connect-bofa.symphony.com
+      min_collection_interval: 60
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'service_name:internal-tools'
+        - 'domain_name:connect-bofa.symphony.com'

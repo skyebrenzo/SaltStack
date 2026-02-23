@@ -1,0 +1,56 @@
+broker.id={{ kafka_broker_id }}
+log.dirs=/data/kafka/logs
+zookeeper.connect={{ zk_quorum }}
+port={{ kafka_port }}
+
+# number of network threads that the server uses for handling network requests
+num.network.threads=6
+
+# number of io threads that the server uses for executing requests. The higher IOPS we have, the higher number of io threads we should use. We did a quick test on ES8 to determine to use 12 threads
+num.io.threads=12
+
+# default number of partitions for a topic
+num.partitions=2
+
+socket.send.buffer.bytes=1048576
+socket.receive.buffer.bytes=1048576
+socket.request.max.bytes=1048576000
+
+log.retention.hours=168
+log.segment.bytes=536870912
+log.retention.check.interval.ms=60000
+log.cleaner.enable=false
+zookeeper.connection.timeout.ms=180000
+
+# 010 specific
+#  A background thread checks and triggers leader balance if required at regular intervals to see if auto leader balancing is needed
+auto.leader.rebalance.enable=true
+
+# Enable auto creation of topic on the server
+auto.create.topics.enable=false
+
+# number of threads to use for various background processing tasks. i.e. flushing data from memory to disk, check for leader rebalance if turned on, etc
+background.threads=10
+
+# Delete topic through the admin tool will have no effect if this config is turned off
+delete.topic.enable=true
+
+# Specify the final compression type for a given topic. The value "producer" means to retain the original compression codec sett by the producer
+compression.type=producer
+
+# Rack of the broker. This will be used in rack aware replication assignment for fault tolerance. We will be using the instance's availability zone as the rack id
+broker.rack={{ rack_id }}
+
+# TLS
+listeners=SSL://{{ kafka_server }}:{{ kafka_port }}
+security.inter.broker.protocol=SSL
+ssl.client.auth=required
+ssl.keystore.location={{ keystore }}
+ssl.keystore.password={{ keystore_pw }}
+ssl.key.password={{ keystore_pw }}
+ssl.truststore.location={{ truststore }}
+ssl.truststore.password={{ truststore_pw }}
+
+# topic level configs - http://kafka.apache.org/documentation.html#topic-config
+message.max.bytes=1000012
+

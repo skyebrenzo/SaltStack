@@ -1,0 +1,36 @@
+{% from 'common/env_vars.sls' import pod_config %}
+
+# Mandatory command-line pillars
+{% set esd_logstash_version = salt['pillar.get']('esd_logstash_version')%}
+
+# Mandatory pillars
+{% set aws_access_key = salt['pillar.get'](pod_config + ':aws_access_key') %}
+{% set aws_secret_key = salt['pillar.get'](pod_config + ':aws_secret_key') %}
+
+{% set artifactory_user = salt['pillar.get'](pod_config + ':artifactory_user') %}
+{% set artifactory_password = salt['pillar.get'](pod_config + ':artifactory_password') %}
+
+{% set docker_user = salt['pillar.get'](pod_config + ':docker_user') %}
+{% set docker_password = salt['pillar.get'](pod_config + ':docker_password') %}
+
+{% set aws_elasticsearch_endpoint = salt['pillar.get'](pod_config + ':aws_elasticsearch_endpoint') %}
+{% set aws_dynamodb_tblname = salt['pillar.get'](pod_config + ':aws_dynamodb_tblname') %}
+{% set aws_dynamodb_tblendpoint = salt['pillar.get'](pod_config + ':aws_dynamodb_tblendpoint') %}
+{% set aws_dynamodb_streamendpoint = salt['pillar.get'](pod_config + ':aws_dynamodb_streamendpoint') %}
+
+# Optional pillars
+
+{% set docker_registry = salt['pillar.get'](pod_config + ':docker_registry') or 'repo.symphony.com:6555' %}
+{% set docker_repo = salt['pillar.get'](pod_config + ':docker_repo') or 'es-local-dev-docker' %}
+
+{% set esd_tmp_dir = salt['pillar.get'](pod_config + ':esd_tmp_dir') or '/tmp/esd' %}
+
+{% set logstash_read_ops = salt['pillar.get'](pod_config + ':logstash_read_ops') or 25 %}
+{% set logstash_scan_threads = salt['pillar.get'](pod_config + ':logstash_scan_threads') or  1%}
+{% set logstash_write_threads = salt['pillar.get'](pod_config + ':logstash_write_threads') or 1 %}
+{% set logstash_heap_size = salt['pillar.get'](pod_config + ':logstash_heap_size') or '6g' %}
+
+{% set max_log_files = salt['pillar.get'](pod_config + ':max_log_files') or 10 %}
+{% set max_log_size = salt['pillar.get'](pod_config + ':max_log_size') or '100m' %}
+
+{% set host_esd_log_dir = salt['pillar.get'](pod_config + ':host_esd_log_dir') or '/var/log/esd' %}

@@ -1,0 +1,9 @@
+#
+# This directory should hold states and files that will be used to patch a running production POD
+#
+# Any one-off changes that cannot be handled by re-running a regular Salt state, should be put here
+#
+# Any one-time migration states should be put here
+#
+# Any unusual state changes or changes to a partial set of server groups can be put here
+#

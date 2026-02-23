@@ -1,0 +1,8 @@
+<source>
+  @type tail
+  format none
+  path /data/solr/logs/solr.log
+  pos_file /var/lib/google-fluentd/pos/solr.pos
+  read_from_head true
+  tag "{{ pod_name }}_solr.log"
+</source>

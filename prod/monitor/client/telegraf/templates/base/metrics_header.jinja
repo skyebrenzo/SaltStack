@@ -1,0 +1,5 @@
+{% macro write(host, app) -%}
+[[inputs.jolokia2_agent]]
+    urls = ["http://{{ host }}.symphony.com:{{ app.port }}/{{ app.context }}"]
+    name_prefix = "{{ app.context }}."
+{%  endmacro -%}

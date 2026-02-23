@@ -1,0 +1,2 @@
+include:
+  - elk.elasticsearch.config

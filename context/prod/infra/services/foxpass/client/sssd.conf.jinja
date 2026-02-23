@@ -1,0 +1,40 @@
+[domain/default]
+
+autofs_provider   = ldap
+cache_credentials = True
+#ldap_search_base = dc=symphony,dc=com
+ldap_search_base  = {{ foxpass_base_dn }}
+id_provider       = ldap
+auth_provider     = ldap
+chpass_provider   = ldap
+#ldap_uri         = ldaps://foxpass-ldap.symphony.com
+ldap_uri         = {{ foxpass_ldap_uri }}
+ldap_id_use_start_tls = False
+ldap_tls_reqcert      = demand
+#ldap_default_bind_dn = cn=linux,dc=symphony,dc=com
+ldap_default_bind_dn  = cn={{ foxpass_bind_user }},{{ foxpass_base_dn }}
+ldap_tls_cacert       = /etc/ssl/certs/ca-bundle.crt
+enumerate             = True
+ldap_default_authtok  = {{ foxpass_bind_pw }}
+[sssd]
+services = nss, pam, autofs
+
+domains = default
+[nss]
+homedir_substring = /home
+filter_groups = root,postfix,posixAccount,ipService,posixGroup,tomcat,hadoop,hbase,kafka,solr,chrony,sensu,telegraf,games,ftp,zookeeper,mongod,xpod,elasticsearch,kibana,nginx,telegraf,google-fluentd
+filter_users = root,postfix,posixAccount,ipService,posixGroup,tomcat,hadoop,hbase,kafka,solr,chrony,sensu,telegraf,games,ftp,zookeeper,mongod,xpod,elasticsearch,kibana,nginx,telegraf,google-fluentd
+
+[pam]
+
+[sudo]
+
+[autofs]
+
+[ssh]
+
+[pac]
+
+[ifp]
+
+[secrets]

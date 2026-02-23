@@ -1,0 +1,22 @@
+{% macro dlp_hystrix() -%}
+
+ {% set mbean_root = "metrics:name=" %}
+ {% set hy_pod_name = salt['grains.get']('pod_name', '') %}
+ {% set dlp_root = "dlp.SymProxy.validateDLPPolicies." %}
+
+ {% set mbean_gauge_metrics = ["isCircuitBreakerOpen", "countExceptionsThrown", "countFailure", "latencyExecute_percentile_25",
+ "latencyExecute_percentile_50", "latencyTotal_percentile_99", "latencyTotal_percentile_25", "latencyTotal_percentile_50",
+ "latencyExecute_percentile_99", "rollingCountFallbackEmit", "rollingCountFallbackFailure", "rollingCountFallbackMissing",
+ "rollingCountEmit", "rollingCountExceptionsThrown", "rollingCountBadRequests", "rollingCountTimeout",
+ "rollingCountThreadPoolRejected",  "countResponsesFromCache", "countSemaphoreRejected", "countShortCircuited" ] %}
+
+ {% import "monitor/client/telegraf/templates/metrics/metrics_attributes.jinja" as builder -%}
+
+       {% for mbean_gauge_metric in mbean_gauge_metrics -%}
+          {% set mbean_name = mbean_root + hy_pod_name + "." + dlp_root + mbean_gauge_metric -%}
+          {% set metric_name = dlp_root + mbean_gauge_metric -%}
+          {% set attr_names_time = ["Value"] -%}
+         {{ builder.build_conf(metric_name, mbean_name, attr_names_time) }}
+       {% endfor -%}
+
+{% endmacro %}

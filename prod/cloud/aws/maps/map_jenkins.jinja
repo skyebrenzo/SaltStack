@@ -1,0 +1,13 @@
+#-------------------------------------------------------------------------------
+# logstash Server Group
+#-------------------------------------------------------------------------------
+
+
+{{ av1_profile_prefix }}_{{ app }}:
+  - {{ hostname_prefix }}-slave-{{ app }}1:
+
+{{ av2_profile_prefix }}_{{ app }}:
+  - {{ hostname_prefix }}-slave-{{ app }}2:
+
+{{ av3_profile_prefix }}_{{ app }}:
+  - {{ hostname_prefix }}-slave-{{ app }}3:

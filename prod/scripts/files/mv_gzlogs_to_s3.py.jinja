@@ -1,0 +1,144 @@
+#!/usr/bin/python
+
+from datetime import datetime
+def log(msg):
+  print(str(datetime.now()) + ' ' + str(msg))
+
+#####
+# lower CPU priority
+import os
+os.nice(19)
+
+#####
+# don't run a second copy of this script
+import sys
+import subprocess
+script_name = os.path.basename(__file__)
+num_procs = subprocess.Popen(
+    "ps -ef | grep -v grep | egrep '.*python.*{}.*' | wc -l".format(script_name),
+    shell=True, stdout=subprocess.PIPE
+  ).communicate()[0].strip()
+num_procs=int(num_procs)
+if num_procs != 1:
+  log('ERROR, process is already running!')
+  sys.exit(1)
+
+#####
+
+import resource
+def set_memory_limit(mem_in_bytes):
+    soft, hard = resource.getrlimit(resource.RLIMIT_AS)
+    resource.setrlimit(resource.RLIMIT_AS, (mem_in_bytes, hard))
+
+def get_free_memory():
+  with open('/proc/meminfo', 'r') as meminfo:
+    return sum(int(m[1])
+      for m in
+        (memline.split() for memline in meminfo)
+      if m[0] in ('MemFree:', 'Buffers:', 'Cached:')) * 1024
+
+free_mem = get_free_memory()
+log('free_mem={}'.format(free_mem))
+if free_mem < 512 * 1024 * 1024: # 512MB
+  log('ERROR, insufficient memory: {}'.format(free_mem))
+  exit(1)
+else:
+  set_memory_limit(free_mem / 4)
+
+#####
+
+pod_env='{{ pod_env }}'
+pod_name='{{ pod_name }}'
+cloud_provider='{{ cloud_provider }}'
+cloud_region='{{ cloud_region }}'
+hostname='{{ hostname }}'
+
+s3_prefix='{}/{}/{}'.format(pod_env, pod_name, hostname)
+
+log('s3_prefix={}'.format(s3_prefix))
+
+#####
+
+from os.path import basename
+from os import remove
+
+import re
+date_pattern = re.compile('(?P<y>20\d{2})-?(?P<m>\d{2})-?(?P<d>\d{2})')
+
+filename_extensions = ('log', 'txt', 'out', 'gz', 'tgz', 'bz', 'bz2', 'tbz', 'zip')
+filename_extensions_pattern = ''.join('(\.'+e+')?' for e in filename_extensions)
+filename_pattern = re.compile('^(?P<root>.*?)(?P<extension>(' + filename_extensions_pattern + ')*)$')
+
+def upload_file(s3_bucket, file_path, domain):
+  fn = basename(file_path)
+  date_match = date_pattern.search(fn)
+  fn_mtime = os.path.getmtime(file_path)
+  fn_utctime = int(fn_mtime)
+  if date_match:
+    # if filename has datestamp, use that
+    y = date_match.group('y')
+    m = date_match.group('m')
+    d = date_match.group('d')
+  else:
+    # if filename does not have datestamp, use mtime
+    t = datetime.fromtimestamp(fn_mtime)
+    y = t.year
+    m = str(t.month).zfill(2)
+    d = str(t.day).zfill(2)
+  (fn_root, fn_ext) = filename_pattern.match(fn).groups()[:2]
+  # add utctime to make filename unique in S3
+  fn_new = fn_root + '.' + str(fn_utctime) + fn_ext
+  s3_dest = '{}/{}/{}/{}/{}/{}'.format(s3_prefix, domain, y, m, d, fn_new)
+  log('uploading: ' + file_path + ' to ' + s3_dest)
+  s3_bucket.upload_file(file_path, s3_dest)
+  remove(file_path)
+
+#####
+
+import boto3
+
+def upload(s3_bucket, log_file_pattern, domain):
+  for file_path in glob(log_file_pattern):
+    d = domain(file_path) if hasattr(domain, '__call__') else domain
+    upload_file(s3_bucket, file_path, d)
+
+#####
+
+def open_s3_bucket(s3_bucket_name, aws_access_key_id, aws_secret_access_key):
+  s3 = boto3.resource(
+    's3',
+    aws_access_key_id=aws_access_key_id,
+    aws_secret_access_key=aws_secret_access_key,
+    region_name='us-east-1'
+  )
+
+  return s3.Bucket(s3_bucket_name)
+
+#####
+
+from glob import glob
+
+s3_bucket_name = 'sym-logs-dev' if pod_env in ('qa', 'dev', ) else 'sym-logs'
+aws_access_key_id = '{{ aws_access_key_id }}'
+aws_secret_access_key = '{{ aws_secret_access_key }}'
+
+s3_bucket_sym_logs = open_s3_bucket(s3_bucket_name, aws_access_key_id, aws_secret_access_key)
+
+domain_data = lambda file_path: file_path.split('/')[2]
+
+if pod_env in ('qa', 'dev', ):
+  log_file_patterns = [
+    (s3_bucket_sym_logs, '/data/tomcat/logs/symphony-client-logs.*.log.gz',  'tomcat', ),
+  ]
+else:
+  log_file_patterns = [
+    (s3_bucket_sym_logs, '/data/*/log/*log*.gz',  domain_data, ),
+    (s3_bucket_sym_logs, '/data/*/logs/*log*.gz', domain_data, ),
+    (s3_bucket_sym_logs, '/data/xpod/*log*.gz',   'xpod', ),
+  ]
+
+for log_file_pattern in log_file_patterns:
+  upload(*log_file_pattern)
+
+#####
+log('finished upload')

@@ -1,0 +1,8 @@
+#!/bin/bash
+
+NODE_NAME=$1
+
+echo "shutdown elasticsearch on: $NODE_NAME"
+curl -XPOST 'http://localhost:9200/_cluster/nodes/_local/_shutdown'
+echo
+

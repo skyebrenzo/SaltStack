@@ -1,0 +1,20 @@
+{% macro build_conf() -%}
+[[inputs.elasticsearch]]
+  ## specify a list of one or more Elasticsearch servers
+  servers = ["http://localhost:9200"]
+
+  ## Timeout for HTTP requests to the elastic search server(s)
+  http_timeout = "5s"
+
+  ## When local is true (the default), the node will read only its own stats.
+  ## Set local to false when you want to read the node stats from all nodes
+  ## of the cluster.
+  local = true
+
+  ## Set cluster_health to true when you want to also obtain cluster health stats
+  cluster_health = false
+
+  ## Set cluster_stats to true when you want to obtain cluster stats from the
+  ## Master node.
+  cluster_stats = false
+{% endmacro -%}

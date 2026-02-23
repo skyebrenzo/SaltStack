@@ -1,0 +1,12 @@
+[Unit]
+Description=Tomcat 7.0.61
+
+[Service]
+User=centos
+SyslogIdentifier=tomcat
+WorkingDirectory=/opt/tomcat/
+ExecStart=/opt/tomcat/bin/startup.sh
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,67 @@
+{% set common = { "category" : "app", "priority" : "3", "interval": 60, "levels": {
+  "1": [
+      { "name": "active_users", "type": "active-user-session-metrics", "groups": [ "statuspageActiveUsers" ] },
+      { "name": "appstore", "type": "http", "port" :8443, "uri": "/appstore/HealthCheck", "address": ":::name:::.symphony.com","groups": [ "appstore" ] },
+      { "name": "deadlock", "type": "deadlock", "groups": [ "tomcat" ] },
+      { "name": "ceservice", "type": "ceservice", "uri": "/ceservice/advHealthCheck", "groups": [ "ceservice" ] },
+      { "name": "datafeed", "type": "http","port":8443, "uri": "/datafeed/HealthCheck","address": ":::name:::.symphony.com", "groups": [ "datafeed" ] },
+      { "name": "dataquery", "type": "http", "port":8443, "uri": "/dataquery/HealthCheck","address": ":::name:::.symphony.com", "groups": [ "dataquery" ] },
+      { "name": "elb", "type": "elb", "port": 443, "uri": "/webcontroller/HealthCheck", "groups": [ "tomcat" ] },
+      { "name": "maestro" , "type": "http", "port":8443, "uri": "/maestro/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["maestro"] },
+      { "name": "messageprocessor" , "type": "http", "port":8443, "uri": "/messageprocessor/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["messageprocessor"] },
+      { "name": "messagestore" , "type": "http", "port":8443, "uri": "/messagestore/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["messagestore"] },
+      { "name": "relay" , "type": "http", "port":8443, "uri": "/relay/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["relay"] },
+      { "name": "retention" , "type": "http", "port":8443, "uri": "/retention/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["retention"] },
+      { "name": "search" , "type": "http", "port":8443, "uri": "/search/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["search"] },
+      { "name": "settings-web" , "type": "http", "port":8443, "uri": "/settings-web/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["settings-web"] },
+      { "name": "usersearch" , "type": "http", "port":8443, "uri": "/usersearch/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["usersearch"] },
+      { "name": "webcontroller" , "type": "http", "port":8443, "uri": "/webcontroller/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["webcontroller"] },
+      { "name": "redis_process" , "type": "process", "regex": "redis-server", "user": "redis",  "groups": ["redis"]  },
+      { "name": "collector_tomcat_http" , "type": "http", "port":9600, "uri": "/_node/stats/pipelines/tomcat", "address": "localhost", "ssl": "false","query": "\\\"last_error\\\":null", "groups": ["log-collector"] },
+      { "name": "collector_nginx_http" , "type": "http", "port":9600, "uri": "/_node/stats/pipelines/nginx", "address": "localhost", "ssl": "false", "query": "\\\"last_error\\\":null", "groups": ["log-collector"] },
+      { "name": "logstash_audit_http" , "type": "http", "port":9600, "uri": "/_node/stats/pipelines/ingestor", "address": "localhost", "ssl": "false", "query": "\\\"last_error\\\":null", "groups": ["log-collector"] },
+      { "name": "logstash_bi_queue_http" , "type": "http", "port":9600, "uri": "/_node/stats/pipelines/symmsg", "address": "localhost","ssl": "false",  "query": "\\\"last_error\\\":null", "groups": ["log-collector"] },
+      { "name": "collector_bi_queue_http" , "type": "http", "port":9600, "uri": "/_node/stats/pipelines/business", "address": "localhost", "ssl": "false", "query": "\\\"last_error\\\":null", "groups": ["log-collector"] },
+      { "name": "nginx_process_check", "type": "banner", "port" :"443", "okmessage": "nginx is listening", "critmessage": "nginx is down", "groups": [ "nginx", "log-collector" ] },
+      { "name": "aggregate_healthcheck", "type": "aggregate", "excludes": ["_keymanager-vital-signs", "_keystore-keymanagers"], "groups": [ "webcontroller", "tomcat" ] },
+      { "name": "keymanager_onpremise", "type": "aggregate", "includes": ["_keymanager-vital-signs", "_keystore-keymanagers"], "groups": [ "keymanager_onpremise" ], "handler_type": "handler-logger" },
+      { "name": "keymanager_oncloud", "type": "aggregate", "includes": ["_keystore-keymanagers"], "groups": [ "keymanager_oncloud" ] },
+      { "name": "keymanager_oncloud_vitalsigns", "type": "aggregate", "includes": ["_keymanager-vital-signs"], "groups": [ "keymanager_oncloud" ], "handler_type": "handler-logger" },
+      { "name": "hazelcast_process" , "type": "process", "regex": "hazelcast", "user": "tomcat",  "groups": ["hazelcast"]  },
+      { "name": "tomcat_process" , "type": "process", "regex": "/data/tomcat/config/", "user": "tomcat",  "groups": ["tomcat"]  },
+      { "name": "ei_email_service" , "type": "http", "port":443, "uri": "/ei/emailservice/health", "address": ":::vanity_name:::.symphony.com", "groups": ["ei"] },
+      { "name": "ei_ingestor" , "type": "http", "port":443, "uri": "/ei/ingestor/health", "address": ":::vanity_name:::.symphony.com", "groups": ["ei"] },
+      { "name": "ei_autocomplete" , "type": "http", "port":443, "uri": "/ei/autocomplete/health", "address": ":::vanity_name:::.symphony.com", "groups": ["ei"] },
+      { "name": "ei_contactsync" , "type": "http", "port":443, "uri": "/ei/contactsync/health", "address": ":::vanity_name:::.symphony.com", "groups": ["ei"] }
+   ],
+   "2": [
+     { "name": "artifactory", "type": "artifactory", "groups": [ "artifactory" ] },
+     { "name": "disclaimer", "type": "http", "port":8443, "uri":"/disclaimer/HealthCheck","address": ":::name:::.symphony.com", "groups": [ "disclaimer" ] },
+     { "name": "firehose" , "type": "http", "port":8443, "uri": "/firehose/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["firehose"] },
+     { "name": "index" , "type": "http", "port":8443, "uri": "/index/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["index"] },
+     { "name": "ib_remediation" , "type": "http", "port":8443, "uri": "/infobarrier-remediation/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["ib_remediation"] },
+     { "name": "infobarrier" , "type": "http", "port":8443, "uri": "/infobarrier/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["infobarrier"] },
+     { "name": "ingestor" , "type": "http", "port":8443, "uri": "/ingestor/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["ingestor"] },
+     { "name": "login" , "type": "http", "port":8443, "uri": "/login/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["login"] },
+     { "name": "keystore" , "type": "http", "port":8443, "uri": "/keystore/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["keystore"] },
+     { "name": "onprem_km_elb_healthcheck" , "type": "http", "port":443, "uri": "/relay/HealthCheck", "address": ":::vanity_name:::.symphony.com", "groups": ["onprem_km_elb_hc"] },
+     { "name": "onprem_km_healthcheck" , "type": "http", "port":8443, "uri": "/relay/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["onprem_km_hc"] },
+     { "name": "logstash_audit_http" , "type": "http", "port":9600, "uri": "/_node/stats/pipelines/audit-all", "address": "localhost", "ssl": "false", "query": "\\\"last_error\\\":null", "groups": ["tomcat"] },
+     { "name": "logstash_bi_queue_http" , "type": "http", "port":9600, "uri": "/_node/stats/pipelines/business-info", "address": "localhost","ssl": "false",  "query": "\\\"last_error\\\":null", "groups": ["tomcat"] },
+     { "name": "profanityfilter" , "type": "http", "port":8443, "uri": "/profanityfilter/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["profanityfilter"] },
+     { "name": "pubnub" , "type": "http", "port":8443, "uri": "/pubnub/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["pubnub"] },
+     { "name": "tomcat_thread_count_check" , "type": "process", "regex": "/data/tomcat/config/", "user": "tomcat", "thread_limit": ":::monitor.tomcat_thread_limit:::", "groups": ["tomcat"]  },
+     { "name": "system_thread_count_check" , "type": "threads", "warn": ":::monitor.system_thread_limit_warn:::", "crit": ":::monitor.system_thread_limit_crit:::", "groups": ["all"] }
+   ],
+   "3": [
+     { "name": "service" , "type": "http", "port":8443, "uri": "/service/HealthCheck", "address": ":::name:::.symphony.com", "groups": ["service"] }
+   ],
+   "4": [
+   ],
+   "5": [
+     { "name": "nginx_file_descriptor", "type": "tail", "file": "/usr/lib/systemd/system/nginx.service", "line": 1000, "pattern": "LimitNOFILE=65535", "groups": [ "proxy" ], "interval": 43200 }
+   ]
+}} -%}
+
+{% import 'monitor/server/sensu/templates/checks/all_checks.jinja' as all_checks -%}
+{{ all_checks.write(common) }}

@@ -1,0 +1,12 @@
+include:
+  - elk.elasticsearch.stop
+  - elk.logstash.stop
+  - elk.kibana.stop
+  - symphony.stop
+  - kafka.stop
+  - solr.stop
+  - hadoop.stop
+  - mongo.stop
+  - zk.stop
+  - pod.uninstall
+  - pod.wipe_data

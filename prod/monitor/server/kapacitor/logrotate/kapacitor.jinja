@@ -1,0 +1,13 @@
+/data/kapacitor/log/kapacitor.log
+/data/kapacitor/log/kapacitord.err
+{
+    su kapacitor kapacitor
+    daily
+    maxsize 1G
+    rotate 7
+    missingok
+    dateext
+    dateformat -%Y%m%d-%s
+    copytruncate
+    compress
+}

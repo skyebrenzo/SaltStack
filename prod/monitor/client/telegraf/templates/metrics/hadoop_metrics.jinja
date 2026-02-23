@@ -1,0 +1,22 @@
+{#  Enable hadoop metrics -#}
+
+{% macro metrics() -%}
+  {% set hadoop_all_metrics = {
+    "Hadoop:name=FSNamesystem,service=NameNode" : [ "UnderReplicatedBlocks", "TotalFiles", "CorruptBlocks" , "MissingBlocks", "BlockCapacity", "BlocksTotal", "CapacityRemaining", "CapacityRemainingGB" ],
+    "Hadoop:name=FSNamesystemState,service=NameNode": [ "NumLiveDataNodes", "NumDeadDataNodes", "NumStaleDataNodes" ]
+  } -%}
+
+  {% set hadoop_metrics = [] %}
+  {%  for hadoop_mbean in hadoop_all_metrics -%}
+    {%  for metric_name in hadoop_all_metrics[hadoop_mbean] -%}
+        {%  set fake = hadoop_metrics.append({ "mbean": hadoop_mbean, "name": metric_name, "label":  metric_name })
+        -%}
+    {%  endfor -%}
+  {%  endfor -%}
+
+   {% import "monitor/client/telegraf/templates/base/metrics_body.jinja" as builder -%}
+   {{ builder.build_conf(hadoop_metrics, 'hadoop') }}
+
+{% endmacro -%}
+
+{#  #}

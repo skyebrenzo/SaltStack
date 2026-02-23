@@ -1,0 +1,154 @@
+{#  -#}
+{# write all the checks defined in the provided data structure -#}
+{#  -#}
+{% set mode = "sensu" -%}
+{% set root_check = "monitor/server/%s/templates/base" % mode -%}
+{% set templates = "monitor/server/%s/templates/config" % mode -%}
+{% import "%s/check_%s.jinja" % (root_check, "ping") as check_ping -%}
+{% import "%s/check_%s.jinja" % (root_check, "dns") as check_dns -%}
+{% import "%s/check_%s.jinja" % (root_check, "load") as check_load -%}
+{% import "%s/check_%s.jinja" % (root_check, "dmesg") as check_dmesg -%}
+{% import "%s/check_http.jinja" % root_check as check_http -%}
+{% import "%s/check_splunk_uf_detail.jinja" % root_check as check_splunk_uf_detail -%}
+{% import "%s/check_ib.jinja" % root_check as check_ib -%}
+{% import "%s/check_jolokia.jinja" % root_check as check_jolokia -%}
+{% import "%s/check_process.jinja" % root_check as check_process -%}
+{% import "%s/check_ntp.jinja" % root_check as check_ntp -%}
+{% import "%s/check_active-user-session-metrics.jinja" % root_check as check_active_user_session_metrics -%}
+{% import "%s/check_disk.jinja" % root_check as check_disk -%}
+{% import "%s/check_artifactory.jinja" % root_check as check_artifactory -%}
+{% import "%s/check_ceservice.jinja" % root_check as check_ceservice -%}
+{% import "%s/check_cpu_user.jinja" % root_check as check_cpu_user -%}
+{% import "%s/check_deadlock.jinja" % root_check as check_deadlock -%}
+{% import "%s/check_elasticsearch.jinja" % root_check as check_elastic -%}
+{% import "%s/check_elb.jinja" % root_check as check_elb -%}
+{% import "%s/check_ensemble.jinja" % root_check as check_ensemble -%}
+{% import "%s/check_mongodb.jinja" % root_check as check_mongodb -%}
+{% import "%s/check_hadoop.jinja" % root_check as check_hadoop -%}
+{% import "%s/check_banner.jinja" % root_check as check_banner -%}
+{% import "%s/check_mtu.jinja" % root_check as check_mtu -%}
+{% import "%s/check_aggregate.jinja" % root_check as check_aggregate -%}
+{% import "%s/check_strongswan.jinja" % root_check as check_strongswan -%}
+{% import "%s/check_tail.jinja" % root_check as check_tail -%}
+{% import "%s/check_threads.jinja" % root_check as check_threads -%}
+{% import "%s/check_memory.jinja" % root_check as check_memory -%}
+{% import "%s/check-pillar-upload.jinja" % root_check as check_pillar_upload -%}
+{% import "%s/check_foxpass.jinja" % root_check as check_foxpass -%}
+{% import "%s/check_foxpass_ldap.jinja" % root_check as check_foxpass_ldap -%}
+{% import "%s/check_foxpass_sssd.jinja" % root_check as check_foxpass_sssd -%}
+{% import "%s/check_foxpass_public_key.jinja" % root_check as check_foxpass_public_key -%}
+{% import "%s/check_agent_aggregate.jinja" % root_check as check_agent_aggregate -%}
+{% import "%s/check_rtc_aggregate.jinja" % root_check as check_rtc_aggregate -%}
+{% import "%s/check_runbook.jinja" % templates as runbook -%}
+{% import "%s/check_footer.jinja" % templates as footer -%}
+{% import "%s/check_remediations.jinja" % templates as remediations -%}
+{#  -#}
+{%  macro write(all_checks) %}
+{
+  "checks": {
+{% set exists = [] -%}
+{% for check_level in all_checks.levels -%}
+  {% for check in all_checks.levels[check_level] -%}
+    {%  if check.deploy_to is not defined or saltenv in check.deploy_to -%}
+      {% set fake = check.update({ "level": check_level }) -%}
+      {% if check.interval is not defined -%}
+        {% set fake = check.update({ "interval": all_checks.interval * check_level|int }) -%}
+      {% else -%}
+        {% set fake = check.update({"interval": check.interval|int }) -%}
+      {% endif -%}
+      {% set fake = check.update({ "priority": all_checks.priority}) -%}
+      {% set fake = check.update({ "category": all_checks.category }) -%}
+      {% set fake = check.update({ "label": "%s_%s_%s_%s" % ( check.priority, check.level, check.category, check.name)}) -%}
+{# -#}
+{# write a comma if the list has more than one value -#}
+      {% if exists -%},
+      {% endif -%}
+{# -#}
+{# write the specific check -#}
+{# -#}
+      {% if check.type == 'http' -%}
+        {{ check_http.write(check) }},
+      {%  elif check.type == 'splunk_uf_detail' -%}
+        {{ check_splunk_uf_detail.write(check) }},
+      {% elif check.type == 'ib' -%}
+          {{ check_ib.write(check) }},
+      {% elif check.type == 'disk' -%}
+        {{ check_disk.write(check) }},
+      {% elif check.type == 'jmx' -%}
+        {{ check_jolokia.write(check) }},
+      {% elif check.type == 'load' -%}
+        {{ check_load.write(check) }},
+      {% elif check.type == 'dmesg' -%}
+        {{ check_dmesg.write(check) }},
+      {% elif check.type == 'ping' -%}
+        {{ check_ping.write(check) }},
+      {% elif check.type == 'dns' -%}
+        {{ check_dns.write(check) }},
+      {% elif check.type == 'ntp' -%}
+        {{ check_ntp.write(check) }},
+      {% elif check.type == 'process' -%}
+        {{ check_process.write(check) }},
+      {% elif check.type == 'active-user-session-metrics' -%}
+        {{ check_active_user_session_metrics.write(check) }},
+      {% elif check.type == 'artifactory' -%}
+        {{ check_artifactory.write(check) }},
+      {% elif check.type == 'ceservice' -%}
+        {{ check_ceservice.write(check) }},
+      {% elif check.type == 'cpu-user' -%}
+        {{ check_cpu_user.write(check) }},
+      {% elif check.type == 'deadlock' -%}
+        {{ check_deadlock.write(check) }},
+      {% elif check.type == 'elasticsearch' -%}
+        {{ check_elastic.write(check) }},
+      {% elif check.type == 'elb' -%}
+        {{ check_elb.write(check) }},
+      {% elif check.type == 'ensemble' -%}
+        {{ check_ensemble.write(check) }},
+      {%  elif check.type == 'mongodb' -%}
+        {{ check_mongodb.write(check) }},
+      {%  elif check.type == 'hadoop' -%}
+        {{ check_hadoop.write(check) }},
+      {%  elif check.type == 'banner' -%}
+        {{ check_banner.write(check) }},
+      {% elif check.type == 'pillar_upload' -%}
+        {{ check_pillar_upload.write(check) }},
+      {%  elif check.type == 'mtu' -%}
+        {{ check_mtu.write(check) }},
+      {%  elif check.type == 'aggregate' -%}
+        {{ check_aggregate.write(check) }},
+      {%  elif check.type == 'tail' -%}
+        {{ check_tail.write(check) }},
+      {%  elif check.type == 'threads' -%}
+        {{ check_threads.write(check) }},
+      {%  elif check.type == 'memory' -%}
+        {{ check_memory.write(check) }},
+      {%  elif check.type == 'strongswan' -%}
+        {{ check_strongswan.write(check) }},
+      {%  elif check.type == 'cpu' -%}
+          {{ check_cpu.write(check) }},
+      {%  elif check.type == 'agent_aggregate' -%}
+          {{ check_agent_aggregate.write(check) }},
+      {%  elif check.type == 'rtc_aggregate' -%}
+          {{ check_rtc_aggregate.write(check) }},
+      {%  elif check.type == 'foxpass' -%}
+          {{ check_foxpass.write(check) }},
+      {%  elif check.type == 'foxpass_ldap' -%}
+          {{ check_foxpass_ldap.write(check) }},
+      {%  elif check.type == 'foxpass_sssd' -%}
+          {{ check_foxpass_sssd.write(check) }},
+      {%  elif check.type == 'foxpass_public_key' -%}
+          {{ check_foxpass_public_key.write(check) }},
+      {% endif -%}
+{# write out the standard sections of the check -#}
+      {{ footer.write(check) }},
+      {{ runbook.write(check) }}
+      {{ remediations.write(check) }}
+      }
+{# keep track of the number of rows written -#}
+      {% set fake = exists.append(1) -%}
+    {% endif -%}
+  {% endfor -%}
+{% endfor -%}
+  }
+}
+{%  endmacro -%}

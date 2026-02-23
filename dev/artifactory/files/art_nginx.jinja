@@ -1,0 +1,89 @@
+
+## add ssl entries when https has been set in config
+ssl_certificate      {{ cert }};
+ssl_certificate_key  {{ key }};
+ssl_session_cache shared:SSL:1m;
+ssl_prefer_server_ciphers   on;
+## server configuration
+server {
+    listen 443 ssl;
+
+
+    server_name {{ hostname }};
+    if ($http_x_forwarded_proto = '') {
+        set $http_x_forwarded_proto  https;
+    }
+    ## Application specific logs
+    ## access_log /var/log/nginx/infra-repo-dev.symphony.com-access.log timing;
+    ## error_log /var/log/nginx/infra-repo-dev.symphony.com-error.log;
+    rewrite ^/$ /artifactory/webapp/ redirect;
+    rewrite ^/webapp$ /artifactory/webapp/ redirect;
+    location / {
+    proxy_read_timeout  900;
+    proxy_pass_header   Server;
+    proxy_cookie_path ~*^/.* /;
+    proxy_pass          https://infra-repo-dev.symphony.com:8443/;
+#    proxy_set_header   X-Artifactory-Override-Base-Url $http_x_forwarded_proto://$host:$server_port;
+    proxy_set_header    X-Artifactory-Override-Base-Url 'https://infra-repo-dev.symphony.com:8443/artifactory';
+    proxy_set_header    X-Forwarded-Port  $server_port;
+    proxy_set_header    X-Forwarded-Proto $http_x_forwarded_proto;
+    proxy_set_header    Host              $http_host;
+    proxy_set_header    X-Forwarded-For   $proxy_add_x_forwarded_for;
+    }
+}
+
+## server configuration
+server {
+    listen 6555 ssl;
+
+
+    server_name {{ hostname }};
+    if ($http_x_forwarded_proto = '') {
+        set $http_x_forwarded_proto  https;
+    }
+    ## Application specific logs
+    ## access_log /var/log/nginx/infra-repo-dev.symphony.com-access.log timing;
+    ## error_log /var/log/nginx/infra-repo-dev.symphony.com-error.log;
+    rewrite ^/(v1|v2)/(.*) /artifactory/api/docker/es-docker-images/$1/$2;
+    client_max_body_size 0;
+    chunked_transfer_encoding on;
+    location / {
+    proxy_read_timeout  900;
+    proxy_pass_header   Server;
+    proxy_cookie_path ~*^/.* /;
+    proxy_pass         https://infra-repo-dev.symphony.com:8443/;
+#    proxy_set_header   X-Artifactory-Override-Base-Url $http_x_forwarded_proto://$host:$server_port;
+    proxy_set_header    X-Artifactory-Override-Base-Url 'https://infra-repo-dev.symphony.com:6555/artifactory';
+    proxy_set_header    X-Forwarded-Port  $server_port;
+    proxy_set_header    X-Forwarded-Proto $http_x_forwarded_proto;
+    proxy_set_header    Host              $http_host;
+    }
+}
+
+## server configuration
+server {
+    listen 6556 ssl;
+
+
+    server_name {{ hostname }};
+    if ($http_x_forwarded_proto = '') {
+        set $http_x_forwarded_proto  https;
+    }
+    ## Application specific logs
+    ## access_log /var/log/nginx/infra-repo-dev.symphony.com-access.log timing;
+    ## error_log /var/log/nginx/infra-repo-dev.symphony.com-error.log;
+    rewrite ^/(v1|v2)/(.*) /artifactory/api/docker/docker-remote/$1/$2;
+    client_max_body_size 0;
+    chunked_transfer_encoding on;
+    location / {
+    proxy_read_timeout  900;
+    proxy_pass_header   Server;
+    proxy_cookie_path ~*^/.* /;
+    proxy_pass         https://infra-repo-dev.symphony.com:8443/;
+#    proxy_set_header   X-Artifactory-Override-Base-Url $http_x_forwarded_proto://$host:$server_port;
+    proxy_set_header    X-Artifactory-Override-Base-Url 'https://infra-repo-dev.symphony.com:6555/artifactory';
+    proxy_set_header    X-Forwarded-Port  $server_port;
+    proxy_set_header    X-Forwarded-Proto $http_x_forwarded_proto;
+    proxy_set_header    Host              $http_host;
+    }
+}

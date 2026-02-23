@@ -1,0 +1,31 @@
+filter {
+  if "mongo.log" == [source] {
+    grok {
+        match => ["message" , "(?m)%{GREEDYDATA} \[conn%{NUMBER:connection}\] %{SPACE}%{WORD:command} %{NOTSPACE:database} %{WORD}: %{GREEDYDATA:statement} \} %{NOTSPACE:elapsedTime}ms",
+                  "message", "%{TIMESTAMP_ISO8601:timestamp} \[%{WORD:component}\] %{GREEDYDATA:message}"
+        ]
+    }
+
+    if [connection] {
+        grok { match => ["message", " nscanned:%{NUMBER:numberScanned:int}"] }
+        grok { match => ["message", " nscannedObjects:%{NUMBER:numberDocumentsScanned:int}"] }
+        mutate {
+            convert => {"connection" => "integer"}
+            convert => {"elapsedTime" => "integer"}
+            convert => {"numberScanned" => "integer"}
+            convert => {"numberDocumentsScanned" => "integer"}
+        }
+    }
+  } 
+}
+output {
+  if "mongo.log" == [source] {
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "mongo-%{+YYYY.MM.dd}"
+    }  
+  } 
+}

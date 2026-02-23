@@ -1,0 +1,25 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval,pod_region,pod_topology,pod_id,vanity_name,cloudprovider %}
+{% from 'common/env_vars.sls' import env,pod_env,pod_name,client_short %}
+
+## All options defined here are available to all instances.
+#
+init_config:
+
+instances:
+    - name: external-elb-check
+      url: {{ vanity_name }}.symphony.com
+      port: 443
+      min_collection_interval: {{ min_collection_interval }}
+      tags:
+       - 'podID:{{ pod_id }}'
+       - 'vanityname:{{ vanity_name }}.symphony.com'
+       - 'env:{{ pod_env }}'
+       - 'podRegion:{{ pod_region }}'
+       - 'service_name:external-elb'
+       - 'ingressType:external'
+       - 'podTopology:{{ pod_topology }}'
+       - 'cloudProvider:{{ cloudprovider }}'
+       - 'podname:{{ pod_name }}'
+       - 'topology:legacy'
+       - 'cloudaccount:symphony-gce-{{ env }}'
+       - 'customerName:{{ client_short }}'

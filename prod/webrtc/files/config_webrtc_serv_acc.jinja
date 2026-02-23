@@ -1,0 +1,42 @@
+{% set rtc_cert = salt['cmd.shell']('cat /data/certs/rtcservice_publickey.pem | tr -d "\n"') %}
+
+var rtc_cert = "{{ rtc_cert }}";
+var rtc_service_user = "{{ rtc_service_user }}";
+
+
+function containsAuthProperty(rtc_cert) {
+    return db.users.find( { username: "{{ rtc_service_user }}",
+        authenticationKeys: { currentKey : rtc_cert } 
+        }).count();
+}
+
+function setAuthForRTC(rtc_public_key, rtc_service_account) {
+    db.users.update({
+        username: rtc_service_account
+    }, {
+        $set: {
+          "authenticationKeys.currentKey" : rtc_public_key
+        }
+    });
+}
+
+try {
+    if (containsAuthProperty(rtc_cert)) {
+        //enhance to verify previous run
+        printjson({
+            response: true,
+            msg: "WebRTC user unchanged",
+            data: null
+        });
+    } else {
+        setAuthForRTC(rtc_cert, rtc_service_user);
+        db.getCollection('users').copyTo("users_ES-RTC")
+        printjson({
+            response: true,
+            msg: "WebRTC Service Account Auth Updated",
+            data: null
+        });
+    }
+} catch (e) {
+    print("Update error ", e);
+}

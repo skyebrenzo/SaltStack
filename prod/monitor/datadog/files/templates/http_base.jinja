@@ -1,0 +1,27 @@
+{% macro write(http_check,hostname,vanity_name,domain,env) -%}
+    - name: {{ http_check.name }}
+      url: {{ http_check.url.format(hostname=hostname,vanity_name=vanity_name,domain=domain,env=env) }}
+      {% if http_check.content_match is defined -%}
+      content_match: {{ http_check.content_match }}
+      {% endif -%}
+      {% if http_check.reverse_content_match is defined -%}
+      reverse_content_match: {{ http_check.reverse_content_match }}
+      {% endif -%}
+      {% if http_check.check_certificate_expiration is defined -%}
+      check_certificate_expiration: {{ http_check.check_certificate_expiration }}
+      {% endif -%}
+      {% if http_check.days_warning is defined -%}
+      days_warning: {{ http_check.days_warning }}
+      {% endif -%}
+      {% if http_check.days_critical is defined -%}
+      days_critical: {{ http_check.days_critical }}
+      {% endif -%}
+      {% if http_check.username is defined -%}
+      username: {{ http_check.username }}
+      {% endif -%}
+      {% if http_check.password is defined -%}
+      password: {{ http_check.password }}
+      {% endif -%}
+      service: {{ http_check.service | default(http_check.name) }}
+{%- endmacro -%}
+

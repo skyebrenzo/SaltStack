@@ -1,0 +1,134 @@
+# This is the ES Dashboard Docker Compose YAML file.
+#
+# This is a jinja template to be populated by variables from vars.jinja.
+# These variables may have default values that can be overridden by passing the related pillars in the command line.
+# Read the comments on vars.jinja for a detailed description on each one of them.
+#
+#
+# Authors:
+#   Francisco Portillo < fportillo@daitangroup.com >
+#
+
+# Jinja var import
+{%
+  from 'esd/deploy_run/files/vars.jinja' import
+    host_esd_log_dir,
+    host_nginx_log_dir,
+    dashboard_app_version_full,
+
+    aws_access_key,
+    aws_secret_key,
+    es_dashboard_profile,
+    aws_elasticsearch_proxy,
+
+    max_log_files,
+    max_log_size,
+
+    esd_nginx_port,
+    esd_puller_port,
+    esd_dashboard_port,
+    esd_collector_port,
+
+    esd_nginx_port_binding,
+    esd_puller_port_binding,
+    esd_collector_port_binding,
+    esd_dashboard_port_binding,
+
+    docker_registry,
+    docker_repo
+    with context
+%}
+
+version: '2'
+
+services:
+  esd_nginx:
+    image: {{docker_registry}}/{{docker_repo}}/esd_nginx:{{dashboard_app_version_full}}
+    container_name: esd_nginx
+    build:
+      dockerfile: NginxDockerfile
+      context: .
+    ports:
+      - "{{ esd_nginx_port_binding }}"
+    links:
+      - esd_dashboard:esd_dashboard
+      - esd_puller:esd_puller
+      - esd_collector:esd_collector
+    depends_on:
+      - esd_dashboard
+      - esd_puller
+      - esd_collector
+    volumes:
+      - {{ host_nginx_log_dir }}:/var/log/nginx
+      - /tmp:/tmp
+    command:
+      - bash
+      - -c
+      - /usr/bin/sed -i 's|REPLACE_ME_AWS_ELASTICSEARCH_PROXY|{{aws_elasticsearch_proxy}}|' /etc/nginx/nginx.conf; nginx
+    logging:
+      options:
+        max-size: {{ max_log_size }}
+        max-file: '{{ max_log_files }}'
+
+  esd_dashboard:
+    image: {{docker_registry}}/{{docker_repo}}/esd_java:{{dashboard_app_version_full}}
+    container_name: esd_dashboard
+    build:
+      dockerfile: ServicesDockerfile
+      context: .
+    ports:
+      - "{{ esd_dashboard_port_binding }}"
+    depends_on:
+      - esd_puller
+      - esd_collector
+    command: java -Dserver.port={{ esd_dashboard_port }} -Dnetworkaddress.cache.ttl=30 -Dnetworkaddress.cache.negative.ttl=30 -Djava.security.egd=file:/dev/./urandom -Dprofile={{ es_dashboard_profile }} -jar /opt/esd/dashboard.jar
+    volumes:
+      - {{ host_esd_log_dir }}:/root
+    environment:
+      - AWS_ACCESS_KEY={{aws_access_key}}
+      - AWS_SECRET_KEY={{aws_secret_key}}
+      - ES_DASHBOARD_PROFILE={{es_dashboard_profile}}
+    logging:
+      options:
+        max-size: {{ max_log_size }}
+        max-file: '{{ max_log_files }}'
+
+  esd_puller:
+    image: {{docker_registry}}/{{docker_repo}}/esd_java:{{dashboard_app_version_full}}
+    container_name: esd_puller
+    build:
+      dockerfile: ServicesDockerfile
+      context: .
+    ports:
+      - "{{ esd_puller_port_binding }}"
+    command: java -Dserver.port={{ esd_puller_port }} -Dnetworkaddress.cache.ttl=30 -Dnetworkaddress.cache.negative.ttl=30 -Djava.security.egd=file:/dev/./urandom -Dprofile={{ es_dashboard_profile }} -jar /opt/esd/puller.jar
+    volumes:
+      - {{ host_esd_log_dir }}:/root
+    environment:
+      - AWS_ACCESS_KEY={{aws_access_key}}
+      - AWS_SECRET_KEY={{aws_secret_key}}
+      - ES_DASHBOARD_PROFILE={{es_dashboard_profile}}
+    logging:
+      options:
+        max-size: {{ max_log_size }}
+        max-file: '{{ max_log_files }}'
+
+  esd_collector:
+    image: {{docker_registry}}/{{docker_repo}}/esd_java:{{dashboard_app_version_full}}
+    container_name: esd_collector
+    build:
+      dockerfile: ServicesDockerfile
+      context: .
+    ports:
+      - "{{ esd_collector_port_binding }}"
+    command: java -Dserver.port={{ esd_collector_port}} -Dnetworkaddress.cache.ttl=30 -Dnetworkaddress.cache.negative.ttl=30 -Djava.security.egd=file:/dev/./urandom -Dprofile={{ es_dashboard_profile }} -jar /opt/esd/collector.jar
+    volumes:
+      - {{ host_esd_log_dir }}:/root
+    environment:
+      - AWS_ACCESS_KEY={{aws_access_key}}
+      - AWS_SECRET_KEY={{aws_secret_key}}
+      - ES_DASHBOARD_PROFILE={{es_dashboard_profile}}
+    logging:
+      options:
+        max-size: {{ max_log_size }}
+        max-file: '{{ max_log_files }}'

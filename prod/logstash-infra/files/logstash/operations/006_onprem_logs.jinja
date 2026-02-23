@@ -1,0 +1,35 @@
+filter {
+    if "symphony-onprem.log" == [source] {
+        grok {
+            match => [ "message", "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}%{NUMBER:podId}%{SPACE}\[%{JAVACLASS:class}\]%{SPACE}%{GREEDYDATA:logmsg}" ]
+        }
+        date {
+            match => [ "timestamp", "yyyy-MM-dd HH:mm:ss,SSS" ]
+        }
+    } else if "symphony-client-logs.log" == [source] {
+        grok {
+            match => [ "message", "%{GREEDYDATA:logmsg}" ]
+        }
+    }
+}
+
+output {
+  if "symphony-onprem.log" == [source] {
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "onprem-%{+YYYY.MM.dd}"
+    }
+  }
+  if "symphony-client-logs.log" == [source] {
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "clientlog-%{+YYYY.MM.dd}"
+    }
+  }
+}

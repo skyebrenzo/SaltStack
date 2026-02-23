@@ -1,0 +1,65 @@
+{
+  "checks": {
+    "datafeed": {
+      "handlers": ["default"],
+      "command": "/etc/sensu/plugins/symphony/check-healthcheck.sh https://dev11-w-tomcat1:8483/datafeed/jersey/advHealthCheck",
+      "interval": 60,
+      "subscribers": [ "app" ]
+    },
+    "dataquery": {
+      "handlers": ["default"],
+      "command": "/etc/sensu/plugins/symphony/check-healthcheck.sh https://dev11-w-tomcat1:8383/dataquery/jersey/advHealthCheck",
+      "interval": 60,
+      "subscribers": [ "app" ]
+    },
+    "ingestor": {
+      "handlers": ["default"],
+      "command": "/etc/sensu/plugins/symphony/check-healthcheck.sh https://dev11-w-tomcat1:8283/ingestor/jersey/advHealthCheck",
+      "interval": 60,
+      "subscribers": [ "app" ]
+    },
+    "maestro": {
+      "handlers": ["default"],
+      "command": "/etc/sensu/plugins/symphony/check-healthcheck.sh https://dev11-w-tomcat1:8183/maestro/jersey/advHealthCheck",
+      "interval": 60,
+      "subscribers": [ "app" ]
+    },
+    "messagestore": {
+      "handlers": ["default"],
+      "command": "/etc/sensu/plugins/symphony/check-healthcheck.sh https://dev11-w-tomcat1:8183/messagestore/jersey/advHealthCheck",
+      "interval": 60,
+      "subscribers": [ "app" ]
+    },
+    "retention": {
+      "handlers": ["default"],
+      "command": "/etc/sensu/plugins/symphony/check-healthcheck.sh https://dev11-w-tomcat1:8783/retention/jersey/advHealthCheck",
+      "interval": 60,
+      "subscribers": [ "app" ]
+    },
+    "search": {
+      "handlers": ["default"],
+      "command": "/etc/sensu/plugins/symphony/check-healthcheck.sh https://dev11-w-tomcat1:8983/search/jersey/advHealthCheck",
+      "interval": 60,
+      "subscribers": [ "app" ]
+    },
+    "index": {
+      "handlers": ["default"],
+      "command": "/etc/sensu/plugins/symphony/check-healthcheck.sh https://dev11-w-tomcat1:9183/index/jersey/advHealthCheck",
+      "interval": 60,
+      "subscribers": [ "app" ]
+    },
+    "messageprocessor": {
+      "handlers": ["default"],
+      "command": "/etc/sensu/plugins/symphony/check-healthcheck.sh https://dev11-w-tomcat1:9283/messageprocessor/jersey/advHealthCheck",
+      "interval": 60,
+      "subscribers": [ "app" ]
+    },
+        "messageprocessor": {
+      "handlers": ["default"],
+      "command": "/etc/sensu/plugins/symphony/user-pct-usage-metrics.rb ",
+      "interval": 60,
+      "subscribers": [ "app" ]
+    },
+
+  }
+}

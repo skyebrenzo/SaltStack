@@ -1,0 +1,11 @@
+{% from 'common/env_vars.sls' import stype -%}
+{% if stype == 'nginx' or 'nginx' in stype -%}
+  {% from 'common/jolokia.sls' import nginx -%}
+
+  {% import "monitor/client/telegraf/templates/base/procstat_body.jinja" as proc -%}
+  {{ proc.write(nginx) }}
+
+  {% import "monitor/client/telegraf/templates/base/nginx.jinja" as builder -%}
+  {{ builder.build_conf() }}
+
+{%  endif -%}

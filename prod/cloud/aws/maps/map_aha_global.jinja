@@ -1,0 +1,1219 @@
+#-------------------------------------------------------------------------------
+# Public 21-Node Cluster
+#-------------------------------------------------------------------------------
+
+{{ av1_profile_prefix }}_global:
+  - {{ hostname_prefix }}-aha101:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hmaster
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - sftp
+          - xpod
+        sroles:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hmaster
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - sftp
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_boot: True
+        zk_id: 1
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        mongo_boot: True
+        mongo_replicas:
+          - {{ hostname_prefix }}-aha102
+          - {{ hostname_prefix }}-aha103
+          - {{ hostname_prefix }}-aha201
+          - {{ hostname_prefix }}-aha202
+          - {{ hostname_prefix }}-aha301
+          - {{ hostname_prefix }}-aha302
+        mongos:
+          {%- for node in salt['pillar.get'](pod_config + ':mongo_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_boot: True
+        kafka_broker_id: 11
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_boot: True
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hbase_boot: True
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha102:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 2
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        mongos:
+          {%- for node in salt['pillar.get'](pod_config + ':mongo_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 12
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+        install_ib_remediation: True
+  - {{ hostname_prefix }}-aha103:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 3
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        mongos:
+          {%- for node in salt['pillar.get'](pod_config + ':mongo_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 13
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha104:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 4
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 14
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha105:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 5
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 15
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha106:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 6
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 16
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha107:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 7
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 17
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+
+
+{{ av2_profile_prefix }}_global:
+  - {{ hostname_prefix }}-aha201:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 8
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        mongos:
+          {%- for node in salt['pillar.get'](pod_config + ':mongo_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 21
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha202:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 9
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        mongos:
+          {%- for node in salt['pillar.get'](pod_config + ':mongo_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 22
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha203:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 10
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 23
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha204:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 11
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 24
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha205:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 12
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 25
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha206:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 13
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 26
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha207:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 14
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 27
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+
+
+{{ av3_profile_prefix }}_global:
+  - {{ hostname_prefix }}-aha301:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 15
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        mongos:
+          {%- for node in salt['pillar.get'](pod_config + ':mongo_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 31
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha302:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - mongo
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 16
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        mongos:
+          {%- for node in salt['pillar.get'](pod_config + ':mongo_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 32
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha303:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 17
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 33
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha304:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 18
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 34
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha305:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 19
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 35
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha306:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 20
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 36
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+  - {{ hostname_prefix }}-aha307:
+      tag:
+        pod_id: '{{ pod_id }}'
+        pod_eid: '{{ pod_eid }}'
+        elk: '{{ pod_name }}'
+        hz-cluster-{{ pod_eid }}: 'hz-node'
+      grains:
+        stype:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        sroles:
+          - zookeeper
+          - kafka
+          - solr
+          - hslave
+          - tomcat
+          - elasticsearch
+          - logstash
+          - kibana
+          - nginx
+          - xpod
+        pod_name: {{ pod_name }}
+        pod_id: {{ pod_id }}
+        pod_eid: {{ pod_eid }}
+        pod_region: {{ pod_region }}
+        env: {{ pod_env }}
+        zk_id: 21
+        zookeepers:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        kafka_broker_id: 37
+        kafkas:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        solr_shard: shard1
+        hmaster: {{ hostname_prefix }}-aha101
+        hslaves:
+          {%- for node in salt['pillar.get'](pod_config + ':all_nodes') %}
+          - {{ node }}{% endfor %}
+        tomcat_single_mode: True
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}
+        is_es_master: True
+        is_es_node: True
+        xpod_client: True
+        allinone: True
+        allinone_ha: True
+

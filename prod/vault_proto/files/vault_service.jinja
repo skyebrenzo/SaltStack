@@ -1,0 +1,15 @@
+
+[Unit]
+Description=Vault
+After=network.target
+
+[Service]
+User=root
+Group=root
+SyslogIdentifier=vault
+LimitNOFILE=65535
+ExecStart=/opt/vault/bin/vault server -config /data/vault/conf/server.json
+
+[Install]
+WantedBy=multi-user.target
+

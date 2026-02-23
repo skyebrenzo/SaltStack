@@ -1,0 +1,12 @@
+{
+        "region": "us-east-1",
+        "env": "prod",
+        "vanity-name": "plm1",
+        "component-type": "zk",
+        "ami": "ami-0433aaa1c3c54522a",
+        "instance-type": "m5a.xlarge",
+        "pod_eid": "1564",
+        "resizepod": "True",
+        "podsize": "clustered",
+        "pod-name": "sym-plm1-prod-chat-glb-1"
+}

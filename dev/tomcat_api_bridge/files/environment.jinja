@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+
+DATA_BASE={{ data_base }}
+CATALINA_BASE={{ catalina_base }}
+JAVA_HOME="/usr/lib/jvm/java/"
+CATALINA_OPTS="-server {{ memory_opts }} \
+-Djava.util.logging.config.file=$CATALINA_BASE/conf/logging.properties \
+-Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager \
+-Dlog4j.configuration={{ log4j_conf }} \
+-Djava.endorsed.dirs=$CATALINA_BASE/endorsed \
+-classpath $CATALINA_BASE/bin/bootstrap.jar:$CATALINA_BASE/bin/tomcat-juli.jar \
+-Dcatalina.base=$CATALINA_BASE \
+-Dcatalina.home=$CATALINA_BASE \
+-Djava.io.tmpdir=$CATALINA_BASE/temp \
+-Dsession.cookie.domain=.{{ domain }} \
+-Daccess.control.allow.origin="{{ allowed_domains }}" \
+-Djava.library.path=$CATALINA_BASE/native/ \
+-Djavax.net.ssl.trustStore=$DATA_BASE/certs/tomcat.truststore \
+-Djavax.net.ssl.keyStore=$DATA_BASE/certs/blank.keystore \
+-Djavax.net.ssl.trustStorePassword={{ truststore_pw }} \
+-Djavax.net.ssl.keyStorePassword={{ keystore_pw }} \
+-Dorg.apache.tomcat.util.buf.UDecoder.ALLOW_ENCODED_SLASH=true \
+-Dcom.sun.management.jmxremote=true \
+-Dcom.sun.management.jmxremote.port=10483 \
+-Dcom.sun.management.jmxremote.ssl=false \
+-Dcom.sun.management.jmxremote.authenticate=false \
+-Djava.rmi.server.hostname={{ hostname }}.{{ domain }} \
+-Dapi.trustStore=$DATA_BASE/certs/truststore \
+-Dserver.bot.port=8444 \
+{% if remote_debug -%}
+-Xdebug -Xrunjdwp:transport=dt_socket,address=5000,server=y,suspend=n \
+{% endif -%}
+-Dserver.port={{ https_port }} \
+-Dajp.port={{ ajp_port }} \
+-Dserver.command.port={{ command_port }} \
+-Dmax.threads={{ max_threads }} \
+-Dhost.name={{ hostname }}.{{ domain }} \
+{% if client_short == "cs" or client_short == "bk" or client_short == "cdel" or client_short == "db" -%}
+-Denable.allowed.domains=false \
+{% elif allowed_domains is defined and allowed_domains != '' -%}
+-Denable.allowed.domains=true \
+{% endif -%}
+{% if disable_ib -%}
+-Ddisable.ib=true \
+{% endif -%}
+{% if provider_vmargs is defined and provider_vmargs != None and provider_vmargs != ''  -%}
+{{ provider_vmargs }} \
+{% endif -%}
+-Dkafka.client.security.properties=$DATA_BASE/config/client.security.properties"
+PATH=$JAVA_HOME/bin:$JAVA_HOME/bin/jre:$PATH

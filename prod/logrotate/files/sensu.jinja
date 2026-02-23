@@ -1,0 +1,49 @@
+/data/sensu/log/sensu-client.log {
+    su sensu sensu
+    rotate 7
+    daily
+    maxsize 1G
+    missingok
+    dateext
+    dateformat -%Y%m%d-%s
+    notifempty
+    sharedscripts
+    compress
+    postrotate
+        kill -USR2 `cat /var/run/sensu/sensu-client.pid 2> /dev/null` 2> /dev/null || true
+    endscript
+}
+
+{% if stype == 'monitor-server' or 'monitor-server' in stype -%}
+/data/sensu/log/sensu-server.log {
+    su sensu sensu
+    rotate 7
+    daily
+    maxsize 1G
+    missingok
+    dateext
+    dateformat -%Y%m%d-%s
+    notifempty
+    sharedscripts
+    compress
+    postrotate
+        kill -USR2 `cat /var/run/sensu/sensu-server.pid 2> /dev/null` 2> /dev/null || true
+    endscript
+}
+
+/data/sensu/log/sensu-api.log {
+    su sensu sensu
+    rotate 7
+    daily
+    maxsize 1G
+    missingok
+    dateext
+    dateformat -%Y%m%d-%s
+    notifempty
+    sharedscripts
+    compress
+    postrotate
+        kill -USR2 `cat /var/run/sensu/sensu-api.pid 2> /dev/null` 2> /dev/null || true
+    endscript
+}
+{% endif -%}

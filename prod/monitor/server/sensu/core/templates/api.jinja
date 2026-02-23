@@ -1,0 +1,10 @@
+{% from 'monitor/common/inc.sls' import sensu_api_key -%}
+
+{
+  "api": {
+    "host": "*",
+    "port": 4567,
+    "user": "admin",
+    "password": "{{ sensu_api_key }}"
+  }
+}

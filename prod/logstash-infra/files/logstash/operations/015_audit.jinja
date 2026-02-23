@@ -1,0 +1,50 @@
+filter {
+  if "audit.log" == [source] or "xpod/audit.log" == [source] {
+    grok {
+      match => ["message" , "(?m)(%{TIMESTAMP_ISO8601:timestamp8601})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{JAVACLASS:class}\]%{SPACE}\(%{DATA:thread}\)%{SPACE}type=\"%{WORD:resource_type}\"%{SPACE}%{GREEDYDATA:kv_pairs}" ]
+      add_tag => "resource_logger"
+    }
+    date {
+      match => ["timestamp","yyyy-MM-dd HH:mm:ss,SSS" ]
+    }
+    if "resource_logger" in [tags] {
+      #match symphony loggers with data
+      kv {
+        source => "kv_pairs"
+        field_split => " "
+        value_split => "="
+        exclude_keys => ["query", "fields", "object", "update"]
+        prefix => "resource_"
+      }
+
+      #make commonly used strings into numbers
+      mutate {
+        convert => {"resource_activeUsers" => "integer"}
+        convert => {"resource_totalUsers" => "integer"}
+        convert => {"resource_userId" => "integer"}
+        convert => {"resource_messageCount" => "integer"}
+        convert => {"resource_ProcessTime" => "integer"}
+      }
+    } 
+  }
+}
+output {
+  if [resource_type] == "AUDIT" and "audit.log" == [source] {
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "audit-%{+YYYY.MM.dd}"
+    }
+  } 
+  else if [resource_type] == "AUDIT" and  "xpod/audit.log" == [source] {
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "audit-%{+YYYY.MM.dd}"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{% from 'common/env_vars.sls' import hostname,domain %}
+{% from 'tomcat/inc.sls' import apps_list,tomcat_shared_mode,rpm_install_webapps,rpm_prefix %}
+
+{% set user = 'tomcat' %}
+{% set group = 'tomcat' %}
+
+{% set tomcat_install_dir = '/opt/tomcat' %}
+{% set app_install_dir = '/data/tomcat' %}
+
+{% if rpm_install_webapps %} #{
+tomcat_app_install_webapps:
+  pkg.latest:
+    - fromrepo: symphony_webapps
+    - refresh: True
+    - hold: False
+    - pkgs:
+{% for app in apps_list %}
+      - {{ rpm_prefix }}{{ app }}
+{% endfor %}
+
+{% if tomcat_shared_mode %} #{
+tomcat_app_install_sharedlibs:
+  pkg.latest:
+    - name: symphony-shared-libs
+    - fromrepo: symphony_webapps
+    - refresh: True
+    - hold: False
+
+# JJP: this works to install a specific RPM version
+#
+#tomcat_app_install_specific_version:
+#  pkg.installed:
+#    - name: shared-libs
+#    - fromrepo: symphony_webapps
+#    - refresh: True
+#    - hold: False
+#    - version: 0.0.1-SNAPSHOT20150510045005
+
+tomcat_app_frontend_docbase:
+  file.managed:
+    - name: {{ app_install_dir }}/config/server.xml
+    - source: salt://tomcat/files/server_single.jinja
+    - user: {{ user }}
+    - group: {{ group }}
+    - file_mode: 644
+
+{% endif %} #}
+
+{% endif %} #}
+

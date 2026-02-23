@@ -1,0 +1,25 @@
+# This is the ES Dashboard Nginx Dockerfile.
+#
+# It contains instructions to build a nginx container image.
+# It's based on the official docker nginx image.
+# Staring from this base image, it adds:
+# - The ES Dashboard frontend static code (dist.zip)
+# - Custom Nginx configuration file in order to proxy requests to the dashboard, puller and collector services.
+#
+# Authors:
+#   Francisco Portillo < fportillo@daitangroup.com >
+#
+
+# use the official nginx image
+FROM infra-repo-dev.symphony.com:6555/sym/nginx:0.1.1
+MAINTAINER Francisco Portillo, fportillo@daitangroup.com
+
+RUN yum -y update --skip-broken && yum -y install unzip
+ADD nginx.conf /etc/nginx
+ADD dist.zip /root
+RUN unzip /root/dist.zip -d /var
+RUN cp -R /var/dist /var/www
+RUN chmod -R 755 /var/www
+
+# Default cmd
+CMD ["/bin/bash"]

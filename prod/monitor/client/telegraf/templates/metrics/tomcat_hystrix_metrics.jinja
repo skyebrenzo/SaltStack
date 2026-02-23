@@ -1,0 +1,66 @@
+{% macro hystrix() -%}
+
+
+  {% set hy_mbean_root = "metrics:name=HystrixThreadPool" %}
+  {% set hy_mbean_leafs = ["completedTaskCount","countThreadsExecuted","currentTime","largestPoolSize",
+                          "name","propertyValue_actualMaximumSize","propertyValue_corePoolSize","propertyValue_keepAliveTimeInMinutes",
+                          "propertyValue_maxQueueSize", "propertyValue_maximumSize","propertyValue_queueSizeRejectionThreshold",
+                          "queueSize","rollingCountCommandsRejected","rollingCountThreadsExecuted","rollingMaxActiveThreads",
+                          "threadActiveCount","totalTaskCount"
+                          ] %}
+{% set hy_mbean_vals  = ["consumer-pool","producer-pool","search-socialmessage-pool","userConnectionThreadPool" ] %}
+
+{% import "monitor/client/telegraf/templates/base/tomcat_base.jinja" as builder -%}
+
+{% for hy_mbean_val in hy_mbean_vals -%}
+
+
+  {% for hy_mbean_leaf in hy_mbean_leafs -%}
+    {% set mbean = hy_mbean_root + "." + hy_mbean_val +"." + hy_mbean_leaf  -%}
+    {% set attr_name = "" -%}
+    {% set mbean_name = "hystrix_" + hy_mbean_val + "_" + hy_mbean_leaf %}
+
+      {{ builder.build_conf(mbean_name, mbean, attr_name ) }}
+
+    {% endfor -%}
+
+{% endfor -%}
+
+ {% set hy_mbean_root = "metrics:name=" %}
+ {% set hy_pod_name =  salt['grains.get']('pod_name', '') %}
+ {% set hy_command_mbean_leafs = ["commandGroup","countBadRequests","countCollapsedRequests","countEmit","countExceptionsThrown","countFailure",
+                                  "countFallbackEmit","countFallbackFailure","countFallbackMissing","countFallbackRejection","countFallbackSuccess",
+                                  "countResponsesFromCache", "countSemaphoreRejected", "countShortCircuited","countSuccess","countThreadPoolRejected",
+                                  "countTimeout", "currentTime", "errorPercentage", "executionSemaphorePermitsInUse" ,"isCircuitBreakerOpen",
+                                  "latencyExecute_mean", "latencyExecute_percentile_25","latencyExecute_percentile_99","latencyExecute_percentile_50",
+                                  "latencyTotal_mean", "latencyTotal_percentile_25","latencyTotal_percentile_99", "latencyTotal_percentile_50",
+                                  "propertyValue_circuitBreakerErrorThresholdPercentage","propertyValue_circuitBreakerForceClosed", "propertyValue_circuitBreakerForceOpen",
+                                  "propertyValue_circuitBreakerRequestVolumeThreshold", "propertyValue_circuitBreakerSleepWindowInMilliseconds",
+                                  "propertyValue_executionIsolationSemaphoreMaxConcurrentRequests","propertyValue_executionIsolationStrategy",
+                                  "propertyValue_executionIsolationThreadTimeoutInMilliseconds", "propertyValue_executionTimeoutInMilliseconds",
+                                  "propertyValue_fallbackIsolationSemaphoreMaxConcurrentRequests", "propertyValue_metricsRollingPercentileEnabled",
+                                  "propertyValue_requestCacheEnabled","propertyValue_requestLogEnabled","propertyValue_rollingStatisticalWindowInMilliseconds",
+                                  "rollingCountBadRequests","rollingCountCollapsedRequests", "rollingCountEmit", "rollingCountExceptionsThrown",
+                                  "rollingCountFailure", "rollingCountFallbackEmit", "rollingCountFallbackFailure", "rollingCountFallbackMissing", "rollingCountFallbackRejection",
+                                  "rollingCountFallbackSuccess", "rollingCountResponsesFromCache", "rollingCountSemaphoreRejected", "rollingCountShortCircuited", "rollingCountSuccess",
+                                  "rollingCountThreadPoolRejected", "rollingCountTimeout", "rollingMaxConcurrentExecutionCount"] %}
+ {% set hy_command_mbean_vals = ["datafeed.consumer","directoryClient.userConnectionGetMultiple","ingestor.consumer","keystore.consumer","messagebus.producer",
+                                 "messageprocessor.consumer", "messagestore.consumer", "notification.consumer","pubnub.consumer", "search.consumer",
+                                 "search.socialmessage"] %}
+
+ {% for hy_command_mbean_val in hy_command_mbean_vals -%}
+
+
+   {% for hy_command_mbean_leaf in hy_command_mbean_leafs -%}
+      {# sample mbean metrics:name=sym-cop2-dev-chat-glb-1.datafeed.consumer.countEmit #}
+     {% set mbean = hy_mbean_root + hy_pod_name + "." + hy_command_mbean_val +"." + hy_command_mbean_leaf  -%}
+     {% set attr_name = "" -%}
+     {% set mbean_name = "hystrix_" + hy_command_mbean_val + "_" + hy_command_mbean_leaf %}
+
+       {{ builder.build_conf(mbean_name, mbean, attr_name ) }}
+
+     {% endfor -%}
+
+  {% endfor -%}
+
+{% endmacro %}

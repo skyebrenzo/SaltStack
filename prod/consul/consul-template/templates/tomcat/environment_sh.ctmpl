@@ -1,0 +1,37 @@
+{{ $pod_env := env "POD_ENV" -}}
+{{ $pod_name := env "POD_NAME" -}}
+{{ $hostname := env "HOSTNAME" -}}
+{{ $data_base := "/data/tomcat" -}}
+{{ $catalina_base := "/opt/tomcat" -}}
+{{ $pod_defaults := printf "secret/%s/pods/pod_defaults" $pod_env -}}
+{{ $tomcat_config := printf "gen/%s/pods/%s/tomcat" $pod_env $pod_name -}}
+{{ $catalina_opts_top := printf "%s/%s" $tomcat_config "catalina_opts_top" -}}
+#!/usr/bin/env bash
+
+DATA_BASE="{{ $data_base }}"
+CATALINA_BASE="{{ $catalina_base }}"
+CATALINA_PID="/var/run/catalina.pid"
+JAVA_HOME="/usr/lib/jvm/java/"
+PATH=$JAVA_HOME/bin:$JAVA_HOME/bin/jre:$PATH
+{{ if key $catalina_opts_top -}}
+CATALINA_OPTS="{{ key $catalina_opts_top -}}
+-Dhost.name={{ $hostname }} \
+-Djava.rmi.server.hostname={{ $hostname }} \
+-Djavax.net.ssl.trustStore=$DATA_BASE/certs/tomcat.keystore \
+{{ with secret $pod_defaults -}}
+{{ with $js_raw := .Data.truststore_pw -}}
+{{ with $js := $js_raw | replaceAll "'" "\"" | parseJSON -}}
+-Djavax.net.ssl.trustStorePassword={{ $js.tomcat }} \
+{{ end -}}
+{{ end -}}
+{{ end -}}
+-Djavax.net.ssl.keyStore=$DATA_BASE/certs/tomcat.keystore \
+{{ with secret $pod_defaults -}}
+{{ with $js_raw := .Data.keystore_pw -}}
+{{ with $js := $js_raw | replaceAll "'" "\"" | parseJSON -}}
+-Djavax.net.ssl.keyStorePassword={{ $js.tomcat }} \
+{{ end -}}
+{{ end -}}
+{{ end -}}
+"
+{{ end -}}

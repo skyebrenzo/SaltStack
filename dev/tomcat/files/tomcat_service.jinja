@@ -1,0 +1,20 @@
+[Unit]
+Description=Tomcat 8.0
+After=network.target zookeeper.service solr.service hbase.service hadoop.service kafka.service mongod.service elasticsearch.service
+
+[Service]
+User=tomcat
+Group=tomcat
+SyslogIdentifier=tomcat
+WorkingDirectory=/opt/tomcat/
+ExecStart=/opt/tomcat/bin/start.sh /data/tomcat/
+LimitNOFILE=65535
+{%- if tomcat_systemd_limit_nproc is defined and tomcat_systemd_limit_nproc != None %}
+LimitNPROC={{ tomcat_systemd_limit_nproc }}
+{%- endif %}
+{%- if tomcat_systemd_restart is defined and tomcat_systemd_restart != None %}
+Restart={{ tomcat_systemd_restart }}
+{%- endif %}
+
+[Install]
+WantedBy=multi-user.target

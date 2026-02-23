@@ -1,0 +1,33 @@
+{% set env = salt['grains.get']('env', '') -%}
+{% set pod_env = salt['grains.get']('pod_env', '') -%}
+{% set jumpbox = salt['grains.get']('type', '') -%}
+{% set stype = salt['grains.get']('stype', '') -%}
+{% if (jumpbox == "jumpbox") -%}
+%foxpass_jumpbox_sudo_users ALL=(ALL:ALL) NOPASSWD:ALL
+{% else -%}
+{% if (env == "dev" or pod_env == "dev") -%}
+%foxpass_dev_users ALL=(ALL:ALL) NOPASSWD:ALL
+%foxpass_dev_users_product ALL=(ALL:ALL) NOPASSWD:ALL
+%foxpass_devops_users ALL=(ALL:ALL) NOPASSWD:ALL
+%product-design-engineering-all ALL=(ALL:ALL) NOPASSWD:ALL
+{% elif (env == "qa" or pod_env == "qa") -%}
+%foxpass_qa_users ALL=(ALL:ALL) NOPASSWD:ALL
+%foxpass_qa_users_product ALL=(ALL:ALL) NOPASSWD:ALL
+%foxpass_devops_users ALL=(ALL:ALL) NOPASSWD:ALL
+%product-design-engineering-all ALL=(ALL:ALL) NOPASSWD:ALL
+{% elif (env == "stage" or pod_env == "stage") -%}
+%foxpass_stage_users_product ALL=(ALL:ALL) NOPASSWD:ALL
+%foxpass_devops_users ALL=(ALL:ALL) NOPASSWD:ALL
+%foxpass_stage_jumpbox ALL=(ALL:ALL) NOPASSWD:ALL
+{% elif (env == "uat" or pod_env == "uat") -%}
+%foxpass_uat_users_product ALL=(ALL:ALL) NOPASSWD:ALL
+%foxpass_devops_users ALL=(ALL:ALL) NOPASSWD:ALL
+%foxpass_uat_jumpbox ALL=(ALL:ALL) NOPASSWD:ALL
+{% elif (env == "prod" or pod_env == "prod") -%}
+%foxpass_prod_users_product ALL=(ALL:ALL) NOPASSWD:ALL
+%foxpass_devops_users ALL=(ALL:ALL) NOPASSWD:ALL
+%foxpass_prod_jumpbox ALL=(ALL:ALL) NOPASSWD:ALL
+{% else -%}
+%foxpass_devops_users ALL=(ALL:ALL) NOPASSWD:ALL
+{% endif -%}
+{% endif -%}

@@ -1,0 +1,57 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval %}
+{% import "monitor/datadog/files/templates/base.jinja" as header -%}
+{% import "monitor/datadog/files/templates/jmx_metrics.jinja" as builder -%}
+  {{ header.write(hostname,jmx_port,service_name,min_collection_interval) }}
+
+{% set metric_format = "metrics:name=%s" -%}
+
+{# List of Counter metrics collected from 'keystore' module.
+   Counter metrics report only a single counter value indicating the total nubmer of 
+   event since the module was restarted. Values can only increase over time. #}
+{% set keystore_mbean_counter_metrics = ["metrics:name=keystore_controllers_key_not_found_exception_count"] -%}
+
+{# List of Timer metrics collected from 'keystore' module.
+   Timer metrics in JMX include multiple attributes, but only a few will be i mported into DD #}   
+{% set keystore_mbean_timer_metrics = ["metrics:name=keystore_controllers_WrappedContentKeysController_get_multiple_wrapped_content_keys",
+                              "metrics:name=keystore_rlp_services_EntityReencryptorService_reencrypt_entities",
+                              "metrics:name=keystore_rlp_services_LocalWrappedKeyDeliveryService_wrap_account_key_local",
+                              "metrics:name=keystore_rlp_services_LocalWrappedKeyDeliveryService_wrap_content_key_local",
+                              "metrics:name=keystore_rlp_services_LocalWrappedKeyDeliveryService_wrap_user_and_account_keys",
+                              "metrics:name=keystore_controllers_ClientCertsController_get_one_cert",
+                              "metrics:name=keystore_controllers_WrappedAccountKeysController_get_one_wrapped_account_key"] -%}
+
+{# List of Counter metrics collected from 'keymanager' module #}
+{% set km_mbean_counter_metrics = [ "metrics:name=keymanager_sdk_NetworkManager_register",
+                              "metrics:name=keymanager_sdk_NetworkManager_validate_client_auth_cert",
+                              "metrics:name=keymanager_sdk_NetworkManager_verify_pubkey_request",
+                              "metrics:name=keymanager_servlets_KeysMeServlet_keys_wrappedMe",
+                              "metrics:name=keymanager_sdk_NetworkManager_get_content_key_kdf" ] -%}
+
+{# List of Timer metrics collected from 'keymanager' module. #}
+{% set km_mbean_timer_metrics = ["metrics:name=keymanager_sdk_NetworkManager_get_content_key_info",
+                              "metrics:name=keymanager_sdk_NetworkManager_persist_wrapped_content_key_and_info",
+                              "metrics:name=keymanager_servlets_KeysMeServlet_keys_me",
+                              "metrics:name=keymanager_servlets_EntityKeyServletV2",
+                              "metrics:name=keymanager_sdk_NetworkManager_check_auth",
+                              "metrics:name=keymanager_sdk_NetworkManager_persist_content_key_info",
+                              "keymanager_rlp_handlers_WrapContentKeyForLocalPodServiceHandler_wrap_content_key_local"] -%}
+
+{%  set mbean_count_metrics_attr = [
+    { "name": "Count", "label": "count","type": "gauge" }
+  ] -%}
+{%  set mbean_timer_metrics_attr = [
+    { "name": "OneMinuteRate", "label": "one_minute_rate","type": "gauge" },
+    { "name": "Mean", "label": "duration_mean","type": "gauge" }
+  ] -%}
+
+init_config:
+  is_jmx: true
+  conf:
+    {# Counter metrics are not very interesting at the moment
+    {{ builder.write(keystore_mbean_counter_metrics,service_name,'metrics',mbean_count_metrics_attr) }}
+    #}
+    {{ builder.write(keystore_mbean_timer_metrics,service_name,'metrics',mbean_timer_metrics_attr) }}
+    {# Counter metrics are not very interesting at the moment
+    {{ builder.write(km_mbean_counter_metrics,service_name,'metrics',mbean_count_metrics_attr) }}
+    #}
+    {{ builder.write(km_mbean_timer_metrics,service_name,'metrics',mbean_timer_metrics_attr) }}

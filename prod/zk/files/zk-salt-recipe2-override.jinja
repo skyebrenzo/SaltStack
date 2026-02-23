@@ -1,0 +1,1105 @@
+{
+    "aws": {
+        "access.key": "{{ _data.get('REPLACE_ME_UPLOADER_ACCESS_KEY', '') }}",
+        "secret.key": "{{ _data.get('REPLACE_ME_UPLOADER_SECRET_KEY', '') }}",
+        "external.access.key": "{{ _data.get('REPLACE_ME_EXTERNAL_ACCESS_KEY', '') }}",
+        "external.secret.key": "{{ _data.get('REPLACE_ME_EXTERNAL_SECRET_KEY', '') }}"
+    },
+    "gcp": {
+        "gcp.project.id": "{{ _data.get('REPLACE_ME_GCP_PROJECT_ID', '') }}",
+        "gcp.storage.account.name": "{{ _data.get('REPLACE_ME_STORAGE_SERVICE_ACCOUNT_NAME', '') }}",
+        "gcp.storage.account.private.key": "{{ _data.get('REPLACE_ME_STORAGE_SERVICE_ACCOUNT_PRIVATE_KEY', '') }}",
+        "gcp.hazelcast.account.name": "{{ _data.get('REPLACE_ME_HAZELCAST_SERVICE_ACCOUNT_NAME', '') }}",
+        "gcp.hazelcast.account.private.key": "{{ _data.get('REPLACE_ME_HAZELCAST_SERVICE_ACCOUNT_PRIVATE_KEY', '') }}"
+    },
+    "companyurls": {
+        "applicationurl": "https://{{ _data.get('REPLACE_ME_ELB_INTERNAL', '') }}/client/index.html",
+        "baseurl": "https://{{ _data.get('REPLACE_ME_ELB_EXTERNAL', '') }}",
+        "cookiedomain": "{{ _data.get('REPLACE_ME_DOMAIN', '') }}",
+        "keymanagerurl": "https://{{ _data.get('REPLACE_ME_KEYMANAGER_URL', '') }}/relay",
+        "loginbaseurl": "https://{{ _data.get('REPLACE_ME_ELB_EXTERNAL', '') }}"
+    },
+    "compatibility": {
+      "iosVersion": "168",
+      "iosInstallURL": "https://itunes.com/applicationid",
+      "androidVersion": "1",
+      "androidInstallURL": "https://android.com/applicationid",
+      "webMinVersion": "1"
+    },
+    "d9": {
+        "authKey": "{{ _data.get('REPLACE_ME_POD', '') }}-a9ee6b5e-92a6-4534-83e6-ee24ca2a265d"
+    },
+    "datafeed": {
+        "kafka.endpointid": "datafeed",
+        "threadPoolSize": "15",
+        "batchSize": "20",
+        "threadCount": "100",
+        "flushInterval": "30000",
+        "maxBufferSize": "1000",
+        "highPriorityReconnectRate": "{{ _data.get('REPLACE_ME_DATAQUERY_HIGH_PRIORITY_RECONNECT_RATE', '2000') }}",
+        "lowPriorityReconnectRate": "{{ _data.get('REPLACE_ME_DATAQUERY_LOW_PRIORITY_RECONNECT_RATE', '2000') }}",
+        "reconnectRetryAfter": "{{ _data.get('REPLACE_ME_DATAQUERY_RETRY_AFTER', '20') }}",
+        "slavePresence": "{{ _data.get('REPLACE_ME_SLAVE_PRESENCE', 'False').lower() }}",
+        "presenceIdleTime": "{{ _data.get('REPLACE_ME_PRESENCE_IDLE_TIME', '300000') }}",
+        "endpointExpireTime": "{{ _data.get('REPLACE_ME_ENDPOINT_EXPIRE_TIME', '60000') }}"
+    },
+    "receiptservice": {
+        "endpointid": "receiptservice"
+    },
+    "dataquery": {
+         "rateLimit": "{{ _data.get('REPLACE_ME_DATAQUERY_RATE_LIMIT', '200') }}",
+         "scaleDownLatencyMillis": "{{ _data.get('REPLACE_ME_DATAQUERY_SCALE_DOWN_LATENCY_MILLIS', '1000') }}",
+         "minPermits": "{{ _data.get('REPLACE_ME_DATAQUERY_MIN_PERMITS', '3') }}",
+         "maxPermits": "{{ _data.get('REPLACE_ME_DATAQUERY_MAX_PERMITS', '200') }}",
+         "retryInSecs": "{{ _data.get('REPLACE_ME_DATAQUERY_RETRY_IN_SECS', '5') }}",
+         "messageThreadApiThrottlingTTL": "{{ _data.get('REPLACE_ME_MESSAGE_THREAD_API_THROTTLING_TTL', '20000') }}",
+         "messageThreadApiThrottlingMaxConnections": "{{ _data.get('REPLACE_ME_MESSAGE_THREAD_API_THROTTLING_MAX_CONN', '10') }}",
+         "messageThreadApiThrottlingRetryAfter": "{{ _data.get('REPLACE_ME_MESSAGE_THREAD_API_THROTTLING_RETRY_AFTER', '30') }}",
+         "messageThreadApiRejectThrottleInterval": "{{ _data.get('REPLACE_ME_MESSAGE_THREAD_API_REJECT_THROTTLE_INTERVAL', '1') }}"
+    },
+    "threadquery": {
+         "scaleDownLatencyMillis": "{{ _data.get('REPLACE_ME_TQS_SCALE_DOWN_LATENCY_MILLIS', '1000') }}",
+         "minPermits": "{{ _data.get('REPLACE_ME_TQS_MIN_PERMITS', '3') }}",
+         "maxPermits": "{{ _data.get('REPLACE_ME_TQS_MAX_PERMITS', '100') }}"
+    },
+    "filterquery": {
+         "scaleDownLatencyMillis": "{{ _data.get('REPLACE_ME_FILTERQUERY_SCALE_DOWN_LATENCY_MILLIS', '1000') }}",
+         "minPermits": "{{ _data.get('REPLACE_ME_FILTERQUERY_MIN_PERMITS', '3') }}",
+         "maxPermits": "{{ _data.get('REPLACE_ME_FILTERQUERY_MAX_PERMITS', '100') }}"
+    },
+    "account": {
+         "scaleDownLatencyMillis": "{{ _data.get('REPLACE_ME_ACCOUNT_SCALE_DOWN_LATENCY_MILLIS', '1000') }}",
+         "minPermits": "{{ _data.get('REPLACE_ME_ACCOUNT_MIN_PERMITS', '3') }}",
+         "maxPermits": "{{ _data.get('REPLACE_ME_ACCOUNT_MAX_PERMITS', '100') }}"
+    },
+    "usermentions": {
+         "scaleDownLatencyMillis": "{{ _data.get('REPLACE_ME_USERMENTIONS_SCALE_DOWN_LATENCY_MILLIS', '1000') }}",
+         "minPermits": "{{ _data.get('REPLACE_ME_USERMENTIONS_MIN_PERMITS', '3') }}",
+         "maxPermits": "{{ _data.get('REPLACE_ME_USERMENTIONS_MAX_PERMITS', '100') }}"
+    },
+    "userinfo": {
+         "scaleDownLatencyMillis": "{{ _data.get('REPLACE_ME_USERINFO_SCALE_DOWN_LATENCY_MILLIS', '2500') }}",
+         "minPermits": "{{ _data.get('REPLACE_ME_USERINFO_MIN_PERMITS', '3') }}",
+         "maxPermits": "{{ _data.get('REPLACE_ME_USERINFO_MAX_PERMITS', '100') }}"
+    },
+    "attachments_url": {
+         "scaleDownLatencyMillis": "{{ _data.get('REPLACE_ME_ATTACHMENTS_URL_SCALE_DOWN_LATENCY_MILLIS', '1000') }}",
+         "minPermits": "{{ _data.get('REPLACE_ME_ATTACHMENTS_URL_MIN_PERMITS', '90') }}",
+         "maxPermits": "{{ _data.get('REPLACE_ME_ATTACHMENTS_URL_MAX_PERMITS', '100') }}",
+         "lowPriorityRetryAfterSeconds": "{{ _data.get('REPLACE_ME_ATTACHMENTS_URL_LOW_PRIORITY_RETRY_AFTER_SECONDS', '60') }}",
+         "highPriorityRetryAfterSeconds": "{{ _data.get('REPLACE_ME_ATTACHMENTS_URL_HIGH_PRIORITY_RETRY_AFTER_SECONDS', '10') }}"
+    },
+    "bootstrap_v2": {
+         "scaleDownLatencyMillis": "{{ _data.get('REPLACE_ME_BOOTSTRAP_V2_SCALE_DOWN_LATENCY_MILLIS', '1000') }}",
+         "minPermits": "{{ _data.get('REPLACE_ME_BOOTSTRAP_V2_MIN_PERMITS', '3') }}",
+         "maxPermits": "{{ _data.get('REPLACE_ME_BOOTSTRAP_V2_MAX_PERMITS', '100') }}",
+         "lowPriorityRetryAfterSeconds": "{{ _data.get('REPLACE_ME_BOOTSTRAP_V2_LOW_PRIORITY_RETRY_AFTER_SECONDS', '60') }}",
+         "highPriorityRetryAfterSeconds": "{{ _data.get('REPLACE_ME_BOOTSTRAP_V2_HIGH_PRIORITY_RETRY_AFTER_SECONDS', '10') }}"
+    },
+    "deactivated_conversations": {
+          "scaleDownLatencyMillis": "{{ _data.get('REPLACE_ME_DEACTIVATED_CONVERSATIONS_SCALE_DOWN_LATENCY_MILLIS', '1000') }}",
+          "minPermits": "{{ _data.get('REPLACE_ME_DEACTIVATED_CONVERSATIONS_MIN_PERMITS', '3') }}",
+          "maxPermits": "{{ _data.get('REPLACE_ME_DEACTIVATED_CONVERSATIONS_MAX_PERMITS', '100') }}",
+          "lowPriorityRetryAfterSeconds": "{{ _data.get('REPLACE_ME_DEACTIVATED_CONVERSATIONS_LOW_PRIORITY_RETRY_AFTER_SECONDS', '60') }}",
+          "highPriorityRetryAfterSeconds": "{{ _data.get('REPLACE_ME_DEACTIVATED_CONVERSATIONS_HIGH_PRIORITY_RETRY_AFTER_SECONDS', '10') }}"
+    },
+    "dlp": {
+        "max.file.size.upload.MB": 20,
+        "max.chars.file.classifier": 120,
+        "max.textmatch.occurrences": 30,
+        "max.num.file.classifier": 30,
+        "cache.duration.efpolicy": "{{ _data.get('REPLACE_ME_DLP_CACHE_DURATION_EFPOLICY', '60000') }}",
+        "cache.duration.efwhitelist": "{{ _data.get('REPLACE_ME_DLP_CACHE_DURATION_EFWHITELIST', '60000') }}",
+        "cache.duration.efconfig": "{{ _data.get('REPLACE_ME_DLP_CACHE_DURATION_EFCONFIG', '60000') }}"
+    },
+    "malware-scan": {
+        "cache.duration": "{{ _data.get('REPLACE_ME_MALWARE_SCAN_CONFIG_CACHE_DURATION', '60000') }}"
+    },
+    "containerconnector": {
+        "arch": "legacy",
+        "containerselector.rotationalSelector": "true",
+        "containerselector.defaultSelector": "roundrobin",
+        "circuitbreaker.propertiesReloadInMillis": 3600000,
+        "containerselector.rotationalSelector": "true",
+        "containerselector.onHoldTimeoutInMillis": 30000,
+        "containerselector.errorRateTimeInMillis": 10000,
+        "containerselector.requestVolumeThreshold": 5,
+        "containerselector.connectionCacheTimeoutInMillis": 3600000,
+        "containerselector.errorRateLimit": 0.4
+    },
+    "directory": {
+        "baseDirectoryURI": "{{ _data.get('REPLACE_ME_DIR_BASE_URI', 'https://please-define-me-in-salt-pillar.symphony.com') }}",
+        "Authorization": "{{ _data.get('REPLACE_ME_DIR_API_KEY', 'not-a-real-auth-ask-if-need-one') }}",
+        "directoryPathInfo":"/md/directory/v1",
+        "clientReadTimeout": "{{ _data.get('REPLACE_ME_DIR_CLIENT_READ_TIMEOUT', '3000') }}",
+        "clientMaxConnectionsTotal": "{{ _data.get('REPLACE_ME_DIR_CLIENT_MAX_CONNECTIONS_TOTAL', '300') }}",
+        "clientMaxConnectionsPerRoute": "{{ _data.get('REPLACE_ME_DIR_CLIENT_MAX_CONNECTIONS_PER_ROUTE', '150') }}",
+        "userConnectionsPendingOutgoingLimit": "{{ _data.get('REPLACE_ME_DIR_USER_CONNECTIONS_PENDING_OUTGOING_LIMIT', '-1') }}",
+        "postSymphonyProfileFieldsHeader": "{{ _data.get('REPLACE_ME_DIR_POST_SYMPHONY_PROFILE_FIELDS_HEADER', 'companyName') }}",
+        "contextMethod": "{{ _data.get('REPLACE_ME_DIR_CONTEXT_METHOD', 'header') }}"
+    },
+    "esquery": {
+      "cluster_port": 9300,
+      "cluster_name": "{{ _data.get('REPLACE_ME_ES_CLUSTERNAME', '') }}",
+      "cluster_hostnames": "{{ _data.get('REPLACE_ME_ELK_CLUSTER_ENDPOINT', '127.0.0.1') }}",
+      "namespace": "{{ _data.get('REPLACE_ME_ELK_NAMESPACE', '') }}"
+    },
+    "elasticsearch": {
+        "directory": {
+            "enabled": "{{ _data.get('REPLACE_ME_ES_PEOPLE_ENABLED', 'false') }}",
+            "cluster_hostname": "{{ _data.get('REPLACE_ME_ES_PEOPLE_CLUSTER_HOSTNAME', '127.0.0.1') }}",
+            "cluster_port": "{{ _data.get('REPLACE_ME_ES_PEOPLE_CLUSTER_PORT', '9201') }}",
+            "namespace": "{{ _data.get('REPLACE_ME_ES_PEOPLE_NAMESPACE', '') }}",
+            "http_protocol": "{{ _data.get('REPLACE_ME_ES_PEOPLE_HTTP_PROTOCOL', 'http') }}",
+            "index_interval": "{{ _data.get('REPLACE_ME_ES_PEOPLE_INDEX_INTERVAL', '1000') }}",
+            "index_connect_timeout": "{{ _data.get('REPLACE_ME_ES_PEOPLE_INDEX_CONNECT_TIMEOUT', '1000') }}",
+            "index_socket_timeout": "{{ _data.get('REPLACE_ME_ES_PEOPLE_INDEX_SOCKET_TIMEOUT', '3000') }}",
+            "search_connect_timeout": "{{ _data.get('REPLACE_ME_ES_PEOPLE_CONNECT_TIMEOUT', '1000') }}",
+            "search_socket_timeout": "{{ _data.get('REPLACE_ME_ES_PEOPLE_SOCKET_TIMEOUT', '3000') }}"
+        },
+        "room": {
+            "enabled": "{{ _data.get('REPLACE_ME_ES_ROOM_ENABLED', 'false') }}",
+            "cluster_hostname": "{{ _data.get('REPLACE_ME_ES_ROOM_CLUSTER_HOSTNAME', '127.0.0.1') }}",
+            "cluster_port": "{{ _data.get('REPLACE_ME_ES_ROOM_CLUSTER_PORT', '9201') }}",
+            "namespace": "{{ _data.get('REPLACE_ME_ES_ROOM_NAMESPACE', '') }}",
+            "http_protocol": "{{ _data.get('REPLACE_ME_ES_ROOM_HTTP_PROTOCOL', 'http') }}",
+            "index_interval": "{{ _data.get('REPLACE_ME_ES_ROOM_INDEX_INTERVAL', '1000') }}",
+            "index_connect_timeout": "{{ _data.get('REPLACE_ME_ES_ROOM_INDEX_CONNECT_TIMEOUT', '1000') }}",
+            "index_socket_timeout": "{{ _data.get('REPLACE_ME_ES_ROOM_INDEX_SOCKET_TIMEOUT', '3000') }}",
+            "search_connect_timeout": "{{ _data.get('REPLACE_ME_ES_ROOM_CONNECT_TIMEOUT', '1000') }}",
+            "search_socket_timeout": "{{ _data.get('REPLACE_ME_ES_ROOM_SOCKET_TIMEOUT', '3000') }}"
+        },
+        "socialmessage": {
+            "enabled": "{{ _data.get('REPLACE_ME_ES_SOCIALMSG_ENABLED', 'false') }}",
+            "cluster_hostname": "{{ _data.get('REPLACE_ME_ES_SOCIALMSG_CLUSTER_HOSTNAME', '127.0.0.1') }}",
+            "cluster_port": "{{ _data.get('REPLACE_ME_ES_SOCIALMSG_CLUSTER_PORT', '9201') }}",
+            "namespace": "{{ _data.get('REPLACE_ME_ES_SOCIALMSG_NAMESPACE', '') }}",
+            "http_protocol": "{{ _data.get('REPLACE_ME_ES_SOCIALMSG_HTTP_PROTOCOL', 'http') }}",
+            "index_interval": "{{ _data.get('REPLACE_ME_ES_SOCIALMSG_INDEX_INTERVAL', '1000') }}",
+            "index_connect_timeout": "{{ _data.get('REPLACE_ME_ES_SOCIALMSG_INDEX_CONNECT_TIMEOUT', '1000') }}",
+            "index_socket_timeout": "{{ _data.get('REPLACE_ME_ES_SOCIALMSG_INDEX_SOCKET_TIMEOUT', '3000') }}",
+            "search_connect_timeout": "{{ _data.get('REPLACE_ME_ES_SOCIALMSG_CONNECT_TIMEOUT', '1000') }}",
+            "search_socket_timeout": "{{ _data.get('REPLACE_ME_ES_SOCIALMSG_SOCKET_TIMEOUT', '3000') }}"
+        }
+   },
+    "federation": {
+      "users": "1"
+    },
+    "firehose": {
+        "heartbeat.task.schedule.secs":15,
+        "worker.pool.size":50,
+        "max.connection":2,
+        "kafka.endpointid":"legacyfirehose"
+    },
+    "infobarrier": {
+        "serviceUrl": "https://{{ _data.get('REPLACE_ME_ELB_INTERNAL', '') }}/infobarrier/barrier/check",
+        "store.type": "{{ _data.get('REPLACE_ME_IB_STORE_TYPE', 'SINGLE') }}"
+    },
+    "ingestor": {
+        "audience.limit": "300000",
+        "kafka.endpointid": "ingestor",
+        "url.messageservice": "https://{{ _data.get('REPLACE_ME_ELB_INTERNAL', '') }}/ingestor/MessageService",
+        "vulgarityregex": "\\b(?:cunt|f'[dn]|eff?'e?d|[s$]h[a1!i]t(ty|s)?((head|hole)\\w*)?|[a@](ss(es)?|rses?)(h[o0]le\\w*)?|\\w*(f|ph)(u|[\\x21-\\x2F\\x3A-\\x40\\x5B-\\x60\\x7B-\\x7E\\xA3])(c|[\\x21-\\x2F\\x3A-\\x40\\x5B-\\x60\\x7B-\\x7E\\xA3])k\\w*|mast[eu]rbat\\w*|beats?\\s+off\\s+(the|his)\\s+(bishop|dummy|meat|stick)|cup\\w*\\s+the\\s+bishop|chok\\w+\\s+\\w+\\s+chicken|greas\\w*\\s+(the|her)\\s+gash|(jack|jerk|gh?erk)\\w*(\\s+(me|you|us|him))?\\s+off|hand\\s*job|tickl\\w+\\s+(the|her)\\s+taco|bia?tch\\w*|cum|cho(de|ade?)|fags?(got\\w*)?|slut\\w*|douche\\w*|cooch\\w*|nigg(a|er)\\w*|\\w*whore\\w*|cock(suck\\w*)?)\\b",
+        "messageconsumer.threadpoolsize": 40
+    },
+    "jwt": {
+        "publicKey": "{{ _data.get('REPLACE_ME_JWT_PEM_PUBLIC_KEY', '') }}",
+        "privateKey": "{{ _data.get('REPLACE_ME_JWT_PEM_PRIVATE_KEY', '') }}"
+    },
+    "apigateway_token": {
+        "secret": "{{ _data.get('REPLACE_ME_APIGATEWAY_TOKEN_SECRET', '') }}"
+    },
+    "messagebus": {
+        "meta": {
+            "provider": "{{ _data.get('REPLACE_ME_MSG_BUS_PROVIDER', '') }}",
+            "className": "{{ _data.get('REPLACE_ME_MSG_BUS_IMPL_CLASS', '') }}",
+            "namespace": "{{ _data.get('REPLACE_ME_MSG_BUS_NAMESPACE', _data.get('REPLACE_ME_POD_NAME', '')) }}"
+        },
+        "kafka": {
+            "consumer": {
+                "useEncryption": "{{ _data.get('REPLACE_ME_MSG_BUS_USE_ENCRYPTION', '') }}",
+                "encryption.key": "{{ _data.get('REPLACE_ME_MSG_BUS_ENCRYPTION_KEY', '') }}",
+                "zookeeper.connect": "{{ _data.get('REPLACE_ME_ZK_QUORUM_KAFKA', '') }}",
+                "bootstrap.servers": "{{ _data.get('REPLACE_ME_KAFKA_BROKERS', '') }}"
+            },
+            "producer": {
+                "useEncryption": "{{ _data.get('REPLACE_ME_MSG_BUS_USE_ENCRYPTION', '') }}",
+                "encryption.key": "{{ _data.get('REPLACE_ME_MSG_BUS_ENCRYPTION_KEY', '') }}",
+                "bootstrap.servers": "{{ _data.get('REPLACE_ME_KAFKA_BROKERS', '') }}"
+            },
+            "healthcheck": {
+                "zookeeper.connect": "{{ _data.get('REPLACE_ME_ZK_QUORUM_KAFKA', '') }}"
+            }
+        },
+        "google": {
+            "useEncryption": "{{ _data.get('REPLACE_ME_MSG_BUS_USE_ENCRYPTION', '') }}",
+            "encryption.key": "{{ _data.get('REPLACE_ME_MSG_BUS_ENCRYPTION_KEY', '') }}",
+            "project_id": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_PROJECT_ID', '') }}",
+            "application_name": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_APPLICATION_NAME', '') }}",
+            "private_key": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_PRIVATE_KEY', '') }}",
+            "client_email": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_CLIENT_EMAIL', '') }}",
+            "dead_letter_queue_threshold": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_DEAD_LETTER_QUEUE_THRESHOLD', '86400000') }}",
+            "ack_deadline": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_ACK_DEADLINE', '10') }}",
+            "error_ack_deadline": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_ERROR_ACK_DEADLINE', '600') }}",
+            "batchMessageRequestSize": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_BATCH_MESSAGE_REQUEST_SIZE', '100') }}"
+        },
+        "snssqs": {
+          "useEncryption": "{{ _data.get('REPLACE_ME_MSG_BUS_USE_ENCRYPTION', 'true') }}",
+          "encryption.key": "{{ _data.get('REPLACE_ME_MSG_BUS_ENCRYPTION_KEY', '') }}",
+          "aws.accessKeyId": "{{ _data.get('REPLACE_ME_SNSSQS_AWS_ACCESS_KEY_ID', '') }}",
+          "aws.secretKey": "{{ _data.get('REPLACE_ME_SNSSQS_AWS_SECRET_KEY', '') }}",
+          "aws.region.name": "{{ _data.get('REPLACE_ME_SNSSQS_AWS_REGION_NAME', '') }}",
+          "s3LargeMessageBucketName": "{{ _data.get('REPLACE_ME_SNSSQS_S3_LARGE_MESSAGE_BUCKET_NAME', '') }}",
+          "receiveMessageWaitTimeSeconds": "{{ _data.get('REPLACE_ME_SNSSQS_RECEIVE_MESSAGE_WAIT_TIME_SECONDS', '') }}",
+          "messageRetentionPeriod": "{{ _data.get('REPLACE_ME_SNSSQS_MESSAGE_RETENTION_PERIOD', '') }}",
+          "visibilityTimeout": "{{ _data.get('REPLACE_ME_SNSSQS_VISIBILITY_TIMEOUT', '') }}",
+          "visibilityTimeoutOnError": "{{ _data.get('REPLACE_ME_SNSSQS_VISIBILITY_TIMEOUT_ON_ERROR', '') }}",
+          "maxNumberOfMessages": "{{ _data.get('REPLACE_ME_SNSSQS_MAX_NUMBER_OF_MESSAGES', '') }}",
+          "deadLetterQueueThreshold": "{{ _data.get('REPLACE_ME_SNSSQS_DEAD_LETTER_QUEUE_THRESHOLD', '') }}"
+        }
+    },
+    "kafka": {
+        "consumer": {
+            "auto.commit.interval.ms": "30000",
+            "encryption": false,
+            "fetch.message.max.bytes": "1048576",
+            "fetch.wait.max.ms": "100",
+            "socket.receive.buffer.bytes": "2097152",
+            "zookeeper.connect": "{{ _data.get('REPLACE_ME_ZK_QUORUM_KAFKA', '') }}",
+            "zookeeper.connection.timeout.ms": "6000",
+            "zookeeper.sync.time.ms": "2000",
+            "rebalance.max.retries": "10",
+            "rebalance.backoff.ms": "5000",
+            "bootstrap.servers": "{{ _data.get('REPLACE_ME_KAFKA_BROKERS', '') }}"
+        },
+        "producer": {
+            "batch.num.messages": "500",
+            "compression.codec": "gzip",
+            "encryption": false,
+            "metadata.broker.list": "{{ _data.get('REPLACE_ME_KAFKA_BROKERS', '') }}",
+            "producer.type": "async",
+            "queue.buffering.max.messages": "1000",
+            "queue.buffering.max.ms": "5000",
+            "queue.enqueue.timeout.ms": "-1",
+            "request.required.acks": "0",
+            "secure": true,
+            "max.block.ms": "10000",
+            "batch.size": "500000",
+            "compression.type": "gzip",
+            "max.in.flight.requests.per.connection": "1",
+            "buffer.memory": "100000000",
+            "linger.ms": "0",
+            "bootstrap.servers": "{{ _data.get('REPLACE_ME_KAFKA_BROKERS', '') }}",
+            "acks": "0"
+        },
+        "reliableProducer": {
+            "compression.codec": "gzip",
+            "encryption": false,
+            "metadata.broker.list": "{{ _data.get('REPLACE_ME_KAFKA_BROKERS', '') }}",
+            "producer.type": "sync",
+            "request.required.acks": "1",
+            "secure": true,
+            "max.block.ms": "10000",
+            "batch.size": "500000",
+            "compression.type": "gzip",
+            "max.in.flight.requests.per.connection": "1",
+            "buffer.memory": "100000000",
+            "linger.ms": "0",
+            "bootstrap.servers": "{{ _data.get('REPLACE_ME_KAFKA_BROKERS', '') }}",
+            "acks": "1"
+        },
+        "topic": {
+            "threads.per.topic": "readReceipt:2"
+        },
+        "veryReliableProducer": {
+            "compression.codec": "gzip",
+            "encryption": false,
+            "metadata.broker.list": "{{ _data.get('REPLACE_ME_KAFKA_BROKERS', '') }}",
+            "producer.type": "sync",
+            "request.required.acks": "-1",
+            "secure": true,
+            "max.block.ms": "10000",
+            "batch.size": "500000",
+            "compression.type": "gzip",
+            "max.in.flight.requests.per.connection": "1",
+            "buffer.memory": "100000000",
+            "linger.ms": "0",
+            "bootstrap.servers": "{{ _data.get('REPLACE_ME_KAFKA_BROKERS', '') }}",
+            "acks": "all"
+        }
+    },
+    "login": {
+        "app.url": "",
+        "serviceurl": "",
+        "webid.url": "",
+        "enforceCsrfValidation": "{{ _data.get('REPLACE_ME_ENFORCE_CSRF_VALIDATION', 'False').lower() }}"
+    },
+    "logAggregator": {
+        "kafka.endpoint": "log_aggregator"
+    },
+    "maestro": {
+        "admin.users": "{{ _data.get('REPLACE_ME_ADMIN_USERS', '') }}",
+        "d9ProvisioningAuthorizedUsers": "",
+        "dbConnectionsPerHost": "100",
+        "dbConnectTimeout":"5000",
+        "dbSocketTimeout":"10000",
+        "dbKerberosAuthenticationOn": "false",
+        "dbName": "{{ _data.get('REPLACE_ME_MONGO_NAMESPACE', '') }}",
+        "dbServerAddresses": "{{ _data.get('REPLACE_ME_MONGO_SERVERS', '') }}",
+        "dbThreadsAllowedToBlockForConnectionMultiplier": "50",
+        "dbUser": "wparukt",
+        "latestReadMsgTimeUpdateBatchSize": "500",
+        "latestReadMsgTimeUpdateIntervalInSec": "10",
+        "maestroMaintenanceIntervalSeconds": "43200",
+        "useSSLConnection": "true",
+        "dbReadPreference": "{{ _data.get('REPLACE_ME_MONGO_READ_CONCERN', 'nearest') }}",
+        "dbWriteConcern": "{{ _data.get('REPLACE_ME_MONGO_WRITE_CONCERN', 'majority') }}",
+        "mongoAuthType": "{{ _data.get('REPLACE_ME_MONGO_AUTH_TYPE', 'none') }}",
+        "mongoAuthDB": "{{ _data.get('REPLACE_ME_MONGO_AUTH_DB', 'admin') }}",
+        "mongoAuthUsername": "{{ _data.get('REPLACE_ME_MONGO_AUTH_USERNAME', '') }}",
+        "mongoAuthPassword": "{{ _data.get('REPLACE_ME_MONGO_AUTH_PASSWORD', '') }}",
+        "mongoAuthFallback": "{{ _data.get('REPLACE_ME_MONGO_AUTH_FALLBACK', 'auto') }}"
+    },
+    "mail": {
+        "from_address": "{{ _data.get('REPLACE_ME_FROM_EMAIL', 'no-reply@symphony.com') }}",
+        "sendgrid.api.key": "{{ _data.get('REPLACE_ME_SENDGRID_API_KEY', '') }}"
+    },
+    "mail_internal_only": {
+        "from_address": "{{ _data.get('REPLACE_ME_FROM_EMAIL_INTERNAL', 'no-reply@symphony.com') }}"
+    },
+    "twilio": {
+        "accountSid":"{{ _data.get('REPLACE_ME_TWILIO_ACCOUNT_SID', '') }}",
+        "authToken":"{{ _data.get('REPLACE_ME_TWILIO_AUTH_TOKEN', '') }}",
+        "symphonyTwilioNumber":"{{ _data.get('REPLACE_ME_TWILIO_NUMBER', '') }}"
+        "messagingServiceSid":"{{ _data.get('REPLACE_ME_MESSAGING_SERVICE_SID', '') }}"
+    },
+    "messageprocessor": {
+        "kafka.endpointid": "messageprocessor"
+    },
+    "messagestore": {
+        "kafka.endpointid": "messagestore"
+    },
+    "monitoring": {
+        "events": {
+            "activeLevel": "{{ _data.get('REPLACE_ME_APP_METRICS_ACTIVE_LEVEL', '') }}"
+        },
+        "appMetrics": {
+            "activeLevel": "{{ _data.get('REPLACE_ME_APP_METRICS_ACTIVE_LEVEL', '') }}",
+            "reporterTypes":"Jmx",
+            "reportInterval":"10000"
+        },
+        "graphite": {
+            "uri": "{{ _data.get('REPLACE_ME_MON_GRAPHITE_URI', '') }}",
+            "port": "{{ _data.get('REPLACE_ME_MON_GRAPHITE_PORT', '2003') }}"
+        },
+        "statsd": {
+            "uri": "{{ _data.get('REPLACE_ME_MON_STATSD_URI', '') }}",
+            "port": "{{ _data.get('REPLACE_ME_MON_STATSD_PORT', '3000') }}"
+        }
+    },
+    "pod": {
+        "id": "{{ _data.get('REPLACE_ME_POD_ID', '') }}",
+        "extId": "{{ _data.get('REPLACE_ME_POD_ID_EXTERNAL', '') }}",
+        "name": "{{ _data.get('REPLACE_ME_POD_NAME', '') }}",
+        "public": {{ _data.get('REPLACE_ME_PUBLIC_POD', 'False').lower() }},
+        "enforcePostMessageLengthCheck": {{ _data.get('REPLACE_ME_ENFORCE_POST_MESSAGE_LENGTH_CHECK', 'False').lower() }},
+        "canShowHistory": {{ _data.get('REPLACE_ME_CAN_SHOW_HISTORY', 'False').lower() }},
+        "cep": {{ _data.get('REPLACE_ME_CEP', 'False').lower() }},
+        "cepSponsorPodId": "{{ _data.get('REPLACE_ME_CEP_SPONSOR_POD_ID', '') }}",
+        "maxRoomSize": "{{ _data.get('REPLACE_ME_MAX_ROOM_SIZE', '') }}",
+        "myCepPodIds": "{{ _data.get('REPLACE_ME_MY_CEP_POD_IDS', '') }}",
+        "federationBotIds": "{{ _data.get('REPLACE_ME_FEDERATION_BOT_IDS', '') }}"
+    },
+    "pubnub": {
+        "kafka.endpointid": "pubnub",
+        "threadPoolSize": "15"
+    },
+    "notificationProcessor": {
+        "kafka.endpointid": "notification"
+    },
+    "recaptcha": {
+        "secretkey": "6LftVv8SAAAAAMcy838pGs52Je8xW9bVzb0v9nEf",
+        "sitekey": "6LftVv8SAAAAAFxweJaHvwLPBlZm1ZIetZ2Otnok",
+        "url": "https://www.google.com/recaptcha/api/siteverify"
+    },
+    "relay": {
+        "mode": "{{ _data.get('REPLACE_ME_RELAY_MODE', 'SoftHSM') }}",
+        "partitionName": "{{ _data.get('REPLACE_ME_HSM_PARTITION_NAME', 'na') }}",
+        "{{ _data.get('REPLACE_ME_HSM_PARTITION_NAME', 'na') }}": "{{ _data.get('REPLACE_ME_HSM_PARTITION_PW', 'na') }}",
+        "keystoreName": "{{ _data.get('REPLACE_ME_HSM_KEYSTORE', '') }}",
+        "keystorePassword": "{{ _data.get('REPLACE_ME_HSM_KEYSTORE_PW', '') }}",
+        "account": "keymanager",
+        "secret": "{{ _data.get('REPLACE_ME_KEYMANAGER_PW', '') }}",
+        "storagePassword": "pazzwd",
+        "secureDir": "/data/tomcat/temp",
+        "entityKey": "{{ _data.get('REPLACE_ME_RELAY_ENTITY_KEY', '') }}",
+        "issuingCA": "{{ _data.get('REPLACE_ME_KM_ISSUING_CA', 'False').lower() }}",
+        "allowRenewals": "{{ _data.get('REPLACE_ME_ALLOW_RENEWALS', 'True').lower() }}"
+    },
+    "retention": {
+        "activeClientServiceVersion": "1.0.0",
+        "alertEmailReceiver": "alerts@symphony.com",
+        "archive.runhour": "2",
+        "archive.runinterval": "24",
+        "creme.appname": "LiveCurrent{{ _data.get('REPLACE_ME_CREME_APP_NAME', '') }}",
+        "creme.ftp.directory": "adavid",
+        "creme.ftp.password": "{{ _data.get('REPLACE_ME_FTP_CREME_USER_PW', '') }}",
+        "creme.ftp.server": "itrader.etc.test.symphony.com",
+        "creme.ftp.username": "{{ _data.get('REPLACE_ME_FTP_CREME_USER', '') }}",
+        "kafka.endpointid": "retention",
+        "minimumClientServiceVersion": "1.0.0",
+        "symphony.ftp.admin": "{{ _data.get('REPLACE_ME_FTP_ADMIN', '') }}",
+        "symphony.ftp.admin.password": "{{ _data.get('REPLACE_ME_FTP_ADMIN_PW', '') }}",
+        "symphony.ftp.directory": "/retention/",
+        "symphony.ftp.host": "{{ _data.get('REPLACE_ME_HOSTNAME', '') }}",
+        "symphony.ftp.password": "{{ _data.get('REPLACE_ME_FTP_USER_PW', '') }}",
+        "symphony.ftp.user": "{{ _data.get('REPLACE_ME_FTP_USER', '') }}",
+        "symphony.ftp.customer.user": "{{ _data.get('REPLACE_ME_CONTENT_EXPORT_USER', '') }}",
+        "format": "{{ _data.get('REPLACE_ME_RETENTION_FORMAT', '') }}"
+    },
+    "search": {
+         "directory": {
+            "kafka.endpointid": "search",
+            "solr.bufferSize": "1500",
+            "solr.collectionName": "directory",
+            "solr.indexUrl": "{{ _data.get('REPLACE_ME_SOLR_INDEX_URL', '') }}",
+            "solr.mode": "solrcloud",
+            "solr.queryUrl": "{{ _data.get('REPLACE_ME_SOLR_QUERY_URL', '') }}",
+            "solr.timeIntervalInSec": "15",
+            "last.activity.date.update.interval" : "60",
+            "client.timeout": "{{ _data.get('REPLACE_ME_SEARCH_DIRECTORY_TIMEOUT', '10000') }}",
+            "solr.namespace": "{{ _data.get('REPLACE_ME_SOLR_NAMESPACE', '') }}"
+        },
+        "room": {
+            "kafka.endpointid": "search",
+            "solr.bufferSize": "1500",
+            "solr.collectionName": "room",
+            "solr.indexUrl": "{{ _data.get('REPLACE_ME_SOLR_INDEX_URL', '') }}",
+            "solr.mode": "solrcloud",
+            "solr.queryUrl": "{{ _data.get('REPLACE_ME_SOLR_QUERY_URL', '') }}",
+            "solr.timeIntervalInSec": "10",
+            "client.timeout": "{{ _data.get('REPLACE_ME_SEARCH_ROOM_TIMEOUT', '5000') }}",
+            "solr.namespace": "{{ _data.get('REPLACE_ME_SOLR_NAMESPACE', '') }}"
+        },
+        "socialmessage": {
+            "kafka.endpointid": "search",
+            "solr.bufferSize": "1500",
+            "solr.collectionName": "socialmessage",
+            "solr.indexUrl": "{{ _data.get('REPLACE_ME_SOLR_INDEX_URL', '') }}",
+            "solr.mode": "solrcloud",
+            "solr.queryUrl": "{{ _data.get('REPLACE_ME_SOLR_QUERY_URL', '') }}",
+            "solr.timeIntervalInSec": "15",
+            "twKeepHistoryInHours": "24",
+            "client.timeout": "{{ _data.get('REPLACE_ME_SEARCH_SOCIALMSG_TIMEOUT', '20000') }}",
+            "solr.namespace": "{{ _data.get('REPLACE_ME_SOLR_NAMESPACE', '') }}",
+            "retentionPeriodInMonths": "{{ _data.get('REPLACE_ME_SOLR_SOCIALMESSAGE_RETENTION_PERIOD_IN_MONTHS', '12') }}",
+            "purgeFrequencyInHours": "{{ _data.get('REPLACE_ME_SOLR_SOCIALMESSAGE_PURGE_FREQUENCY_IN_HOURS', '24') }}",
+            "autoDataPurgeEnabled": "{{ _data.get('REPLACE_ME_SOLR_SOCIALMESSAGE_AUTO_DATAPURGE_ENABLED', 'false') }}",
+            "dataPurgeInitTimeInHoursUTC": "{{ _data.get('REPLACE_ME_SOLR_SOCIALMESSAGE_PURGE_INIT_TIME_IN_HOURS_UTC', '4') }}"
+        }
+    },
+    "storage": {
+        "bucket": "{{ _data.get('REPLACE_ME_BUCKET_UPLOADS', '') }}",
+        "externalBucket": "{{ _data.get('REPLACE_ME_BUCKET_EXTERNAL', 'dev-global-file-uploads') }}",
+        "installerBucket": "{{ _data.get('REPLACE_ME_BUCKET_INSTALLER', 'resources.symphony.com') }}",
+        "key": "{{ _data.get('REPLACE_ME_STORAGE_KEY', 'gLPpXmxQUEK7Hbt959Tatk68UVj3uHyQ') }}",
+        "namespace": "{{ _data.get('REPLACE_ME_STORAGE_NAMESPACE', '') }}",
+        "support.mimetype": "application/octet-stream:heic,application/octet-stream:heif,application/octet-stream:hevc,application/octet-stream:265,application/vnd.ms-word.document.macroEnabled.12:docm,application/vnd.ms-excel.sheet.macroEnabled.12:xlsm,application/vnd.ms-powerpoint.presentation.macroEnabled.12:pptm,application/vnd.ms-excel:xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:xlsx,application/zip:xlsx,application/pdf:pdf,application/msword:doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document:docx,application/zip:docx,application/mspowerpoint:ppt,application/powerpoint:ppt,application/vnd.ms-powerpoint:ppt,application/x-mspowerpoint:ppt,application/vnd.openxmlformats-officedocument.presentationml.presentation:pptx,application/zip:pptx,image/jpeg:jpg,image/jpeg:jpeg,image/png:png,image/gif:gif,image/tiff:tif,image/x-tiff:x-tiff,image/tiff:tiff,image/bmp:bmp,image/wbmp:wbmp,video/mp4:mp4,video/m4v:m4v,video/quicktime:mov,video/mpv:mpg,video/x-msvideo:avi,video/mpeg:mpeg,text/csv:csv,application/octet-stream:cdi,text/plain:txt,application/xml:xml,text/xml:xml,application/zip:zip,application/rtf:rtf,text/rtf:rtf,application/vnd.ms-outlook:msg,text/xml:xsd,application/x-zip-compressed:zip"
+    },
+    "cecl": {
+        "cecl.bucket.name": "{{ _data.get('REPLACE_ME_BUCKET_CECL', '') }}",
+        "cecl.access.key" : "{{ _data.get('REPLACE_ME_CECL_AWS_ACCESS_KEY', '') }}",
+        "cecl.secret.key" : "{{ _data.get('REPLACE_ME_CECL_AWS_SECRET_KEY', '') }}",
+        "cecl.gcp.storage.account.private.key" : "{{ _data.get('REPLACE_ME_CECL_GCP_STORAGE_PRIVATE_KEY', '') }}",
+        "cecl.gcp.storage.account.name" : "{{ _data.get('REPLACE_ME_CECL_GCP_STORAGE_ACCOUNT_NAME', '') }}",
+        "cecl.gcp.project.id" : "{{ _data.get('REPLACE_ME_CECL_GCP_PROJECT_ID', '') }}"
+        },
+    "userpic": {
+        "globalBucket" : "{{ _data.get('REPLACE_ME_GLOBAL_BUCKET_AVATARS', 'dev-global-avatars') }}",
+        "targetSizes": "50,150,500,600",
+        "avatarsPrefix": "{{ _data.get('REPLACE_ME_FOLDER_AVATARS', '') }}",
+        "avatarsAccessKey": "{{ _data.get('REPLACE_ME_AVATARS_ACCESS_KEY', '') }}",
+        "avatarsSecretKey": "{{ _data.get('REPLACE_ME_AVATARS_SECRET_KEY', '') }}"
+    },
+    "version": {
+        "environment": "{{ _data.get('REPLACE_ME_POD_ENV', '') }}",
+        "versionMajor": {{ _data.get('REPLACE_ME_VERS_MAJOR', '1') }},
+        "versionMinor": {{ _data.get('REPLACE_ME_VERS_MINOR', '0') }},
+        "versionPatch": {{ _data.get('REPLACE_ME_VERS_PATCH', '0') }}
+    },
+    "webcontroller": {
+        "baseDataQueryURI": "https://{{ _data.get('REPLACE_ME_ELB_INTERNAL', '') }}",
+        "baseInfoBarrierURI": "https://{{ _data.get('REPLACE_ME_ELB_INTERNAL', '') }}",
+        "baseIngestorURI": "https://{{ _data.get('REPLACE_ME_ELB_INTERNAL', '') }}",
+        "baseMaestroURI": "https://{{ _data.get('REPLACE_ME_ELB_INTERNAL', '') }}",
+        "baseRetentionURI": "https://{{ _data.get('REPLACE_ME_ELB_INTERNAL', '') }}",
+        "baseSearchURI": "https://{{ _data.get('REPLACE_ME_ELB_INTERNAL', '') }}",
+        "baseESQueryModuleURI": "https://{{ _data.get('REPLACE_ME_ELB_INTERNAL', '') }}",
+        "baseWebControllerURI": "https://{{ _data.get('REPLACE_ME_ELB_INTERNAL', '') }}",
+        "baseDisclaimerURI": "https://{{ _data.get('REPLACE_ME_ELB_INTERNAL', '') }}",
+        "oneTimeUANoticeKey": "ONE_TIME_UA_NOTICE_KEY",
+        "refreshIntervalForActiveUsersInMin": "1",
+        "serviceurl": "",
+        "startupLegalNoticeKey": "STARTUP_LEGAL_NOTICE",
+        "timeBetweenLegalAcknowledgements": "604800000",
+        "ratelimit": "20",
+        "fileSharingDisclaimerRequired" : "{{ _data.get('REPLACE_ME_FILE_SHARING_DISCLAIMER_REQUIRED', 'False').lower() }}"
+    },
+    "zookeeper": {
+        "quorum": "{{ _data.get('REPLACE_ME_ZK_QUORUM', '') }}",
+        "namespace": "{{ _data.get('REPLACE_ME_POD_NAME', '') }}"
+    },
+    "rtc": {
+        "cloud9": {
+            "meta": {
+                "provider": "{{ _data.get('REPLACE_ME_MSG_BUS_PROVIDER', '') }}",
+                "className": "{{ _data.get('REPLACE_ME_MSG_BUS_IMPL_CLASS', '') }}",
+                "namespace": "{{ _data.get('REPLACE_ME_MSG_BUS_NAMESPACE', _data.get('REPLACE_ME_POD_NAME', '')) }}-rtc"
+            },
+            "kafka": {
+                "consumer": {
+                    "useEncryption": "{{ _data.get('REPLACE_ME_CLOUD9_MSG_BUS_USE_ENCRYPTION', 'false') }}",
+                    "encryption.key": "{{ _data.get('REPLACE_ME_CLOUD9_MSG_BUS_ENCRYPTION_KEY', '') }}",
+                    "zookeeper.connect": "{{ _data.get('REPLACE_ME_ZK_QUORUM_KAFKA', '') }}",
+                    "bootstrap.servers": "{{ _data.get('REPLACE_ME_KAFKA_BROKERS', '') }}"
+                },
+                "producer": {
+                    "useEncryption": "{{ _data.get('REPLACE_ME_CLOUD9_MSG_BUS_USE_ENCRYPTION', 'false') }}",
+                    "encryption.key": "{{ _data.get('REPLACE_ME_CLOUD9_MSG_BUS_ENCRYPTION_KEY', '') }}",
+                    "bootstrap.servers": "{{ _data.get('REPLACE_ME_KAFKA_BROKERS', '') }}"
+                },
+                "healthcheck": {
+                    "zookeeper.connect": "{{ _data.get('REPLACE_ME_ZK_QUORUM_KAFKA', '') }}"
+                }
+            },
+            "google": {
+                "useEncryption": "{{ _data.get('REPLACE_ME_CLOUD9_MSG_BUS_USE_ENCRYPTION', 'false') }}",
+                "encryption.key": "{{ _data.get('REPLACE_ME_CLOUD9_MSG_BUS_ENCRYPTION_KEY', '') }}",
+                "project_id": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_PROJECT_ID', '') }}",
+                "application_name": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_APPLICATION_NAME', '') }}",
+                "private_key": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_PRIVATE_KEY', '') }}",
+                "client_email": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_CLIENT_EMAIL', '') }}",
+                "dead_letter_queue_threshold": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_DEAD_LETTER_QUEUE_THRESHOLD', '86400000') }}",
+                "ack_deadline": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_ACK_DEADLINE', '10') }}",
+                "error_ack_deadline": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_ERROR_ACK_DEADLINE', '600') }}",
+                "batchMessageRequestSize": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_BATCH_MESSAGE_REQUEST_SIZE', '100') }}"
+            },
+            "snssqs": {
+              "useEncryption": "{{ _data.get('REPLACE_ME_CLOUD9_MSG_BUS_USE_ENCRYPTION', 'false') }}",
+              "encryption.key": "{{ _data.get('REPLACE_ME_CLOUD9_MSG_BUS_ENCRYPTION_KEY', '') }}",
+              "aws.accessKeyId": "{{ _data.get('REPLACE_ME_SNSSQS_AWS_ACCESS_KEY_ID', '') }}",
+              "aws.secretKey": "{{ _data.get('REPLACE_ME_SNSSQS_AWS_SECRET_KEY', '') }}",
+              "aws.region.name": "{{ _data.get('REPLACE_ME_SNSSQS_AWS_REGION_NAME', '') }}",
+              "s3LargeMessageBucketName": "{{ _data.get('REPLACE_ME_SNSSQS_S3_LARGE_MESSAGE_BUCKET_NAME', '') }}",
+              "receiveMessageWaitTimeSeconds": "{{ _data.get('REPLACE_ME_SNSSQS_RECEIVE_MESSAGE_WAIT_TIME_SECONDS', '') }}",
+              "messageRetentionPeriod": "{{ _data.get('REPLACE_ME_SNSSQS_MESSAGE_RETENTION_PERIOD', '') }}",
+              "visibilityTimeout": "{{ _data.get('REPLACE_ME_SNSSQS_VISIBILITY_TIMEOUT', '') }}",
+              "visibilityTimeoutOnError": "{{ _data.get('REPLACE_ME_SNSSQS_VISIBILITY_TIMEOUT_ON_ERROR', '') }}",
+              "maxNumberOfMessages": "{{ _data.get('REPLACE_ME_SNSSQS_MAX_NUMBER_OF_MESSAGES', '') }}",
+              "deadLetterQueueThreshold": "{{ _data.get('REPLACE_ME_SNSSQS_DEAD_LETTER_QUEUE_THRESHOLD', '') }}"
+            }
+        }
+    },
+    "audit": {
+         "meta": {
+            "provider": "snssqs",
+            "className": "com.symphony.messaging.impl.aws.snssqs.SNSSQSBroker",
+            "namespace": "sym-s2"
+        },
+        "snssqs": {
+             "useEncryption": "{{ _data.get('REPLACE_ME_MSG_BUS_USE_ENCRYPTION', 'true') }}",
+             "encryption.key": "{{ _data.get('REPLACE_ME_MSG_BUS_ENCRYPTION_KEY', '') }}",
+             "aws.accessKeyId": "{{ _data.get('REPLACE_ME_SNSSQS_AWS_ACCESS_KEY_ID', '') }}",
+             "aws.secretKey": "{{ _data.get('REPLACE_ME_SNSSQS_AWS_SECRET_KEY', '') }}",
+             "aws.region.name": "{{ _data.get('REPLACE_ME_SNSSQS_AWS_REGION_NAME', '') }}",
+             "s3LargeMessageBucketName": "{{ _data.get('REPLACE_ME_SNSSQS_S3_LARGE_MESSAGE_BUCKET_NAME', '') }}",
+             "receiveMessageWaitTimeSeconds": "{{ _data.get('REPLACE_ME_SNSSQS_RECEIVE_MESSAGE_WAIT_TIME_SECONDS', '') }}",
+             "messageRetentionPeriod": "{{ _data.get('REPLACE_ME_SNSSQS_MESSAGE_RETENTION_PERIOD', '') }}",
+             "visibilityTimeout": "{{ _data.get('REPLACE_ME_SNSSQS_VISIBILITY_TIMEOUT', '') }}",
+             "visibilityTimeoutOnError": "{{ _data.get('REPLACE_ME_SNSSQS_VISIBILITY_TIMEOUT_ON_ERROR', '') }}",
+             "maxNumberOfMessages": "{{ _data.get('REPLACE_ME_SNSSQS_MAX_NUMBER_OF_MESSAGES', '') }}",
+             "deadLetterQueueThreshold": "{{ _data.get('REPLACE_ME_SNSSQS_DEAD_LETTER_QUEUE_THRESHOLD', '') }}"
+        },
+        "poolSize": "{{ _data.get('REPLACE_ME_AUDIT_POOL_SIZE', '10') }}",
+        "maxRetries": "{{ _data.get('REPLACE_ME_AUDIT_MAX_RETRIES', '20') }}",
+        "publishAuditOnTopic": "{{ _data.get('REPLACE_ME_AUDIT_ON_TOPIC', 'false') }}"
+    },
+    "audit2": {
+         "meta": {
+            "provider": "snssqs",
+            "className": "com.symphony.messaging.impl.aws.snssqs.SNSSQSBroker",
+            "namespace": "{{ _data.get('REPLACE_ME_AUDIT2_NAMESPACE', '') }}"
+        },
+        "snssqs": {
+            "aws.accessKeyId": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_AWS_ACCESS_KEY_ID', '') }}",
+            "aws.region.name": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_AWS_REGION_NAME', '') }}",
+            "aws.role.arn": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_AWS_ROLE_ARN', '') }}",
+            "aws.s3.endpoint": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_AWS_S3_ENDPOINT', '') }}",
+            "aws.secretKey": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_AWS_SECRET_KEY', '') }}",
+            "deadLetterQueueThreshold": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_DEAD_LETTER_QUEUE_THRESHOLD', '86400000') }}",
+            "encryption.key": "{{ _data.get('REPLACE_ME_AUDIT2_MSG_BUS_ENCRYPTION_KEY', '') }}",
+            "encryption.sse.algorithm.required": "{{ _data.get('REPLACE_ME_AUDIT2_MSG_BUS_ENCRYPTION_SSE_ALGORITHM_REQUIRED', 'false') }}",
+            "maxConnections": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_MAX_CONNECTIONS', '50') }}",
+            "maxNumberOfMessages": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_MAX_NUMBER_OF_MESSAGES', '10') }}",
+            "messageRetentionPeriod": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_MESSAGE_RETENTION_PERIOD', '604800') }}",
+            "receiveMessageWaitTimeSeconds": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_RECEIVE_MESSAGE_WAIT_TIME_SECONDS', '20') }}",
+            "s3LargeMessageBucketName": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_S3_LARGE_MESSAGE_BUCKET_NAME', '') }}",
+            "s3MessageVisibilityTimeout": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_S3_MESSAGE_VISIBILITY_TIMEOUT', '100') }}",
+            "threadCount": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_THREAD_COUNT', '{}') }}",
+            "threadsPerConsumer": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_THREADS_PER_CONSUMER', '1') }}",
+            "useEncryption": "{{ _data.get('REPLACE_ME_AUDIT2_MSG_BUS_USE_ENCRYPTION', 'true') }}",
+            "visibilityTimeout": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_VISIBILITY_TIMEOUT', '10') }}",
+            "visibilityTimeoutOnError": "{{ _data.get('REPLACE_ME_AUDIT2_SNSSQS_VISIBILITY_TIMEOUT_ON_ERROR', '600') }}"
+        },
+        "poolSize": "{{ _data.get('REPLACE_ME_AUDIT2_POOL_SIZE', '10') }}",
+        "maxRetries": "{{ _data.get('REPLACE_ME_AUDIT2_MAX_RETRIES', '20') }}"
+    },
+    "xpod": {
+        "netty": {
+            "port": {{ _data.get('REPLACE_ME_XPOD_PORT', '8992') }},
+            "ssl": true,
+            "routerHostNames": "{{ _data.get('REPLACE_ME_LIST_OF_ROUTER_HOST_NAMES_COMMA_SEPARATED', '') }}",
+            "reconnectDelay": 5,
+            "maxFrameLength": 1048576
+        },
+        "managedrouter": {
+            "meta": {
+                 "provider": "{{ _data.get('REPLACE_ME_XPOD_MSG_BUS_PROVIDER', 'snssqs') }}",
+                 "className": "{{ _data.get('REPLACE_ME_XPOD_MSG_BUS_IMPL_CLASS', 'com.symphony.messaging.impl.aws.snssqs.SNSSQSBroker') }}",
+                 "namespace": "xpod"
+            },
+            "google": {
+                "useEncryption": "{{ _data.get('REPLACE_ME_MSG_BUS_USE_ENCRYPTION', '') }}",
+                "ensureTopic": "true",
+                "encryption.key": "{{ _data.get('REPLACE_ME_MSG_BUS_ENCRYPTION_KEY', '') }}",
+                "project_id": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_PROJECT_ID', '') }}",
+                "application_name": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_APPLICATION_NAME', '') }}",
+                "private_key": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_PRIVATE_KEY', '') }}",
+                "client_email": "{{ _data.get('REPLACE_ME_ZK_GOOGLE_PUBSUB_CLIENT_EMAIL', '') }}"
+            },
+            "snssqs": {
+                "threadCount": {
+                    "external-nettyPubsub-{{ _data.get('REPLACE_ME_POD_ID_EXTERNAL', '') }}-xpod-csmr": "{{ _data.get('REPLACE_ME_XPOD_EXT_NETTY_PUBSUB_THREAD_COUNT', '1') }}"
+                },
+                "useEncryption": "{{ _data.get('REPLACE_ME_MSG_BUS_USE_ENCRYPTION', 'true') }}",
+                "encryption.key": "{{ _data.get('REPLACE_ME_XPOD_SNSSQS_ENCRYPTION_KEY', '') }}",
+                "aws.accessKeyId": "{{ _data.get('REPLACE_ME_SNSSQS_AWS_ACCESS_KEY_ID', '') }}",
+                "aws.secretKey": "{{ _data.get('REPLACE_ME_SNSSQS_AWS_SECRET_KEY', '') }}",
+                "aws.region.name": "{{ _data.get('REPLACE_ME_XPOD_SNSSQS_AWS_REGION_NAME', '') }}",
+                "s3LargeMessageBucketName": "{{ _data.get('REPLACE_ME_SNSSQS_S3_LARGE_MESSAGE_BUCKET_NAME', '') }}",
+                "receiveMessageWaitTimeSeconds": "{{ _data.get('REPLACE_ME_SNSSQS_RECEIVE_MESSAGE_WAIT_TIME_SECONDS', '') }}",
+                "messageRetentionPeriod": "{{ _data.get('REPLACE_ME_SNSSQS_MESSAGE_RETENTION_PERIOD', '') }}",
+                "visibilityTimeout": "{{ _data.get('REPLACE_ME_XPOD_SNSSQS_VISIBILITY_TIMEOUT', '') }}",
+                "visibilityTimeoutOnError": "{{ _data.get('REPLACE_ME_XPOD_SNSSQS_VISIBILITY_TIMEOUT_ON_ERROR', '') }}",
+                "maxNumberOfMessages": "{{ _data.get('REPLACE_ME_SNSSQS_MAX_NUMBER_OF_MESSAGES', '') }}",
+                "deadLetterQueueThreshold": "{{ _data.get('REPLACE_ME_SNSSQS_DEAD_LETTER_QUEUE_THRESHOLD', '') }}"
+            }
+        }
+    },
+    "hazelcast": {
+        "namespace": "{{ _data.get('REPLACE_ME_NAMESPACE', '') }}",
+        "xmlFileName": "hazelcast-ec2.xml",
+        "symphony.hazelcast.server.config.file.name": "hazelcast-cloud.xml",
+        "symphony.hazelcast.client.config.file.name": "hazelcast-cloud-client.xml",
+        "symphony.hazelcast.license.key": "{{ _data.get('REPLACE_ME_HAZELCAST_LICENSE_KEY', '') }}",
+        "override.symphonySession": {
+            "max-size-policy": "PER_NODE",
+            "max-size": "1000000",
+            "max-idle-seconds": "600",
+            "eviction-policy": "LRU"
+        },
+        "override.maestrouser": {
+            "max-size-policy": "PER_NODE",
+            "max-size": "30000",
+            "max-idle-seconds": "3600",
+            "eviction-policy": "LFU",
+            "eviction-percentage": "15",
+            "time-to-live-seconds": "86400"
+        },
+        "override.extensionAppTokens": {
+            "max-size-policy": "PER_PARTITION",
+            "max-size": "10000",
+            "max-idle-seconds": "300",
+            "time-to-live-seconds": "300"
+        },
+        "override.configurationAuthenticationTokens": {
+            "max-size-policy": "PER_PARTITION",
+            "max-size": "10000",
+            "max-idle-seconds": "300",
+            "time-to-live-seconds": "300"
+        },
+        "override.temporaryAuthorization": {
+            "max-size-policy": "PER_NODE",
+            "max-size": "1000",
+            "max-idle-seconds": "600",
+            "eviction-policy": "LRU"
+        }
+    },
+    "sessionmanagement" : {
+        "disableSkeyAuthentication" : "false",
+        "sessionencryptionkey" : "{{ _data.get('REPLACE_ME_RELAY_ENTITY_KEY', '') }}",
+        "enforceCsrfValidation": "{{ _data.get('REPLACE_ME_ENFORCE_CSRF_VALIDATION', 'False').lower() }}"
+    },
+    "servlet_thread_pools" : {
+        "servlet-endpoint": {{ _data.get('REPLACE_ME_ENDPOINT_COUNT', '250') }},
+        "servlet-proxy": {{ _data.get('REPLACE_ME_PROXY_COUNT', '250') }}
+    },
+    "sftp": {
+        "host" : "{{ _data.get('REPLACE_ME_SFTP_HOST', '') }}",
+        "username" : "{{ _data.get('REPLACE_ME_SFTP_USERNAME', '') }}",
+        "port": "{{ _data.get('REPLACE_ME_SFTP_PORT', '') }}"
+    },
+    "circuitbreaker": {
+        "data.hbase": {
+            "threadpool.name": "data-hbase-pool",
+            "threadpool.coreSize": "{{ _data.get('REPLACE_ME_DATA_HBASE_THREAD_POOL_CORE_SIZE', '50') }}",
+            "threadpool.maximumSize": "{{ _data.get('REPLACE_ME_DATA_HBASE_THREAD_POOL_MAX_SIZE', '50') }}",
+            "threadpool.queueSizeRejectionThreshold": "{{ _data.get('REPLACE_ME_DATA_HBASE_THREAD_POOL_QUEUE_REJECTION', '5') }}",
+            "threadpool.allowMaximumSizeToDivergeFromCoreSize": "{{ _data.get('REPLACE_ME_DATA_HBASE_THREAD_POOL_DIVERGE', 'false') }}",
+            "circuitbreaker.enable": "{{ _data.get('REPLACE_ME_DATA_HBASE_CIRCUIT_BREAKER', 'true') }}",
+            "execution.isolation.thread.timeoutInMilliseconds": "{{ _data.get('REPLACE_ME_DATA_HBASE_TIMEOUT', '10000') }}"
+        },
+        "data.gce": {
+            "threadpool.name": "data-gce-pool",
+            "threadpool.coreSize": "{{ _data.get('REPLACE_ME_DATA_GCE_THREAD_POOL_CORE_SIZE', '50') }}",
+            "threadpool.maximumSize": "{{ _data.get('REPLACE_ME_DATA_GCE_THREAD_POOL_MAX_SIZE', '50') }}",
+            "threadpool.queueSizeRejectionThreshold": "{{ _data.get('REPLACE_ME_DATA_GCE_THREAD_POOL_QUEUE_REJECTION', '5') }}",
+            "threadpool.allowMaximumSizeToDivergeFromCoreSize": "{{ _data.get('REPLACE_ME_DATA_GCE_THREAD_POOL_DIVERGE', 'false') }}",
+            "circuitbreaker.enable": "{{ _data.get('REPLACE_ME_DATA_GCE_CIRCUIT_BREAKER', 'true') }}",
+            "execution.isolation.thread.timeoutInMilliseconds": "{{ _data.get('REPLACE_ME_DATA_GCE_TIMEOUT', '10000') }}"
+        },
+        "data.dynamodb": {
+            "threadpool.name": "data-dynamodb-pool",
+            "threadpool.coreSize": "{{ _data.get('REPLACE_ME_DATA_DYNAMODB_THREAD_POOL_CORE_SIZE', '50') }}",
+            "threadpool.maximumSize": "{{ _data.get('REPLACE_ME_DATA_DYNAMODB_THREAD_POOL_MAX_SIZE', '50') }}",
+            "threadpool.queueSizeRejectionThreshold": "{{ _data.get('REPLACE_ME_DATA_DYNAMODB_THREAD_POOL_QUEUE_REJECTION', '5') }}",
+            "threadpool.allowMaximumSizeToDivergeFromCoreSize": "{{ _data.get('REPLACE_ME_DATA_DYNAMODB_THREAD_POOL_DIVERGE', 'false') }}",
+            "circuitbreaker.enable": "{{ _data.get('REPLACE_ME_DATA_DYNAMODB_CIRCUIT_BREAKER', 'true') }}",
+            "execution.isolation.thread.timeoutInMilliseconds": "{{ _data.get('REPLACE_ME_DATA_DYNAMODB_TIMEOUT', '10000') }}"
+        },
+        "search.directory": {
+            "threadpool.name": "search-directory-pool",
+            "threadpool.coreSize": "{{ _data.get('REPLACE_ME_SEARCH_DIRECTORY_THREAD_POOL_CORE_SIZE', '50') }}",
+            "threadpool.maximumSize": "{{ _data.get('REPLACE_ME_SEARCH_DIRECTORY_THREAD_POOL_MAX_SIZE', '50') }}",
+            "threadpool.queueSizeRejectionThreshold": "{{ _data.get('REPLACE_ME_SEARCH_DIRECTORY_THREAD_POOL_QUEUE_REJECTION', '5') }}",
+            "threadpool.allowMaximumSizeToDivergeFromCoreSize": "{{ _data.get('REPLACE_ME_SEARCH_DIRECTORY_THREAD_POOL_DIVERGE', 'false') }}",
+            "circuitbreaker.enable": "{{ _data.get('REPLACE_ME_SEARCH_DIRECTORY_CIRCUIT_BREAKER', 'true') }}",
+            "execution.isolation.thread.timeoutInMilliseconds": "{{ _data.get('REPLACE_ME_SEARCH_DIRECTORY_TIMEOUT', '10000') }}"
+        },
+        "search.room": {
+            "threadpool.name": "search-room-pool",
+            "threadpool.coreSize": "{{ _data.get('REPLACE_ME_SEARCH_ROOM_THREAD_POOL_CORE_SIZE', '20') }}",
+            "threadpool.maximumSize": "{{ _data.get('REPLACE_ME_SEARCH_ROOM_THREAD_POOL_MAX_SIZE', '20') }}",
+            "threadpool.queueSizeRejectionThreshold": "{{ _data.get('REPLACE_ME_SEARCH_ROOM_THREAD_POOL_QUEUE_REJECTION', '5') }}",
+            "threadpool.allowMaximumSizeToDivergeFromCoreSize": "{{ _data.get('REPLACE_ME_SEARCH_ROOM_THREAD_POOL_DIVERGE', 'false') }}",
+            "circuitbreaker.enable": "{{ _data.get('REPLACE_ME_SEARCH_ROOM_CIRCUIT_BREAKER', 'true') }}",
+            "execution.isolation.thread.timeoutInMilliseconds": "{{ _data.get('REPLACE_ME_SEARCH_ROOM_TIMEOUT', '5000') }}"
+        },
+        "search.socialmessage": {
+            "threadpool.name": "search-socialmessage-pool",
+            "threadpool.coreSize": "{{ _data.get('REPLACE_ME_SEARCH_SOCIALMSG_THREAD_POOL_CORE_SIZE', '100') }}",
+            "threadpool.maximumSize": "{{ _data.get('REPLACE_ME_SEARCH_SOCIALMSG_THREAD_POOL_MAX_SIZE', '100') }}",
+            "threadpool.queueSizeRejectionThreshold": "{{ _data.get('REPLACE_ME_SEARCH_SOCIALMSG_THREAD_POOL_QUEUE_REJECTION', '5') }}",
+            "threadpool.allowMaximumSizeToDivergeFromCoreSize": "{{ _data.get('REPLACE_ME_SEARCH_SOCIALMSG_THREAD_POOL_DIVERGE', 'false') }}",
+            "circuitbreaker.enable": "{{ _data.get('REPLACE_ME_SEARCH_SOCIALMSG_CIRCUIT_BREAKER', 'true') }}",
+            "execution.isolation.thread.timeoutInMilliseconds": "{{ _data.get('REPLACE_ME_SEARCH_SOCIALMSG_TIMEOUT', '20000') }}"
+        },
+        "messagebus.producer": {
+            "threadpool.name": "producer-pool",
+            "threadpool.coreSize": {{ _data.get('REPLACE_ME_PRODUCER_THREAD_POOL_CORE_SIZE', '100') }},
+            "threadpool.maximumSize": {{ _data.get('REPLACE_ME_PRODUCER_THREAD_POOL_MAX_SIZE', '100') }},
+            "threadpool.maxQueueSize": -1,
+            "threadpool.queueSizeRejectionThreshold": {{ _data.get('REPLACE_ME_PRODUCER_THREAD_POOL_QUEUE_REJECTION', '5') }},
+            "threadpool.keepAliveTimeMinutes": 1,
+            "threadpool.allowMaximumSizeToDivergeFromCoreSize": "{{ _data.get('REPLACE_ME_PRODUCER_THREAD_POOL_DIVERGE', 'False').lower() }}",
+            "circuitbreaker.enable": "{{ _data.get('REPLACE_ME_PRODUCER_CIRCUIT_BREAKER', 'True').lower() }}",
+            "circuitbreaker.requestVolumeThreshold": 20,
+            "circuitbreaker.sleepWindowInMilliseconds": 5000,
+            "circuitbreaker.errorThresholdPercentage": 50,
+            "circuitbreaker.forceOpen": "false",
+            "circuitbreaker.forceClosed": "false",
+            "execution.timeout.enabled": "true",
+            "execution.isolation.thread.timeoutInMilliseconds": {{ _data.get('REPLACE_ME_PRODUCER_TIMEOUT', '10000') }}
+        },
+        "directoryClient.userConnectionCreate": {
+            "threadpool.name": "userConnectionThreadPool",
+            "execution.timeout.enabled": "true",
+            "execution.isolation.thread.timeoutInMilliseconds": "{{ _data.get('REPLACE_ME_DIR_CLIENT_READ_TIMEOUT', '3000') }}",
+            "circuitbreaker.enable": "true"
+        },
+        "directoryClient.userConnectionGet": {
+            "threadpool.name": "userConnectionThreadPool",
+            "execution.timeout.enabled": "true",
+            "execution.isolation.thread.timeoutInMilliseconds": "{{ _data.get('REPLACE_ME_DIR_CLIENT_READ_TIMEOUT', '3000') }}",
+            "circuitbreaker.enable": "true",
+            "fallback.enabled": "true"
+        },
+        "directoryClient.userConnectionGetMultiple": {
+            "threadpool.name": "userConnectionThreadPool",
+            "execution.timeout.enabled": "true",
+            "execution.isolation.thread.timeoutInMilliseconds": "{{ _data.get('REPLACE_ME_DIR_CLIENT_READ_TIMEOUT', '3000') }}",
+            "circuitbreaker.enable": "true",
+            "fallback.enabled": "true"
+        },
+        "directoryClient.userConnectionUpdate": {
+            "threadpool.name": "userConnectionThreadPool",
+            "execution.timeout.enabled": "true",
+            "execution.isolation.thread.timeoutInMilliseconds": "{{ _data.get('REPLACE_ME_DIR_CLIENT_READ_TIMEOUT', '3000') }}",
+            "circuitbreaker.enable": "true"
+        },
+        "directoryClient.userConnectionDelete": {
+            "threadpool.name": "userConnectionThreadPool",
+            "execution.timeout.enabled": "true",
+            "execution.isolation.thread.timeoutInMilliseconds": "{{ _data.get('REPLACE_ME_DIR_CLIENT_READ_TIMEOUT', '3000') }}",
+            "circuitbreaker.enable": "true"
+        },
+        "directoryClient.userConnectionAutoConnectMultiple": {
+            "threadpool.name": "userConnectionAutoConnectThreadPool",
+            "execution.timeout.enabled": "true",
+            "execution.isolation.thread.timeoutInMilliseconds": "{{ _data.get('REPLACE_ME_DIR_CLIENT_READ_TIMEOUT', '3000') }}",
+            "circuitbreaker.enable": "true"
+        },
+        "dlp.SymProxy.validateDLPPolicies": {
+            "threadpool.name": "dlpsymproxy.messages-pool",
+            "threadpool.coreSize": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_THREAD_POOL_CORE_SIZE', '100') }},
+            "threadpool.maximumSize": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_THREAD_POOL_MAX_SIZE', '100') }},
+            "threadpool.maxQueueSize": -1,
+            "threadpool.queueSizeRejectionThreshold": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_THREAD_POOL_QUEUE_REJECTION', '5') }},
+            "threadpool.keepAliveTimeMinutes": 1,
+            "threadpool.allowMaximumSizeToDivergeFromCoreSize": "{{ _data.get('REPLACE_ME_DLP_SYMPROXY_THREAD_POOL_DIVERGE', 'False').lower() }}",
+            "circuitbreaker.enable": "{{ _data.get('REPLACE_ME_DLP_SYMPROXY_CIRCUIT_BREAKER', 'True').lower() }}",
+            "circuitbreaker.requestVolumeThreshold": 20,
+            "circuitbreaker.sleepWindowInMilliseconds": 10000,
+            "circuitbreaker.errorThresholdPercentage": 10,
+            "circuitbreaker.forceOpen": "false",
+            "circuitbreaker.forceClosed": "false",
+            "execution.timeout.enabled": "true",
+            "execution.isolation.thread.timeoutInMilliseconds": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_TIMEOUT', '5000') }}
+        },
+        "dlp.SymProxyForAttachments.validateDLPPolicies.attachment1MBLimit": {
+            "threadpool.name": "dlpsymproxy.attachment-1MB-pool",
+            "threadpool.coreSize": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_1MB_THREAD_POOL_CORE_SIZE', '25') }},
+            "threadpool.maximumSize": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_1MB_THREAD_POOL_MAX_SIZE', '25') }},
+            "threadpool.maxQueueSize": -1,
+            "threadpool.queueSizeRejectionThreshold": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_1MB_THREAD_POOL_QUEUE_REJECTION', '5') }},
+            "threadpool.keepAliveTimeMinutes": 1,
+            "threadpool.allowMaximumSizeToDivergeFromCoreSize": "{{ _data.get('REPLACE_ME_DLP_SYMPROXY_1MB_THREAD_POOL_DIVERGE', 'False').lower() }}",
+            "circuitbreaker.enable": "{{ _data.get('REPLACE_ME_DLP_SYMPROXY_1MB_CIRCUIT_BREAKER', 'True').lower() }}",
+            "circuitbreaker.requestVolumeThreshold": 20,
+            "circuitbreaker.sleepWindowInMilliseconds": 10000,
+            "circuitbreaker.errorThresholdPercentage": 10,
+            "circuitbreaker.forceOpen": "false",
+            "circuitbreaker.forceClosed": "false",
+            "execution.timeout.enabled": "true",
+            "execution.isolation.thread.timeoutInMilliseconds": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_1MB_TIMEOUT', '15000') }}
+        },
+        "dlp.SymProxyForAttachments.validateDLPPolicies.attachment5MBLimit": {
+            "threadpool.name": "dlpsymproxy.attachment-5MB-pool",
+            "threadpool.coreSize": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_5MB_THREAD_POOL_CORE_SIZE', '10') }},
+            "threadpool.maximumSize": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_5MB_THREAD_POOL_MAX_SIZE', '10') }},
+            "threadpool.maxQueueSize": -1,
+            "threadpool.queueSizeRejectionThreshold": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_5MB_THREAD_POOL_QUEUE_REJECTION', '5') }},
+            "threadpool.keepAliveTimeMinutes": 1,
+            "threadpool.allowMaximumSizeToDivergeFromCoreSize": "{{ _data.get('REPLACE_ME_DLP_SYMPROXY_5MB_THREAD_POOL_DIVERGE', 'False').lower() }}",
+            "circuitbreaker.enable": "{{ _data.get('REPLACE_ME_DLP_SYMPROXY_5MB_CIRCUIT_BREAKER', 'True').lower() }}",
+            "circuitbreaker.requestVolumeThreshold": 20,
+            "circuitbreaker.sleepWindowInMilliseconds": 10000,
+            "circuitbreaker.errorThresholdPercentage": 10,
+            "circuitbreaker.forceOpen": "false",
+            "circuitbreaker.forceClosed": "false",
+            "execution.timeout.enabled": "true",
+            "execution.isolation.thread.timeoutInMilliseconds": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_5MB_TIMEOUT', '30000') }}
+        },
+        "dlp.SymProxyForAttachments.validateDLPPolicies.attachmentMoreThan5MB": {
+            "threadpool.name": "dlpsymproxy.attachment-more-than-5MB-pool",
+            "threadpool.coreSize": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_MORE_THAN_5MB_THREAD_POOL_CORE_SIZE', '10') }},
+            "threadpool.maximumSize": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_MORE_THAN_5MB_THREAD_POOL_MAX_SIZE', '10') }},
+            "threadpool.maxQueueSize": -1,
+            "threadpool.queueSizeRejectionThreshold": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_MORE_THAN_5MB_THREAD_POOL_QUEUE_REJECTION', '5') }},
+            "threadpool.keepAliveTimeMinutes": 1,
+            "threadpool.allowMaximumSizeToDivergeFromCoreSize": "{{ _data.get('REPLACE_ME_DLP_SYMPROXY_MORE_THAN_5MB_THREAD_POOL_DIVERGE', 'False').lower() }}",
+            "circuitbreaker.enable": "{{ _data.get('REPLACE_ME_DLP_SYMPROXY_MORE_THAN_5MB_CIRCUIT_BREAKER', 'True').lower() }}",
+            "circuitbreaker.requestVolumeThreshold": 20,
+            "circuitbreaker.sleepWindowInMilliseconds": 10000,
+            "circuitbreaker.errorThresholdPercentage": 10,
+            "circuitbreaker.forceOpen": "false",
+            "circuitbreaker.forceClosed": "false",
+            "execution.timeout.enabled": "true",
+            "execution.isolation.thread.timeoutInMilliseconds": {{ _data.get('REPLACE_ME_DLP_SYMPROXY_MORE_THAN_5MB_TIMEOUT', '60000') }}
+        }
+    },
+    "tracing": {
+        "google": {
+            "credential.path": "{{ _data.get('REPLACE_ME_STACK_DRIVER_CREDENTIAL_PATH', '/etc/google/auth/application_default_credentials.json') }}",
+            "project.id": "{{ _data.get('REPLACE_ME_GCP_PROJECT_ID', '') }}",
+            "service.enable": true,
+            "buffer.size": 32768,
+            "scheduled.delay": 15
+        },
+        "meta": {
+            "namespace": "{{ _data.get('REPLACE_ME_NAMESPACE', '')}}",
+            "enable.log": false,
+            "log.batch.size": 1000
+        }
+    },
+    "cache": {
+        "provider": "{{ _data.get('REPLACE_ME_CACHE_PROVIDER', 'hazelcast')}}",
+        "globalProvider": "{{ _data.get('REPLACE_ME_GLOBAL_CACHE_PROVIDER', 'hazelcast')}}",
+        "encryptionKey": "{{ _data.get('REPLACE_ME_CACHE_ENCRYPTION_KEY', '')}}",
+        "namespace": "{{ _data.get('REPLACE_ME_NAMESPACE', '') }}",
+        "redis" : {
+            "password": "{{ _data.get('REPLACE_ME_REDIS_PASSWORD', '')}}",
+            "servers": "{{ _data.get('REPLACE_ME_REDIS_SERVERS', '')}}"
+        },
+        "memcache" : {
+            "servers": "{{ _data.get('REPLACE_ME_MEMCACHE_SERVERS', '')}}"
+        },
+        "hazelcast": {
+            "xmlFileName": "{{ _data.get('REPLACE_ME_HAZELCAST_XML_FILE', 'hazelcast-ec2.xml')}}"
+        }
+    },
+    "hbase_098": {
+         "hadoop.security.authentication": "simple",
+         "hbase.client.keyvalue.maxsize": "104857600",
+         "hbase.client.retries.number": "{{ _data.get('REPLACE_ME_HBASE_CLIENT_RETRIES', '1') }}",
+         "hbase.client.pause": "250",
+         "hbase.rpc.timeout": "{{ _data.get('REPLACE_ME_HBASE_RPC_TIMEOUT', '10000') }}",
+         "hbase.rpc.shortoperation.timeout": "{{ _data.get('REPLACE_ME_HBASE_RPC_SHRT_OP_TIMEOUT', '5000') }}",
+         "hbase.hconnection.threads.max": "100",
+         "hbase.hconnection.threads.core": "100",
+         "hbase.hconnection.threads.keepalivetime": "30000",
+         "hbase.master.kerberos.principal": "hbase/_HOST@GS.COM",
+         "hbase.regionserver.kerberos.principal": "hbase/_HOST@GS.COM",
+         "hbase.security.authentication": "simple",
+         "hbase.security.authorization": "false",
+         "hbase.table.pool.size": "20",
+         "hbase.zookeeper.quorum": "{{ _data.get('REPLACE_ME_ZK_QUORUM_HBASE', '') }}",
+         "zookeeper.recovery.retry": "5",
+         "zookeeper.session.timeout": "30000",
+         "namespace": "{{ _data.get('REPLACE_ME_HBASE_NAMESPACE', '') }}",
+         "hbase.client.scanner.timeout.period" : "{{ _data.get('REPLACE_ME_HBASE_CLIENT_SCANNER_TIMEOUT_PERIOD', '60000') }}"
+    },
+    "hbase_offline" : {
+         "hadoop.security.authentication": "simple",
+         "hbase.client.keyvalue.maxsize": "104857600",
+         "hbase.client.retries.number": "{{ _data.get('REPLACE_ME_HBASE_OFFLINE_CLIENT_RETRIES', '4') }}",
+         "hbase.client.pause": "1000",
+         "hbase.rpc.timeout": "{{ _data.get('REPLACE_ME_HBASE_OFFLINE_RPC_TIMEOUT', '600000') }}",
+         "hbase.rpc.shortoperation.timeout": "{{ _data.get('REPLACE_ME_HBASE_OFFLINE_RPC_SHRT_OP_TIMEOUT', '60000') }}",
+         "hbase.hconnection.threads.max": "100",
+         "hbase.hconnection.threads.core": "100",
+         "hbase.hconnection.threads.keepalivetime": "30000",
+         "hbase.master.kerberos.principal": "hbase/_HOST@GS.COM",
+         "hbase.regionserver.kerberos.principal": "hbase/_HOST@GS.COM",
+         "hbase.security.authentication": "simple",
+         "hbase.security.authorization": "false",
+         "hbase.table.pool.size": "20",
+         "hbase.zookeeper.quorum": "{{ _data.get('REPLACE_ME_ZK_QUORUM_HBASE', '') }}",
+         "zookeeper.recovery.retry": "5",
+         "zookeeper.session.timeout": "30000",
+         "namespace": "{{ _data.get('REPLACE_ME_HBASE_NAMESPACE', '') }}",
+         "hbase.client.scanner.timeout.period" : "{{ _data.get('REPLACE_ME_HBASE_OFFLINE_CLIENT_SCANNER_TIMEOUT_PERIOD', '600000') }}"
+    },
+    "persistence": {
+        "provider": "{{ _data.get('REPLACE_ME_PERSISTENCE_PROVIDER', 'hbase')}}",
+        "globalProvider": "{{ _data.get('REPLACE_ME_GLOBAL_PERSISTENCE_PROVIDER', 'hbase')}}",
+        "hbase": {
+            "rowNamespace": "",
+            "hbase_098": {
+                 "hadoop.security.authentication": "simple",
+                 "hbase.client.keyvalue.maxsize": "104857600",
+                 "hbase.client.retries.number": "{{ _data.get('REPLACE_ME_HBASE_CLIENT_RETRIES', '1') }}",
+                 "hbase.client.pause": "250",
+                 "hbase.rpc.timeout": "{{ _data.get('REPLACE_ME_HBASE_RPC_TIMEOUT', '10000') }}",
+                 "hbase.rpc.shortoperation.timeout": "{{ _data.get('REPLACE_ME_HBASE_RPC_SHRT_OP_TIMEOUT', '5000') }}",
+                 "hbase.hconnection.threads.max": "100",
+                 "hbase.hconnection.threads.core": "100",
+                 "hbase.hconnection.threads.keepalivetime": "30000",
+                 "hbase.master.kerberos.principal": "hbase/_HOST@GS.COM",
+                 "hbase.regionserver.kerberos.principal": "hbase/_HOST@GS.COM",
+                 "hbase.security.authentication": "simple",
+                 "hbase.security.authorization": "false",
+                 "hbase.table.pool.size": "20",
+                 "hbase.zookeeper.quorum": "{{ _data.get('REPLACE_ME_ZK_QUORUM_HBASE', '') }}",
+                 "zookeeper.recovery.retry": "5",
+                 "zookeeper.session.timeout": "30000",
+                 "namespace": "{{ _data.get('REPLACE_ME_HBASE_NAMESPACE', '') }}",
+                 "hbase.client.scanner.timeout.period" : "{{ _data.get('REPLACE_ME_HBASE_CLIENT_SCANNER_TIMEOUT_PERIOD', '60000') }}"
+            },
+            "hbase_offline" : {
+                 "hadoop.security.authentication": "simple",
+                 "hbase.client.keyvalue.maxsize": "104857600",
+                 "hbase.client.retries.number": "{{ _data.get('REPLACE_ME_HBASE_OFFLINE_CLIENT_RETRIES', '4') }}",
+                 "hbase.client.pause": "1000",
+                 "hbase.rpc.timeout": "{{ _data.get('REPLACE_ME_HBASE_OFFLINE_RPC_TIMEOUT', '600000') }}",
+                 "hbase.rpc.shortoperation.timeout": "{{ _data.get('REPLACE_ME_HBASE_OFFLINE_RPC_SHRT_OP_TIMEOUT', '60000') }}",
+                 "hbase.hconnection.threads.max": "100",
+                 "hbase.hconnection.threads.core": "100",
+                 "hbase.hconnection.threads.keepalivetime": "30000",
+                 "hbase.master.kerberos.principal": "hbase/_HOST@GS.COM",
+                 "hbase.regionserver.kerberos.principal": "hbase/_HOST@GS.COM",
+                 "hbase.security.authentication": "simple",
+                 "hbase.security.authorization": "false",
+                 "hbase.table.pool.size": "20",
+                 "hbase.zookeeper.quorum": "{{ _data.get('REPLACE_ME_ZK_QUORUM_HBASE', '') }}",
+                 "zookeeper.recovery.retry": "5",
+                 "zookeeper.session.timeout": "30000",
+                 "namespace": "{{ _data.get('REPLACE_ME_HBASE_NAMESPACE', '') }}",
+                 "hbase.client.scanner.timeout.period" : "{{ _data.get('REPLACE_ME_HBASE_OFFLINE_CLIENT_SCANNER_TIMEOUT_PERIOD', '600000') }}"
+            }
+        },
+        "bigtable": {
+            "rowNamespace": "{{ _data.get('REPLACE_ME_GCP_BIGTABLE_ROW_NAMESPACE', '') }}",
+            "project": "{{ _data.get('REPLACE_ME_GCP_BIGTABLE_PROJECT', '') }}",
+            "instance": "{{ _data.get('REPLACE_ME_GCP_BIGTABLE_INSTANCE', '') }}",
+            "profile": "{{ _data.get('REPLACE_ME_GCP_BIGTABLE_PROFILE', '') }}",
+            "channel_number": "{{ _data.get('REPLACE_ME_GCP_BIGTABLE_CHANNEL_COUNT', '') }}",
+            "keepalive_interval": "{{ _data.get('REPLACE_ME_GCP_BIGTABLE_KEEPALIVE_INTERVAL', '') }}"
+        },
+        "gcp": {
+             "gcp.project.id": "{{ _data.get('REPLACE_ME_GCP_PROJECT_ID', '') }}",
+             "gcp.bigtable.account.auth.file": "{{ _data.get('REPLACE_ME_GCP_BIGTABLE_AUTH_FILE', '') }}",
+             "gcp.bigtable.instance.id": "{{ _data.get('REPLACE_ME_GCP_BIGTABLE_INSTANCE_ID', '') }}",
+             "gcp.bigtable.namespace": "{{ _data.get('REPLACE_ME_GCP_BIGTABLE_NAMESPACE', '') }}"
+        },
+        "dynamodb": {
+            "namespace": "{{ _data.get('REPLACE_ME_DYNAMODB_NAMESPACE', '') }}",
+            "aws.accessKeyId": "{{ _data.get('REPLACE_ME_DYNAMODB_ACCESS_KEY_ID', '') }}",
+            "aws.secretKey": "{{ _data.get('REPLACE_ME_DYNAMODB_SECRET_KEY_ID', '') }}",
+            "aws.region.name": "{{ _data.get('REPLACE_ME_DYNAMODB_REGION_NAME', '') }}"
+        }
+    },
+     "forwarderMessageBus": {
+            "meta": {
+                "provider": "snssqs",
+                "className": "com.symphony.messaging.impl.aws.snssqs.SNSSQSBroker",
+                "namespace": "sym-s2"
+            },
+            "snssqs": {
+              "useEncryption": false,
+              "encryption.key": "",
+              "aws.accessKeyId": "{{ _data.get('REPLACE_ME_FWDMSG_SNSSQS_AWS_ACCESS_KEY_ID', '') }}",
+              "aws.secretKey": "{{ _data.get('REPLACE_ME_FWDMSG_SNSSQS_AWS_SECRET_KEY', '') }}",
+              "aws.region.name": "{{ _data.get('REPLACE_ME_FWDMSG_SNSSQS_AWS_REGION_NAME', '') }}",
+              "s3LargeMessageBucketName": "{{ _data.get('REPLACE_ME_SNSSQS_S3_LARGE_MESSAGE_BUCKET_NAME', '') }}",
+              "receiveMessageWaitTimeSeconds": "{{ _data.get('REPLACE_ME_SNSSQS_RECEIVE_MESSAGE_WAIT_TIME_SECONDS', '') }}",
+              "messageRetentionPeriod": "{{ _data.get('REPLACE_ME_SNSSQS_MESSAGE_RETENTION_PERIOD', '') }}",
+              "visibilityTimeout": "{{ _data.get('REPLACE_ME_SNSSQS_VISIBILITY_TIMEOUT', '') }}",
+              "visibilityTimeoutOnError": "{{ _data.get('REPLACE_ME_SNSSQS_VISIBILITY_TIMEOUT_ON_ERROR', '') }}",
+              "maxNumberOfMessages": "{{ _data.get('REPLACE_ME_SNSSQS_MAX_NUMBER_OF_MESSAGES', '') }}",
+              "deadLetterQueueThreshold": "{{ _data.get('REPLACE_ME_SNSSQS_DEAD_LETTER_QUEUE_THRESHOLD', '') }}"
+            }
+    },
+    "idm": {
+        "envJwtSigningKey": {
+            "jwk": "{{ _data.get('REPLACE_ME_IDM_ENV_JWT_SIGNING_KEY_JWK', '') }}",
+            "cache": {
+                "expiration": "{{ _data.get('REPLACE_ME_IDM_ENV_JWT_SIGNING_KEY_CACHE_EXPIRATION', 'PT1H') }}"
+            }
+        },
+        "envJwtPublicKeySet" : "{{ _data.get('REPLACE_ME_IDM_ENV_JWT_PUBLIC_KEY_SET', '') }}",
+        "envJwtExpirationInterval" : "{{ _data.get('REPLACE_ME_IDM_ENV_JWT_EXPIRATION_INTERVAL', '1800') }}",
+        "envJwtScopes" : {{ _data.get('REPLACE_ME_IDM_ENV_JWT_SCOPES', '{}') }},
+        "envJwtRoleScopes" : {{ _data.get('REPLACE_ME_IDM_ENV_JWT_ROLE_SCOPES', '{}') }}
+    }
+}

@@ -1,0 +1,67 @@
+# This is the ES Dashboard Base image for the Dashboard, Puller and Collector services.
+#
+# As they are all java applications, they share this same image.
+#
+# This is a CentOS 7 Linux official image with the following added:
+# - Oracle JDK 8 rpm downloaded and installed
+# - dashboard.jar artifact
+# - puller.jar artifact
+# - collector.jar artifact
+#
+# This is a jinja template to be populated by variables from vars.jinja.
+# These variables may have default values that can be overridden by passing the related pillars in the command line.
+# Read the comments on vars.jinja for a detailed description on each one of them.
+#
+#
+# Authors:
+#   Francisco Portillo < fportillo@daitangroup.com >
+#   CFabri
+
+{% from 'apps/esd/common/files/env_variables.jinja'    import env with context %}
+
+#
+# Docker image with jdk 8 for ES Dashboard dashboardapp backend service
+#
+
+# use the centos base image provided by dotCloud
+# TODO -  Why is this not coming from repo.symphony.com - need a new base image - CF
+FROM infra-repo-dev.symphony.com:6555/sym/centos-jdk:v1.8
+MAINTAINER Francisco Portillo, fportillo@daitangroup.com
+
+################################################################################
+# Add Services                                                                 #
+################################################################################
+ADD dashboard.jar /opt/esd/dashboard.jar
+ADD puller.jar    /opt/esd/puller.jar
+ADD collector.jar /opt/esd/collector.jar
+
+{% set cacaert_pass = 'changeit' %}
+
+{% if env == 'dev' or env =='qa' -%}
+
+    {% for file in ['symphony-full-chain-infra1-dev-qa.pem','symphony-full-chain-infra2-dev-qa.pem'] %}
+    {% set file_der = file | replace(".pem", ".der") %}
+    {% set wild_card_alias  = file| replace(".","_") %}
+
+
+    ADD {{file_der}} /{{file_der}}
+    RUN keytool -import -alias {{wild_card_alias}} -keystore $JAVA_HOME/jre/lib/security/cacerts -file /{{file_der}} -storepass {{cacaert_pass}} -noprompt
+
+{% endfor %}
+
+{% elif env == 'prod' or env == 'uat' or env == 'stage' %}
+
+    {% for file in ['symphony-full-chain-infra1-prod-uat.pem','symphony-full-chain-infra2-prod-uat.pem'] %}
+    {% set file_der = file | replace(".pem", ".der") %}
+    {% set wild_card_alias  = file| replace(".","_") %}
+
+    ADD {{file_der}} /{{file_der}}
+    RUN keytool -import -alias {{wild_card_alias}} -keystore $JAVA_HOME/jre/lib/security/cacerts -file /{{file_der}} -storepass {{cacaert_pass}} -noprompt
+
+    {% endfor -%}
+{% endif -%}
+
+WORKDIR /root
+
+# Default cmd
+CMD ["/bin/bash"]

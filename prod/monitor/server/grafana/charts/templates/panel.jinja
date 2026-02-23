@@ -1,0 +1,208 @@
+{% macro graphpanel(row, type) -%}
+{% set envFile = "monitor/server/grafana/charts/definition/%s_env_vars.sls" % type %}
+{% from envFile import panel -%}
+{% from 'common/env_vars.sls' import env -%}
+
+
+  "panels": [
+  {% for row_title in panel.rowTitles %}
+  {% if row_title == row %}
+  {% set select_data = " " %}
+  {% set tag_data = " " %}
+  {% set extag_data = " " %}
+  {% set gb_data = " " %}
+  {% set c_data = " " %}
+  {% set stemp = [] %}
+  {% set ttemp = [] %}
+  {% set exttemp = [] %}
+  {% set gbtemp = [] %}
+  {% set ctemp = [] %}
+  {% set panelId = panel.rowTitles[row_title].panelId %}
+  {% set datasource = panel.rowTitles[row_title].datasource %}
+  {% set measurement = panel.rowTitles[row_title].measurement %}
+  {% set alias = panel.rowTitles[row_title].alias %}
+  {% set span = panel.rowTitles[row_title].span %}
+  {% set graphtype = "" %}
+  {% set guage =  "" %}
+  {% for key,value in panel.rowTitles[row_title].panelTitles.items() %}
+
+    {
+      "aliasColors": {},
+      "bars": false,
+      "datasource": "{{ datasource }}",
+      "fill": 1,
+      "id": {{ panelId }},
+      {% set panelId = panelId+1 %}
+      "legend": {
+        "avg": false,
+        "current": false,
+        "hideZero": true,
+        "max": false,
+        "min": false,
+        "show": false,
+        "total": false,
+        "values": false,
+        "hideEmpty": true
+      },
+      "lines": true,
+      "linewidth": 1,
+      {% for items in value %}
+      {% set graphtype = items.type %}
+      {% set guage =  items.gauge  %}
+      {% if items.type is not defined %}
+      "type" : "graph",
+      {% else %}
+      "type" : "{{ items.type }}",
+      {% endif %}
+      {% if items.gauge is not defined %}
+      {% else %}
+      "colors": [
+           "rgba(50, 172, 45, 0.97)",
+           "rgba(237, 129, 40, 0.89)",
+           "rgba(245, 54, 54, 0.9)"
+         ],
+          "sparkline": {
+            "show": false,
+            "full": false,
+            "lineColor": "rgb(31, 120, 193)",
+            "fillColor": "rgba(31, 118, 189, 0.18)"
+          },
+          "thresholds" : "50,80",
+          "gauge" : { "show" : "{{ "%s" % (items.gauge.show) }}",
+                      "MinValue" : {{ "%s" % (items.gauge.minValue) }},
+                      "MaxValue" : {{ "%s" % (items.gauge.maxValue) }},
+                      "thresholdMarkers" : "{{ "%s" % (items.gauge.thresholdMarkers) }}",
+                      "thresholdLabels" : "{{ "%s" % (items.gauge.thresholdLabels) }}" },
+      {% endif %}
+      {% if items.links is not defined %}
+      "links": [],
+      {% else %}
+      {% for itemval in items.links %}
+      {% set links = '[{
+                     "dashUri": "%s",
+                     "dashboard": "%s",
+                     "includeVars": "true",
+                     "keepTime": "true",
+                     "targetBlank": true,
+                     "title": "%s",
+                     "type": "dashboard"
+                    }]' % (itemval.dashUri, itemval.dashboard, itemval.title) %}
+      "links": {{ links }},
+      {% endfor %}
+      {% endif %}
+      "nullPointMode": "null",
+      "percentage": false,
+      "pointradius": 5,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [],
+      "span": {{ span }},
+      "stack": false,
+      "steppedLine": false,
+      "targets": [
+        {
+          "alias": "{{ alias }}",
+          "dsType": "influxdb",
+          "policy": "default",
+
+
+                 {% set measurement = "%s" % (items.measurement) %}
+                 "measurement": "{{ measurement }}",
+                 {% for tag in panel.tag %}
+                    {% set ttemp= extag_data ~ '"key": "%s", "operator": "%s", "value": "%s"}' % (tag.key, tag.operator, tag.value) %}
+                    {% set tag_data = tag_data ~ ttemp %}
+                      {% if not loop.last %}
+                         {% set tag_data = tag_data ~ ',{ "condition": "AND",' %}
+                      {% elif 'extratag' in items %}
+                         {% for et in items.extratag %}
+                            {% set exttemp = '"key": "%s", "operator": "%s", "value": "%s"}' % (et.key, et.operator, et.value) %}
+                            {% set tag_data = tag_data ~ ',{ "condition": "AND",' ~ exttemp  %}
+                            "tags": [{ {{ tag_data }} ],
+                         {% endfor %}
+                      {% else %}
+                           "tags": [{ {{ tag_data }} ],
+                      {% endif %}
+                 {% endfor %}
+
+                 {% for gb in items.groupby -%}
+                    {% set gbtemp= '{"params": ["%s"],"type": "%s"}' % (gb.params, gb.type) -%}
+                    {% set gb_data = gb_data ~ gbtemp %}
+                      {% if not loop.last %}
+                        {% set gb_data = gb_data ~ ',' %}
+                      {% else %}
+                        "groupBy": [{{ gb_data }}],
+                      {% endif %}
+                    {% endfor %}
+                 "select": [
+                 {% set sellen = items.select|length -%}
+                 {% for select in items.select -%}
+                   {% set stemp = '[{"params": [ "%s" ], "type": "field" }, {' % (select.field) %}
+                   {% set sellen = sellen-1 -%}
+                   {% for category in select.category -%}
+                       {% set ctemp = '"params": [%s], "type": "%s" }' % (category.params, category.type) -%}
+                       {% set c_data = c_data ~ ctemp ~ ',{' -%}
+                           {% if loop.last %}
+                              {% set stemp = stemp ~ c_data ~ '"params": [ "%s" ], "type": "alias" }]' % (select.alias) %}
+                              {% set select_data = select_data ~ stemp  %}
+                              {% if sellen == 0 %}
+                               {% set select_data = select_data ~ ']\"' -%}
+                               {{ select_data[:-1] }},
+                               {% else %}
+                               {% set select_data = select_data ~ ',' %}
+                               {{ select_data }}
+                               {% endif %}
+                           {% endif %}
+                   {% endfor %}
+                 {% endfor %}
+                 "rawQuery": false,
+                 "refId": "A",
+                 "resultFormat": "time_series"
+        }
+      ],
+      "timeFrom": null,
+      "timeShift": null,
+      "title": "{{ key }}",
+      "tooltip": {
+        "shared": true,
+        "sort": 2,
+        "value_type": "individual"
+      },
+      "xaxis": {
+        "mode": "time",
+        "name": null,
+        "show": true,
+        "values": []
+      },
+      {% set unit = "%s" % (items.unit) %}
+      "yaxes": [
+        {
+          "format": "{{ unit }}",
+          "label": null,
+          "logBase": 1,
+          "max": null,
+          "min": null,
+          "show": true
+        },
+        {
+          "format": "short",
+          "label": null,
+          "logBase": 1,
+          "max": null,
+          "min": null,
+          "show": true
+        }
+      ],
+     "interval": ">60s"
+    }
+    {% endfor %}
+    {% if not loop.last %}
+        ,
+    {% endif %}
+        {% endfor %}
+    {% endif %}
+    {% endfor %}
+  ],
+
+{% endmacro -%}
+
+{#  #}

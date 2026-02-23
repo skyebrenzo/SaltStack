@@ -1,0 +1,69 @@
+input {
+  beats {
+    port => 5044
+    ssl => true
+    ssl_certificate => '/data/logstash/certs/sym_infra_{{ env }}_wildcard.pem'
+    ssl_key => '/data/logstash/certs/sym_infra_{{ env }}_wildcard.key'
+  }
+}
+output {
+#    if [pipeline] == "tomcat" {
+#      pipeline {
+#        id => "livecurrent-input"
+#        send_to => "tomcat"
+#      }
+#    }
+#    elseif [pipeline] == "xpod" {
+#      pipeline {
+#        id => "xpod-input"
+#        send_to => "xpod"
+#      }
+#    }
+#    elseif [pipeline] == "hadoop" {
+#      pipeline {
+#        id => "hadoop-input"
+#        send_to => "hadoop"
+#      }
+#    }
+#    elseif [pipeline] == "hbase" {
+#      pipeline {
+#        id => "hbase-input"
+#        send_to => "hbase"
+#      }
+#    }
+#    elseif [pipeline] == "mongo" {
+#      pipeline {
+#        id => "mongo-input"
+#        send_to => "mongo"
+#      }
+#    }
+#    elseif [pipeline] == "salt" {
+#      pipeline {
+#        id => "salt-input"
+#        send_to => "saltevents"
+#        }
+#    }
+    if [pipeline] == "symphony-client-logs" {
+      pipeline {
+        id => "syminflux-input"
+        send_to => "symmetrics"
+        }
+    }
+#    elseif [pipeline] == "nginx" {
+#      pipeline {
+#        id => "nginx-input"
+#        send_to => "nginxevents"
+#      }
+#      {# pipeline {
+#        id => "symmsg-input"
+#        send_to => "symevents"
+#        ensure_delivery => false
+#      } #}
+#    }
+#    else {
+#      pipeline {
+#      id => "gen-pop-input"
+#      send_to => "ingestor"
+#    }
+  }
+}

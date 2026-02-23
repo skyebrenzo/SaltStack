@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Configuration monitorInterval="60">
+    <Properties>
+        <Property name="log4j2.logDir">{{ log_dir }}</Property> -->
+        <!-- <Property name="log4j2.logDir">/data/markit-directory-api/logs</Property> -->
+        <Property name="log4j2.LogLevel">{{ log_level }}</Property>
+        <!-- <Property name="log4j2.LogLevel">DEBUG</Property> -->
+        <Property name="log4j2.consoleLogLevel">INFO</Property>
+    </Properties>
+    <Appenders>
+        <Console name="console" target="SYSTEM_OUT">
+            <ThresholdFilter level="${sys:log4j2.consoleLogLevel}" onMatch="ACCEPT"
+                             onMismatch="DENY"/>
+            <PatternLayout pattern="%d{ISO8601} %-5p [%t] %20c{1} %M - %m%n"/>
+        </Console>
+        <RollingFile name="rolling-file"
+                     fileName="${sys:log4j2.logDir}/directory-api-all.log"
+                     filePattern="${sys:log4j2.logDir}/directory-api.%d{yyyy-MM-dd}.%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%d %-5p [%c] (%t) %m%n"/>
+            <DefaultRolloverStrategy max="10"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="1 GB"/>
+            </Policies>
+        </RollingFile>
+
+        <RollingFile name="rolling-file-client-logs"
+                     fileName="${sys:log4j2.logDir}/symphony-client-logs.log"
+                     filePattern="${sys:log4j2.logDir}/symphony-client-logs.%d{yyyy-MM-dd}.%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%m%n"/>
+            <DefaultRolloverStrategy max="10"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="1 GB"/>
+            </Policies>
+        </RollingFile>
+        <RollingFile name="rolling-file-client-events"
+                     fileName="${sys:log4j2.logDir}/symphony-client-events.log"
+                     filePattern="${sys:log4j2.logDir}/symphony-client-events.%d{yyyy-MM-dd}.%i.log.gz"
+                     immediateFlush="false">
+            <PatternLayout pattern="%m%n"/>
+            <DefaultRolloverStrategy max="10"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="1 GB"/>
+            </Policies>
+        </RollingFile>
+
+    </Appenders>
+    <Loggers>
+        <AsyncLogger name="ClientLogger-Logs" level="INFO" additivity="false">
+            <AppenderRef ref="rolling-file-client-logs"/>
+        </AsyncLogger>
+        <AsyncLogger name="ClientLogger-Events" level="INFO" additivity="false">
+            <AppenderRef ref="rolling-file-client-events"/>
+        </AsyncLogger>
+        <AsyncLogger name="ServiceLogger-Events" level="INFO" additivity="false">
+            <!--Rely on rolling-file-client-events for now, but creating a separate Logger definition, so we can change output format in future-->
+            <AppenderRef ref="rolling-file-client-events"/>
+        </AsyncLogger>
+
+        <AsyncLogger name="com.markit" level="${sys:log4j2.LogLevel}" additivity="false">
+            <AppenderRef ref="rolling-file"/>
+        </AsyncLogger>
+
+        <AsyncLogger name="com.symphony" level="${sys:log4j2.LogLevel}" additivity="false">
+            <AppenderRef ref="rolling-file"/>
+        </AsyncLogger>
+
+        <AsyncLogger name="org.eclipse.jetty" level="WARN" additivity="false">
+            <AppenderRef ref="rolling-file"/>
+        </AsyncLogger>
+
+        <AsyncLogger name="org.springframework" level="WARN" additivity="false">
+            <AppenderRef ref="rolling-file"/>
+        </AsyncLogger>
+
+        <AsyncLogger name="com.markit.collab.directory.metrics" level="INFO" additivity="false">
+            <AppenderRef ref="rolling-file"/>
+        </AsyncLogger>
+
+        <AsyncRoot level="INFO">
+            <AppenderRef ref="console"/>
+            <AppenderRef ref="rolling-file"/>
+        </AsyncRoot>
+    </Loggers>
+</Configuration>

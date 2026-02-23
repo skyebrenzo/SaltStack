@@ -1,0 +1,1 @@
+db.companyconfiguration.update({"configurationType":"podInfo"}, { $set: { "config.maxSessionsPerUser": NumberInt(10000)} } )

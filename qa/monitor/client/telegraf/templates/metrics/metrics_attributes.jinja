@@ -1,0 +1,7 @@
+{% macro build_conf(name,mbean,attributes) %}
+  [[inputs.jolokia2_agent.metric]]
+  name = 'jolokia'
+  mbean = '{{ mbean }}'
+  paths = {{ attributes }}
+  field_prefix  = '{{ name }}_'
+{% endmacro %}

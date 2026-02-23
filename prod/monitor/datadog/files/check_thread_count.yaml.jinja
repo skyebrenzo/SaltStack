@@ -1,0 +1,10 @@
+{% from 'monitor/datadog/inc.sls' import  min_collection_interval-%}
+instances:
+    - name: check_thread_count
+      thread_count_warning: {{ thread_count_warning }}
+      thread_count_critical: {{ thread_count_critical }}
+      min_collection_interval: {{ min_collection_interval }}
+      tags:
+        - 'service:{{ service_name }}'
+
+

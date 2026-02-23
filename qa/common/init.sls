@@ -1,0 +1,19 @@
+include:
+  - common.selinux
+  - common.hostname
+  - dns
+  - dns.local_etc_hosts
+  - os_patches
+  - common.repo
+  - common.packages
+  - common.symphony_packages
+  - common.cloud
+  - common.sysctl
+  - common.jenkins
+  - common.disable_yum_cron
+  - common.profiles_sh
+  - common.ntp
+  - common.backup
+  - pod.after_reboot_cron
+  - logrotate
+  - common.setcap_hz

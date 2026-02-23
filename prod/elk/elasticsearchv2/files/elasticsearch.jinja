@@ -1,0 +1,45 @@
+# paths
+path.data: "{{ data_dir }}"
+path.logs: "{{ log_dir }}"
+action.auto_create_index: {{ auto_create_index }}
+
+cluster:
+  name: "{{ clustername|upper() }}"
+
+{% if is_data_node -%}
+bootstrap.memory_lock: true
+{% endif -%}
+http.port: 7200
+node:
+  name: "{{ hostname }}"
+  master: {{ is_master|lower() }}
+  data: {{ is_data_node|lower() }}
+
+node.attr:
+  machine: "{{ hostname }}"
+  rack_id: {{ rack_id }}
+cluster.routing.allocation.awareness.attributes: rack_id, machine
+
+transport.tcp.port: 9500
+{% if not is_vm -%}
+{% if cloud_provider == 'gce' -%}
+discovery.zen.ping.unicast.hosts: {{ elastics }}
+
+{% else -%}
+cloud:
+  protocol: https
+  aws:
+    access_key: {{ aws_access_key }}
+    secret_key: {{ aws_secret_key }}
+    region: {{ region }}
+    ec2.endpoint: ec2.{{ region }}.amazonaws.com
+    s3.endpoint: s3.{{ region }}.amazonaws.com
+
+discovery.zen.hosts_provider: ec2
+  {% if allinone_ha -%}
+    ec2.tag.elk: {{ ec2tagname }}
+  {% endif -%}
+{% endif -%}
+{% endif -%}
+
+reindex.remote.whitelist: localhost:9200

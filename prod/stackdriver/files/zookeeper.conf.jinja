@@ -1,0 +1,18 @@
+<source>
+  @type tail
+  format none
+  path {{ zk_logs_dir }}/zookeeper.log
+  pos_file /var/lib/google-fluentd/pos/zookeeper.pos
+  read_from_head true
+  tag "{{ pod_name }}_zookeeper.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path {{ zk_logs_dir }}/gc.log
+  /gc.log
+  pos_file /var/lib/google-fluentd/pos/zookeeper-gc.pos
+  read_from_head true
+  tag "{{ pod_name }}_zookeeper-gc.log"
+</source>

@@ -1,0 +1,6 @@
+{% set service_checks =
+  { "name": "dlp_event_listener_violations", "type": "fluentd", "period": "10m", "every": "5m", "handler_type": "dlp-mailer-handler",  "metric": "dlp-event-listener.VIOLATIONSTORAGECONSUMERCALLBACK_MESSAGE_ARRIVED_ERROR.METER.details.1MinuteRate", "crit": "> 0.064", "warn": "> 0.016", "groups": [ "dlp" ] }
+-%}
+
+{% import 'monitor/server/kapacitor/templates/base/check-fluentd.jinja' as error_check -%}
+{{ error_check.write(service_checks) }}

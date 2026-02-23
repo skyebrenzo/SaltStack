@@ -1,0 +1,8 @@
+{% macro write(check) -%}
+    "{{ check.label }}": {
+      {% if check.name == 'hadoop_status' -%}
+      "command":"/etc/sensu/plugins/symphony/check-hadoop-status.py --hadoop_host :::namenode:::.symphony.com"
+      {% elif ( check.name == 'hbase_slave_status' or check.name == 'hbase_master_status' )  -%}
+      "command": "/etc/sensu/plugins/symphony/check-banner.rb --hostnames :::address::: --port {{ check.port }} --okmessage 'hbase is listening' --critmessage 'hbase is down'"
+      {% endif -%}
+{% endmacro -%}

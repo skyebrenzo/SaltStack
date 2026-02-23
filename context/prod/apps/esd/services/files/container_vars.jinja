@@ -1,0 +1,41 @@
+# ===================================================================================
+# These are the variables used to build and deploy the ES Dashboard application.
+#
+# Variables used by the esd_build state.
+#
+# Required pillars:
+#
+#
+# - esd_nginx_port:             The port in which the nginx proxy will listen to. By convention it's going to generate
+#                               a docker port binding string between host and container with same port for both.
+#                               E.g.: if this value is 80, it'll generate "80:80" docker binding string.
+#
+# - esd_dashboard_port:         The port in which the dashboard will listen to. By convention it's going to generate
+#                               a docker port binding string between host and container with same port for both.
+#                               E.g.: if this value is 8080, it'll generate "8080:8080" docker binding string.
+#
+# - esd_puller_port:            The port in which the dashboard will listen to. By convention it's going to generate
+#                               a docker port binding string between host and container with same port for both.
+#                               E.g.: if this value is 8082, it'll generate "8082:8082" docker binding string.
+#
+# - esd_collector_port:         The port in which the dashboard will listen to. By convention it's going to generate
+#                               a docker port binding string between host and container with same port for both.
+#                               E.g.: if this value is 8084, it'll generate "8084:8084" docker binding string.
+#
+# Authors: add your name below.
+#
+# - Francisco Portillo <fportillo@daitangroup.com>
+# - CFabri
+#
+# ===================================================================================
+{% from 'common/env_vars.sls' import pod_config %}
+
+{% set esd_nginx_port               = salt['pillar.get'](pod_config + ':esd_nginx_port') or 80 %}
+{% set esd_puller_port              = salt['pillar.get'](pod_config + ':esd_puller_port') or 8082 %}
+{% set esd_dashboard_port           = salt['pillar.get'](pod_config + ':esd_dashboard_port') or 8080 %}
+{% set esd_collector_port           = salt['pillar.get'](pod_config + ':esd_collector_port') or 8084 %}
+
+{% set esd_nginx_port_binding       = "{}:{}".format(esd_nginx_port, esd_nginx_port) %}
+{% set esd_puller_port_binding      = "{}:{}".format(esd_puller_port, esd_puller_port) %}
+{% set esd_collector_port_binding   = "{}:{}".format(esd_collector_port, esd_collector_port) %}
+{% set esd_dashboard_port_binding   = "{}:{}".format(esd_dashboard_port, esd_dashboard_port) %}

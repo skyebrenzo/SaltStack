@@ -1,0 +1,22 @@
+{
+  "checks": {
+    "rtc-conference-service-status": {
+      "command": "python /etc/sensu/plugins/symphony/check-rtc-microservices-status.py :::vanity_name::: symphony cs",
+      "subscribers": [
+        "rtc-conference-service"
+      ],
+      "handlers": [ "handler-mailer-rtc-microservices", "handler-logger" ],
+      "contacts": ["rtc-team"],
+      "interval": 60
+    },
+    "rtc-meeting-access-service-status": {
+      "command": "python /etc/sensu/plugins/symphony/check-rtc-microservices-status.py :::vanity_name::: symphony mas",
+      "subscribers": [
+        "rtc-meeting-access-service"
+      ],
+      "handlers": [ "handler-mailer-rtc-microservices", "handler-logger" ],
+      "contacts": ["rtc-team"],
+      "interval": 60
+    }
+  }
+}

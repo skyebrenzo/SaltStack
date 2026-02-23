@@ -1,0 +1,31 @@
+{#  Enable hbase master metrics -#}
+
+{% macro metrics() -%}
+  {% set hbase_master_all_metrics = {
+    "Hadoop:name=Master,service=HBase,sub=Server" : [ "numRegionServers", "numDeadRegionServers" ],
+    "Hadoop:name=Master,service=HBase,sub=AssignmentManger": [ "ritCount", "ritCountOverThreshold", "ritOldestAge" ]
+  } -%}
+
+  {% set hbase_master_metrics = [] %}
+  {%  for hbase_master_mbean in hbase_master_all_metrics -%}
+    {%  for metric_name in hbase_master_all_metrics[hbase_master_mbean] -%}
+        {%  set fake = hbase_master_metrics.append({ "mbean": hbase_master_mbean, "name": metric_name, "label":  metric_name })
+        -%}
+    {%  endfor -%}
+  {%  endfor -%}
+
+   {% import "monitor/client/telegraf/templates/base/metrics_body.jinja" as builder -%}
+   {{ builder.build_conf(hbase_master_metrics, 'hbase_master') }}
+
+  {%  set jvm_metrics = [
+    { "mbean": "java.lang:type=Memory", "name": "HeapMemoryUsage", "label":  "heap_memory_usage" },
+    { "mbean": "java.lang:name=Code Cache,type=MemoryPool", "name": "Usage", "label":  "codeCache" },
+    { "mbean": "java.lang:type=Threading", "name": "TotalStartedThreadCount,ThreadCount,DaemonThreadCount,PeakThreadCount", "label":  "thread_count" },
+    { "mbean": "java.lang:type=ClassLoading", "name": "LoadedClassCount,UnloadedClassCount,TotalLoadedClassCount", "label": "class_count" }
+  ] -%}
+
+    {% import "monitor/client/telegraf/templates/base/metrics_body.jinja" as builder -%}
+    {{ builder.build_conf(jvm_metrics, 'jvm') }}
+{%  endmacro -%}
+
+{#  #}

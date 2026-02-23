@@ -1,0 +1,17 @@
+<source>
+  @type tail
+  format none
+  path /var/log/dns-sync.log
+  pos_file /var/lib/google-fluentd/pos/powerdns-dns-sync.pos
+  read_from_head true
+  tag "{{ pod_name }}_powerdns-dns-sync.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /var/log/dns-rest.log
+  pos_file /var/lib/google-fluentd/pos/powerdns-dns-rest.pos
+  read_from_head true
+  tag "{{ pod_name }}_powerdns-dns-rest.log"
+</source>

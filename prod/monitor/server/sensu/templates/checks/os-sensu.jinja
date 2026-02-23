@@ -1,0 +1,22 @@
+{% set common = { "category" : "os", "priority" : "1", "interval": 60, "levels": {
+  "1": [
+    { "name": "ntp_process_check", "type": "process", "regex": "ntpd", "user": "ntp", "groups": [ "all" ], "handler_type": "handler-logger" },
+    { "name": "check_load", "type": "load", "warn": [6, 3, 2], "crit": [10, 9, 8], "groups": [ "all" ], "handler_type": "handler-logger" }
+   ],
+   "2": [
+    { "name": "check_disk", "type": "disk", "warn": "75", "crit": "85", "groups": [ "all" ], "handler_type": "handler-logger" },
+    { "name": "check_memory", "type": "memory", "warn": "85", "crit": "92", "groups": [ "all" ], "handler_type": "handler-logger" },
+    { "name": "check_mtu", "type": "mtu", "groups": [ "all" ],"handler_type": "handler-logger" },
+    { "name": "check_dmesg", "type": "dmesg", "groups": [ "all" ] }
+   ],
+   "3": [
+   ],
+   "4": [
+     { "name": "ntp_offset_check", "type": "ntp", "warn": 250, "crit": 500, "groups": [ "all" ],"handler_type": "handler-logger" }
+   ],
+   "5": [
+   ]
+}} -%}
+
+{% import 'monitor/server/sensu/templates/checks/all_checks.jinja' as all_checks -%}
+{{ all_checks.write(common) }}

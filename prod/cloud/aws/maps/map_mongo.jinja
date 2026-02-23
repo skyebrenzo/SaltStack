@@ -1,0 +1,36 @@
+#-------------------------------------------------------------------------------
+# Mongo Server Group
+#-------------------------------------------------------------------------------
+
+{{ av1_profile_prefix }}_mongo:
+  - {{ hostname_prefix }}-mongo1:
+      grains:
+        mongo_boot: True
+        mongo1: {{ hostname_prefix }}-mongo1
+        mongo2: {{ hostname_prefix }}-mongo2
+        mongo3: {{ hostname_prefix }}-mongo3
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+  - {{ hostname_prefix }}-mongo2:
+      grains:
+        mongo1: {{ hostname_prefix }}-mongo1
+        mongo2: {{ hostname_prefix }}-mongo2
+        mongo3: {{ hostname_prefix }}-mongo3
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+
+{{ av2_profile_prefix }}_mongo:
+  - {{ hostname_prefix }}-mongo3:
+      grains:
+        mongo1: {{ hostname_prefix }}-mongo1
+        mongo2: {{ hostname_prefix }}-mongo2
+        mongo3: {{ hostname_prefix }}-mongo3
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+

@@ -1,0 +1,12 @@
+  location /mobilelogs {
+    # NOTE: set $service_url must be before the rewrite
+    set $service_mobile_logs_url {{ mobile_upload_url }};
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    proxy_pass $service_mobile_logs_url;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+  }

@@ -1,0 +1,4 @@
+{% for zk in zk_list -%}
+{% set server = 'server' + '.' + loop.index|string -%}
+{{ server }}={{ zk }}.{{ domain }}:{{ zk_ports }}
+{% endfor -%}

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+
+set -e  # exit on errors
+
+dt=$(date +%Y%m%d-%H%M%S-%Z)
+
+backup_type=$1
+backup_dir="{{ backup_dir}}/${backup_type}"
+backup_log="${backup_dir}/${dt}/backup.log"
+backup="{{ bin_dir }}/bin/backup"
+
+max_backups_daily=10
+max_backups_update=5
+
+if [ ${USER} != '{{ user }}' ]; then
+    echo "This script must run as {{ user }} not as $USER"
+    exit 1
+fi
+
+case "$backup_type" in
+  daily)  max_backups=${max_backups_daily}
+          ;;
+  update) max_backups=${max_backups_update}
+          ;;
+  *)      echo "Unsupported backup_type $backup_type"
+          echo "Usage $0 daily|update"
+          exit 1
+          ;;
+esac
+
+# run backup
+${backup} -c --script-friendly --logFilePath ${backup_log} --backupDirectory ${backup_dir}/${dt} --backUpAll --backupID $dt
+
+# remove older backups
+(cd ${backup_dir} && ls | sort | head -n -${max_backups} | xargs rm -rf )
+

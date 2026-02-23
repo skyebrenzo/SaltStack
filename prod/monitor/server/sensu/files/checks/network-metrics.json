@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "network_metrics": {
+      "command": "/etc/sensu/plugins/symphony/check-network-metrics.rb --scheme :::path_prefix:::.:::name:::.os.net.tcp",
+      "interval": 30,
+      "enable_deprecated_filtering": "true",
+      "type": "metric",
+      "subscribers": [
+        "all"
+      ],
+      "handlers": []
+    }
+  }
+}

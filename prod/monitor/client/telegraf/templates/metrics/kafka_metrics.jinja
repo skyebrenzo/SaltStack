@@ -1,0 +1,47 @@
+{#  Enable kafka metrics -#}
+
+{% macro metrics() -%}
+  {% set kafka_server_metrics = {
+    "ReplicaManager" : [ "UnderReplicatedPartitions", "IsrShrinksPerSec", "IsrExpandsPerSec" , "PartitionCount", "LeaderCount" ],
+    "ReplicaFetcherManager": [ "Replica-MaxLag", "Replica-ConsumerLag" ],
+    "KafkaServer": [ "BrokerState" ],
+    "ProducerRequestPurgatory": [ "PurgatorySize", "NumDelayedRequests" ],
+    "FetchRequestPurgatory": [ "PurgatorySize", "NumDelayedRequests" ],
+    "BrokerTopicMetrics": [ "AllTopicsBytesInPerSec", "AllTopicsBytesOutPerSec", "AllTopicsMessagesInPerSec", "internalMsg-BytesInPerSec", "internalMsg-BytesOutPerSec", "internalMsg-MessagesInPerSec", "externalMsg-BytesInPerSec", "externalMsg-BytesOutPerSec", "externalMsg-MessagesInPerSec", "interaction-BytesInPerSec", "interaction-BytesOutPerSec", "interaction-MessagesInPerSec", "maestroMsg-BytesInPerSec", "maestroMsg-BytesOutPerSec", "maestroMsg-MessagesInPerSec", "deliveryReceipt-BytesInPerSec", "deliveryReceipt-BytesOutPerSec", "deliveryReceipt-MessagesInPerSec", "readReceiptMsg-BytesInPerSec", "readReceiptMsg-BytesOutPerSec", "readReceiptMsg-MessagesInPerSec", "triggerEvent-BytesInPerSec", "triggerEvent-BytesOutPerSec", "triggerEvent-MessagesInPerSec", "lastRead-BytesInPerSec", "lastRead-BytesOutPerSec", "lastRead-MessagesInPerSec" ]
+  } -%}
+  {% set kafka_controller_metrics = {
+    "KafkaController": [ "ActiveControllerCount", "OfflinePartitionsCount" ],
+    "ControllerStats": [ "LeaderElectionRateAndTimeMs", "UncleanLeaderElectionsPerSec" ]
+  }-%}
+  {% set kafka_network_metrics = {
+    "RequestMetrics": [ "Produce-TotalTimeMs", "Fetch-Consumer-TotalTimeMs", "Fetch-Follower-TotalTimeMs" ]
+  }-%}
+
+  {% set kafka_metrics = [] %}
+  {%  for kafka_mbean in kafka_server_metrics -%}
+    {%  for metric_name in kafka_server_metrics[kafka_mbean] -%}
+        {%  set fake = kafka_metrics.append({ "mbean": '"kafka.server":type="%s",name="%s"' % ( kafka_mbean, metric_name ), "name": "", "label":  metric_name })
+        -%}
+    {%  endfor -%}
+  {%  endfor -%}
+  {%  for kafka_mbean in kafka_controller_metrics -%}
+    {%  for metric_name in kafka_controller_metrics[kafka_mbean] -%}
+        {%  set fake = kafka_metrics.append({ "mbean": '"kafka.controller":type="%s",name="%s"' % ( kafka_mbean, metric_name ), "name": "", "label":  metric_name })
+        -%}
+    {%  endfor -%}
+  {%  endfor -%}
+  {%  for kafka_mbean in kafka_network_metrics -%}
+      {%  for metric_name in kafka_network_metrics[kafka_mbean] -%}
+          {%  set fake = kafka_metrics.append({ "mbean": '"kafka.network":type="%s",name="%s"' % ( kafka_mbean, metric_name ), "name": "", "label":  metric_name })
+          -%}
+      {%  endfor -%}
+    {%  endfor -%}
+
+   {% import "monitor/client/telegraf/templates/base/metrics_body.jinja" as builder -%}
+   {{ builder.build_conf(kafka_metrics, 'kafka') }}
+
+{% endmacro -%}
+
+{#  #}
+### BrokerTopicMetrics
+#}

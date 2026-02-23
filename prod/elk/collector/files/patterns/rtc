@@ -1,0 +1,23 @@
+#####################################################
+# Timestamps
+#####################################################
+SPRING_TIMESTAMP (?<timestamp>%{YEAR}-%{MONTHNUM}-%{MONTHDAY} %{HOUR}:%{MINUTE}:%{SECOND}\.(?<MS>[0-9]{3}))
+JVB_TIMESTAMP %{DATESTAMP_OTHER:timestamp}
+# NOTE: The microsecond part of the timestamp is truncated to miliseconds due to limitations in the date-parse plugin in logstash
+FS_TIMESTAMP (?<timestamp>%{YEAR}-%{MONTHNUM}-%{MONTHDAY} %{HOUR}:%{MINUTE}:%{SECOND}\.(?<MS>[0-9]{3}))[0-9]{3}
+
+#####################################################
+# Prefixes
+#####################################################
+SPRING_PREFIX %{SPRING_TIMESTAMP}%{SPACE}%{LOGLEVEL:level}%{SPACE}%{NUMBER:pid}%{SPACE}---%{SPACE}\[(?<thread>[a-zA-Z0-9-]+)\]%{SPACE}%{JAVACLASS:class}(?<junk>\.\[.*\])?%{SPACE}:%{SPACE}
+JVB_PREFIX %{JVB_TIMESTAMP}%{SPACE}%{LOGLEVEL:level}:%{SPACE}%{JAVACLASS:class}%{SPACE}<?%{WORD}>?%{SPACE}-%{SPACE}
+FS_PREFIX %{FS_TIMESTAMP}%{SPACE}\[%{LOGLEVEL:level}\]%{SPACE}%{JAVAFILE:file}:%{NUMBER}%{SPACE}
+
+#####################################################
+# Line types
+#####################################################
+MBR_LINE %{SPRING_PREFIX}%{GREEDYDATA:msg}
+SB_LINE %{SPRING_PREFIX}%{GREEDYDATA:msg}
+JVB_LINE %{JVB_PREFIX}%{GREEDYDATA:msg}
+FS_LINE %{FS_PREFIX}%{GREEDYDATA:msg}
+STACKTRACE %{JAVACLASS:exception}:%{SPACE}%{GREEDYDATA:stacktrace}

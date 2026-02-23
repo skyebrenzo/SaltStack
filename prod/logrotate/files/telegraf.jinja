@@ -1,0 +1,12 @@
+/data/telegraf/log/telegraf.log {
+    su telegraf telegraf
+    rotate 7
+    daily
+    maxsize 1G
+    missingok
+    dateext
+    dateformat -%Y%m%d-%s
+    copytruncate
+    notifempty
+    compress
+}

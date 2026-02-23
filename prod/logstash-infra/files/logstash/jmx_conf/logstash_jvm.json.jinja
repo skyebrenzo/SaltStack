@@ -1,0 +1,44 @@
+{
+    "host": "{{ host }}",
+    "port": {{ port }},
+    "alias": "_",
+    "queries": [
+    {
+        "object_alias": "measurement=Monitoring.Logstash[Consumer];pod_name={{pod_name}};name=JVM.heap_memory_usage",
+        "object_name": "java.lang:type=Memory",
+        "attributes": [
+            "HeapMemoryUsage"
+        ]
+    },
+    {
+        "object_alias": "measurement=Monitoring.Logstash[Consumer];pod_name={{pod_name}};name=JVM.thread_count",
+        "object_name": "java.lang:type=Threading",
+        "attributes": [
+            "TotalStartedThreadCount",
+            "ThreadCount",
+            "DaemonThreadCount",
+            "PeakThreadCount"
+        ]
+    },
+    {
+        "object_alias": "measurement=Monitoring.Logstash[Consumer];pod_name={{pod_name}};name=JVM.class_count",
+        "object_name": "java.lang:type=ClassLoading",
+        "attributes": [
+            "LoadedClassCount",
+            "UnloadedClassCount",
+            "TotalLoadedClassCount"
+        ]
+    },
+    {
+        "object_alias": "measurement=Monitoring.Logstash[Consumer];pod_name={{pod_name}};name=JVM.MemoryPool.${name}",
+        "object_name": "java.lang:type=MemoryPool,name=*",
+        "attributes": [
+            "Usage"
+        ]
+    },
+    {
+        "object_alias": "measurement=Monitoring.Logstash[Consumer];pod_name={{pod_name}};name=JVM.GarbageCollector.${name}",
+        "object_name": "java.lang:type=GarbageCollector,name=*"
+    }
+    ]
+}

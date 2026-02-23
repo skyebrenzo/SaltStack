@@ -1,0 +1,9 @@
+{% from 'solr/env_vars.sls' import solr_root -%}
+{% macro write(check) -%}
+    "{{ check.label }}": {
+      {% if check.class == 'http' %}
+      "command": "/etc/sensu/plugins/symphony/check-http.rb --hostname :::address::: --port 8883 -s -k --request-uri {{ solr_root }}{{check.statusType}}",
+      {% elif check.class == 'latency %}
+      "command": "/etc/sensu/plugins/symphony/check-jmx-jolokia.rb -u http://:::address::::11500 -p {{ solr_root }}/read -m {{check.mbean}} -a {{check.attribute}} -k value -w {{check.warning}} -c {{check.critical}}",
+      {% endif -%}
+{% endmacro -%}

@@ -1,0 +1,165 @@
+output {
+    if [type] == "metricsets" {
+        # from metricbeat
+        if [metricset][module] == "zookeeper" {
+            # from zookeeper-mntr
+            influxdb {
+                data_points => {
+                    "approximate_data_size" => "%{[zookeeper][mntr][approximate_data_size]}"
+                    "ephemerals_count" => "%{[zookeeper][mntr][ephemerals_count]}"
+                    "latency_avg" => "%{[zookeeper][mntr][latency][avg]}"
+                    "latency_max" => "%{[zookeeper][mntr][latency][max]}"
+                    "latency_min" => "%{[zookeeper][mntr][latency][min]}"
+                    "num_alive_connections" => "%{[zookeeper][mntr][num_alive_connections]}"
+                    "outstanding_requests" => "%{[zookeeper][mntr][outstanding_requests]}"
+                    "packets_received" => "%{[zookeeper][mntr][packets][received]}"
+                    "packets_sent" => "%{[zookeeper][mntr][packets][sent]}"
+                    "server_state" => "%{[zookeeper][mntr][server_state]}"
+                    "version" => "%{[zookeeper][mntr][version]}"
+                    "watch_count" => "%{[zookeeper][mntr][watch_count]}"
+                    "znode_count" => "%{[zookeeper][mntr][znode_count]}"
+                    "host" => "%{host}"
+                    "pod_name" => "%{pod_name}"
+                }
+                host => "{{ host }}"
+                port => "{{ port }}"
+                db => "{{ db }}"
+                exclude_fields => ["@version", "type"]
+                send_as_tags => ["host", "pod_name"]
+                measurement => "Distributed.Zookeeper[MNTR]"
+                retention_policy => "autogen"
+            }
+        }
+        if [metricset][module] == "system" {
+            if [metricset][name] == "cpu" {
+                influxdb {
+                    data_points => {
+                        "cpu.idle.percent" => "%{[system][cpu][idle][pct]}"
+                        "cpu.system.percent" => "%{[system][cpu][system][pct]}"
+                        "cpu.user.percent" => "%{[system][cpu][user][pct]}"
+                        "host" => "%{host}"
+                        "pod_name" => "%{pod_name}"
+                    }
+                    host => "{{ host }}"
+                    port => "{{ port }}"
+                    db => "{{ db }}"
+                    exclude_fields => ["@version", "type"]
+                    send_as_tags => ["host", "pod_name"]
+                    measurement => "System.Hardware[CPU]"
+                    retention_policy => "autogen"
+                }
+            } else if [metricset][name] == "diskio" {
+                influxdb {
+                    data_points => {
+                        "io.time" => "%{[system][diskio][io][time]}"
+                        "read.bytes" => "%{[system][diskio][read][bytes]}"
+                        "read.count" => "%{[system][diskio][read][count]}"
+                        "read.time" => "%{[system][diskio][read][time]}"
+                        "write.bytes" => "%{[system][diskio][write][bytes]}"
+                        "write.count" => "%{[system][diskio][write][count]}"
+                        "write.time" => "%{[system][diskio][write][time]}"
+                        "name" => "%{[system][diskio][name]}"
+                        "host" => "%{host}"
+                        "pod_name" => "%{pod_name}"
+                    }
+                    host => "{{ host }}"
+                    port => "{{ port }}"
+                    db => "{{ db }}"
+                    exclude_fields => ["@version", "type"]
+                    send_as_tags => ["host", "pod_name", "name"]
+                    measurement => "System.Hardware[DiskIO]"
+                    retention_policy => "autogen"
+                }
+            } else if [metricset][name] == "filesystem" {
+                influxdb {
+                    data_points => {
+                        "available" => "%{[system][filesystem][available]}"
+                        "files" => "%{[system][filesystem][files]}"
+                        "free" => "%{[system][filesystem][free]}"
+                        "free_files" => "%{[system][filesystem][free_files]}"
+                        "total" => "%{[system][filesystem][total]}"
+                        "used.bytes" => "%{[system][filesystem][used][bytes]}"
+                        "used.percent" => "%{[system][filesystem][used][pct]}"
+                        "name" => "%{[system][filesystem][device_name]}"
+                        "host" => "%{host}"
+                        "pod_name" => "%{pod_name}"
+                    }
+                    host => "{{ host }}"
+                    port => "{{ port }}"
+                    db => "{{ db }}"
+                    exclude_fields => ["@version", "type"]
+                    send_as_tags => ["host", "pod_name", "name"]
+                    measurement => "System.Hardware[FileSystem]"
+                    retention_policy => "autogen"
+                }
+            } else if [metricset][name] == "fsstat" {
+                influxdb {
+                    data_points => {
+                        "count" => "%{[system][fsstat][count]}"
+                        "total_files" => "%{[system][fsstat][total_files]}"
+                        "size_free" => "%{[system][fsstat][total_size][free]}"
+                        "size_total" => "%{[system][fsstat][total_size][total]}"
+                        "size_used" => "%{[system][fsstat][total_size][used]}"
+                        "host" => "%{host}"
+                        "pod_name" => "%{pod_name}"
+                    }
+                    host => "{{ host }}"
+                    port => "{{ port }}"
+                    db => "{{ db }}"
+                    exclude_fields => ["@version", "type"]
+                    send_as_tags => ["host", "pod_name"]
+                    measurement => "System.Hardware[FS_statistics]"
+                    retention_policy => "autogen"
+                }
+            } else if [metricset][name] == "memory" {
+                influxdb {
+                    data_points => {
+                        "free" => "%{[system][memory][free]}"
+                        "total" => "%{[system][memory][total]}"
+                        "used" => "%{[system][memory][used][bytes]}"
+                        "used_percent" => "%{[system][memory][used][pct]}"
+                        "actual_free" => "%{[system][memory][actual][free]}"
+                        "actual_used" => "%{[system][memory][actual][used][bytes]}"
+                        "actual_used_percent" => "%{[system][memory][actual][used][pct]}"
+                        "swap_free" => "%{[system][memory][swap][free]}"
+                        "swap_total" => "%{[system][memory][swap][total]}"
+                        "swap_used" => "%{[system][memory][swap][used][bytes]}"
+                        "swap_used_percent" => "%{[system][memory][swap][used][pct]}"
+                        "host" => "%{host}"
+                        "pod_name" => "%{pod_name}"
+                    }
+                    host => "{{ host }}"
+                    port => "{{ port }}"
+                    db => "{{ db }}"
+                    exclude_fields => ["@version", "type"]
+                    send_as_tags => ["host", "pod_name"]
+                    measurement => "System.Hardware[Memory]"
+                    retention_policy => "autogen"
+                }
+            } else if [metricset][name] == "network" {
+                influxdb {
+                    data_points => {
+                        "in_bytes" => "%{[system][network][in][bytes]}"
+                        "in_dropped" => "%{[system][network][in][dropped]}"
+                        "in_errors" => "%{[system][network][in][errors]}"
+                        "in_packets" => "%{[system][network][in][packets]}"
+                        "out_bytes" => "%{[system][network][out][bytes]}"
+                        "out_dropped" => "%{[system][network][out][dropped]}"
+                        "out_errors" => "%{[system][network][out][errors]}"
+                        "out_packets" => "%{[system][network][out][packets]}"
+                        "name" => "%{[system][network][name]}"
+                        "host" => "%{host}"
+                        "pod_name" => "%{pod_name}"
+                    }
+                    host => "{{ host }}"
+                    port => "{{ port }}"
+                    db => "{{ db }}"
+                    exclude_fields => ["@version", "type"]
+                    send_as_tags => ["host", "pod_name", "name"]
+                    measurement => "System.Hardware[Network]"
+                    retention_policy => "autogen"
+                }
+            }
+        }
+    }
+}

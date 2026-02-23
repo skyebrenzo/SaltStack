@@ -1,0 +1,15 @@
+#!/bin/sh
+
+#Default values
+#export ARTIFACTORY_HOME=/var/opt/jfrog/artifactory
+#export ARTIFACTORY_USER=artifactory
+#export JAVA_HOME=/opt/java/1.8.0
+
+export TOMCAT_HOME=$ARTIFACTORY_HOME/tomcat
+export ARTIFACTORY_PID=$ARTIFACTORY_HOME/run/artifactory.pid
+
+export JAVA_OPTIONS="-server -Xms11g -Xmx11g -Xss512k -XX:+UseG1GC -XX:+PrintGCDetails -XX:+PrintGCDateStamps -Xloggc:/opt/artifactory/logs/gc.log -javaagent:/data/jolokia/jolokia-jvm-1.3.3-agent.jar=port=6777,host=*,agentContext=/artifactory"
+export JAVA_OPTIONS="$JAVA_OPTIONS -Djruby.compile.invokedynamic=false -Dfile.encoding=UTF8 -Dartdist=zip -Dorg.apache.tomcat.util.buf.UDecoder.ALLOW_ENCODED_SLASH=true"
+
+# Timeout waiting for artifactory to start
+# START_TMO=60

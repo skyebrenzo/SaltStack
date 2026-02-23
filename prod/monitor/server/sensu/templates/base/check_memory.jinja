@@ -1,0 +1,4 @@
+{% macro write(check) -%}
+  "{{  check.label }}": {
+    "command": "/etc/sensu/plugins/symphony/check-ram.rb -u -w {{ check.warn }} -c {{ check.crit }}"
+{% endmacro -%}

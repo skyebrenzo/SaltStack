@@ -1,0 +1,46 @@
+{% for path in domain_paths %}
+- type: log
+  enabled: true
+  paths:
+{% if domain_id == "xpod" %}
+    - /data/xpod/{{path}}.log
+{% elif domain_id == "salt" %}
+    - /var/log/salt/{{path}}
+{% else %}
+    - /data/{{domain_id}}/log/{{path}}*.log
+    - /data/{{domain_id}}/logs/{{path}}*.log
+{% endif %}
+  exclude_files: ['.gz$']
+  fields_under_root: true
+  fields:
+    type: {{path}}
+    pipeline: {{domain_id}}
+    pod_name: {{pod_name}}
+    env: {{ env }}
+    region: {{region}}
+    cloud_provider: {{ cloud_provider }}
+    pod_type: {{pod_type}}
+    pod_eid: {{ pod_eid }}
+  close_inactive: 5m
+  ignore_older: 24h
+  {% if domain_id == "tomcat" %}
+  processors:
+    - drop_event:
+       when:
+         contains:
+           message: "PullMsgObserver"
+  {% endif %}{% if domain_id == "nginx" %}
+  processors:
+    - drop_event:
+       when:
+         or:
+           - contains:
+                message: "/datafeed/push/heartbeat"
+           - contains:
+                message: "/webcontroller/HealthCheck"
+  {% endif %}
+  multiline:
+    pattern: '^[[:space:]]+(at|\.{3})\b|^Caused by:'
+    negate: false
+    match: after
+{% endfor %}

@@ -1,0 +1,45 @@
+filter {
+  if "nginx/access.log" == [source] or "nginx/proxy-access.log" == [source] {
+
+    mutate {
+      gsub => ["message","\"","'"]
+    }
+    grok {
+      match => ['message','%{IPORHOST:clientip} - - \[%{HTTPDATE:timestamp}\] \'%{WORD:verb} %{URIPATHPARAM:request} HTTP/%{NUMBER:httpversion}\' %{NUMBER:response} (?:%{NUMBER:bytes}|-) (?:\'(?:%{URI:referrer}|-)\'|%{QS:referrer}) (?:%{QS:agent}) (?:%{QS:xforwardedfor}) (?:%{BASE10NUM:request_duration}) (?:%{BASE10NUM:upstream_request_duration})', 'message', '%{IPORHOST:clientip} - - \[%{HTTPDATE:timestamp}\] \'%{WORD:verb} %{URIPATHPARAM:request} HTTP/%{NUMBER:httpversion}\' %{NUMBER:response} (?:%{NUMBER:bytes}|-) (?:\'(?:%{URI:referrer}|-)\'|%{QS:referrer}) (?:%{QS:agent})']
+    }
+    date{
+      match => ["timestamp", "dd/MMM/yyyy:HH:mm:ss Z"]
+      locale => "en"
+    }
+    mutate {
+      convert => {"upstream_request_duration" => "float"}
+      convert => {"request_duration" => "float"}
+      convert => {"response" => "integer"}
+    }
+  }
+}
+output {
+  if "nginx/access.log" == [source] or "nginx/proxy-access.log" == [source] {
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "nginxaccess-%{+YYYY.MM.dd}"
+    }
+    influxdb {
+        data_points => {
+            "responseCode" => "%{response}"
+            "host" => "%{host}"
+            "pod_name" => "%{pod_name}"
+        }
+        host => "{{ host }}"
+        port => "{{ port }}"
+        db => "{{ db }}"
+        exclude_fields => ["@version", "type"]
+        send_as_tags => ["host", "pod_name", "topic", "partition"]
+        measurement => "LoadBalancer.Nginx"
+        retention_policy => "autogen"
+    }
+  }
+}

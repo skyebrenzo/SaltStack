@@ -1,0 +1,59 @@
+## run: ecs-cli compose --project-name foxpass --file ecs_docker_compose.yml up
+##
+## requirements:
+##    - foxpass image from private docker hub foxpass repo "foxpass/foxpass" stored inside ECR
+##    - s3 bucket set up with local.py and certs
+##    - ecs-cli downloaded from aws
+version: '2'
+services:
+  # cron jobs & migration
+  cron:
+    # need ECR link here e.g. 843529240033.dkr.ecr.us-west-2.amazonaws.com/foxpass:2017-10.1
+    image: foxpass/foxpass
+    # size of cpu
+    cpu_shares: 100
+    # ammount of RAM
+    mem_limit: 524288000
+    working_dir: /home/ubuntu/foxpass/
+    # make sure the bucket and prefix point to the correct location for your file
+    # s3 bucket needs to be already set up
+    # prefix example: s3://foxpass/foxpass_dir
+    command: bash -c "python bin/pull_config.pyc --bucket <example_bucket> --prefix <path/to/files> && python web/manage.pyc migrate && python cron/foxcron.pyc --logfile /var/log/foxpass-cron.log"
+  # web site
+  web:
+    # need ECR link here e.g. 843529240033.dkr.ecr.us-west-2.amazonaws.com/foxpass:2017-10.1
+    image: foxpass/foxpass
+    # size of cpu
+    cpu_shares: 100
+    # ammount of RAM
+    mem_limit: 524288000
+    # the number on the left side is the port that is exposed through the host
+    # port 80 not used
+    ports:
+      # HTTP port
+      - "80:80"
+      # HTTPS port
+      - "443:443"
+    working_dir: /home/ubuntu/foxpass/
+    # make sure the bucket and prefix point to the correct location for your files
+    command: bash -c "python bin/pull_config.pyc --bucket <example_bucket> --prefix <path/to/files> && python web/manage.pyc collectstatic --noinput && /usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf"
+  # ldap/radius
+  ldap:
+    # need ECR link here e.g. 843529240033.dkr.ecr.us-west-2.amazonaws.com/foxpass:2017-10.1
+    image: foxpass/foxpass
+    # size of cpu
+    cpu_shares: 100
+    # ammount of RAM
+    mem_limit: 524288000
+    # the number on the left side is the port that is exposed through the host
+    # port 389 (ldap without TLS) & port 1812 not used
+    ports:
+      # LDAP port
+      - "389:389"
+      # LDAPS port
+      - "636:636"
+      # RADIUS port
+      - "1812:1812/udp"
+    working_dir: /home/ubuntu/foxpass/
+    # make sure the bucket and prefix point to the correct location for your file
+    command: bash -c "python bin/pull_config.pyc --bucket <example_bucket> --prefix <path/to/files> &&  /usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf"

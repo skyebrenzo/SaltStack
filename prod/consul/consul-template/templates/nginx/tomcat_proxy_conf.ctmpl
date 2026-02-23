@@ -1,0 +1,591 @@
+{{ $pod_env := env "POD_ENV" -}}
+{{ $pod_name := env "POD_NAME" -}}
+{{ $hostname := env "HOSTNAME" -}}
+{{ $pod_defaults := printf "salt/pillar/%s/pods/pod_defaults/pod_defaults" $pod_env -}}
+{{ $pod_config := printf "salt/pillar/%s/pods/%s/%s" $pod_env $pod_name $pod_name -}}
+{{ $max_post_size := printf "%s/%s" $pod_config "max_post_size" -}}
+{{ $jira_host := printf "%s/%s" $pod_config "jira_host" -}}
+{{ $firehose_host := printf "%s/%s" $pod_config "firehose_host" -}}
+{{ $remediation_host := printf "%s/%s" $pod_config "remediation_host" -}}
+{{ $global_avatar_bucket := printf "%s/%s" $pod_defaults "global_avatar_bucket" -}}
+{{ $certs_dir := "/data/nginx/certs" -}}
+{{ $vanity_name_cert := printf "%s/%s" $pod_config "vanity_name_cert" -}}
+{{ $vanity_name_key := printf "%s/%s" $pod_config "vanity_name_key" -}}
+{{ $default_vanity_name_cert := printf "%s/%s" $pod_defaults "vanity_name_cert" -}}
+{{ $default_vanity_name_key := printf "%s/%s" $pod_defaults "vanity_name_key" -}}
+log_format  proxymain '$remote_addr - $remote_user [$time_local] "$request" '
+                      '$status $body_bytes_sent "$http_referer" '
+                      '"$http_user_agent" "$http_x_forwarded_for"'
+                      ' $request_time $upstream_response_time "$http_x_client_uuid"';
+
+#Max Numbers of requests per second currently set to 500r/s 30k a minute
+limit_req_zone $binary_remote_addr zone=all:10m rate=500r/s;
+ 
+server {
+  listen                *:443 default_server;
+  
+  gzip             on;
+  gzip_comp_level  6;
+  gzip_buffers 16 8k;
+  gzip_vary on;
+  gzip_http_version 1.1; 
+  gzip_min_length  1000;
+  gzip_proxied     expired no-cache no-store private auth;
+  gzip_types text/plain text/html text/css application/json application/x-javascript text/xml application/xml application/xml+rss text/javascript application/javascript text/x-js;
+  client_body_timeout 12;
+  client_header_timeout 12;
+  keepalive_timeout 15;
+  send_timeout 10; 
+  add_header "X-UA-Compatible" "IE=Edge"; 
+  real_ip_header X-Forwarded-For;
+  set_real_ip_from 10.0.0.0/8;
+  
+ 
+  server_name           {{ printf $hostname }};
+  access_log            /data/nginx/log/proxy-access.log proxymain;
+  error_log             /data/nginx/log/proxy-error.log;
+
+  ssl on;
+  ssl_protocols  TLSv1 TLSv1.1 TLSv1.2; # Remove SSLv3 & SSLv2 because of security holes!
+  #ssl_ciphers  ALL:!ADH:!EXPORT56:RC4+RSA:+HIGH:+MEDIUM:+LOW:+SSLv2:+EXP;
+  ssl_ciphers 'EECDH+AESGCM:EDH+AESGCM:AES256+EECDH:AES256+EDH'; 
+  ssl_prefer_server_ciphers   on;
+  {{ if key $vanity_name_cert -}}
+  ssl_certificate {{ printf $certs_dir }}/{{ key $vanity_name_cert }};
+  {{ else -}}
+  ssl_certificate {{ printf $certs_dir }}/{{ key $default_vanity_name_cert }};
+  {{ end -}}
+  {{ if key $vanity_name_key -}}
+  ssl_certificate_key {{ printf $certs_dir }}/{{ key $vanity_name_key }};
+  {{ else -}}
+  ssl_certificate_key {{ printf $certs_dir }}/{{ key $default_vanity_name_key }};
+  {{ end -}}
+  client_max_body_size {{ key_or_default $max_post_size "25m" }};
+
+  # Mobile rewrite if a mobile browser is found in the useragent UNLESS there are args for evt (email verification), plid (password reset), or invites (it)
+  # Mobile regexes found at http://detectmobilebrowsers.com/
+
+  #set $mobile_useragent false;
+  #set $mobile_friendly false;
+
+  #if ($arg_evt) {
+  #  set $mobile_friendly true;
+  #}
+  #if ($arg_plid) {
+  #  set $mobile_friendly true;
+  #}
+  #if ($arg_it) {
+  #  set $mobile_friendly true;
+  #}
+
+ # if ($http_user_agent ~* "(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino") {
+  #  set $mobile_useragent true;
+  #}
+
+  #if ($http_user_agent ~* "^(1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-)") {
+   # set $mobile_useragent true;
+  #}
+
+  #set $rewrite_composite "${mobile_friendly}-${mobile_useragent}";
+
+  #if ($rewrite_composite = false-true) {
+   # rewrite ^ /mobile.html;
+    #break;
+  #}  
+
+  ## End Mobile rewrite
+
+  location / {
+ 
+   root /data/tomcat/frontend/login/;
+
+#      rewrite ^/(.*) /$1 break;
+#      proxy_ignore_client_abort on;
+#      proxy_buffering off;
+#      proxy_pass https://127.0.0.1:8443;
+      #proxy_redirect http://127.0.0.1:8443 https://{{ printf $hostname }}/;
+      #testin this out
+#      proxy_set_header  X-Real-IP  $remote_addr;
+#      proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+#      proxy_set_header  Host $http_host;
+#      proxy_set_header X-Forwarded-Proto https;
+#      chunked_transfer_encoding on;
+  }
+
+  location /index.html {
+  root /data/tomcat/frontend/login/;
+  }
+
+
+  location /login {
+#
+# NOTE: this broke our release on 8/15 - we kept getting 404 on /login
+#
+#    root  /data/tomcat/frontend/;
+###  This is commented out because we are now serving up static content from nginx not tomcat. To rollback or go back to tomcat serving remove root directive above and uncomment everything below except proxy_redirect
+    rewrite ^/(.*) /$1 break;
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    proxy_pass https://127.0.0.1:8443;
+    #proxy_redirect http://127.0.0.1:8443 https://{{ printf $hostname }}/;
+    proxy_set_header  X-Real-IP  $remote_addr;
+    proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header  Host $http_host;
+    proxy_set_header X-Forwarded-Proto https;
+    
+  }
+
+  location /client {
+   root /data/tomcat/frontend/;
+
+### This commented out because we are now serving up static content from nginx not tomcat. To rollback or go back to to tomcat servivng remove root directive above and uncomment everything below except proxy_redirect
+#    rewrite ^/(.*) /$1 break;
+#    proxy_ignore_client_abort on;
+#    proxy_buffering off;
+#    proxy_pass https://127.0.0.1:8443/client/;
+    #proxy_redirect https://127.0.0.1:8443/client/ https://{{ printf $hostname }}/client/;
+#    proxy_set_header  X-Real-IP  $remote_addr;
+#    proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+#    proxy_set_header  Host $http_host;
+#    proxy_set_header X-Forwarded-Proto https;
+  }
+   location /datafeed {
+    rewrite ^/(.*) /$1 break;
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    proxy_pass https://127.0.0.1:8443/datafeed/;
+    #proxy_redirect https://127.0.0.1:8443/datafeed/ https://{{ printf $hostname }}/datafeed/;
+    proxy_set_header  X-Real-IP  $remote_addr;
+    proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header  Host $http_host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_http_version 1.1;
+    chunked_transfer_encoding on;
+  }
+   
+   location /webcontroller/maestro/UserResolver {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/maestro/UserSearch?$args;
+   proxy_redirect https://127.0.0.1:8443/webcontroller/ https://{{ printf $hostname }}/webcontroller/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+
+   location /webcontroller {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/webcontroller/;
+   #proxy_redirect https://127.0.0.1:8443/webcontroller/ https://{{ printf $hostname }}/webcontroller/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /relay {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/relay/;
+   #proxy_redirect https://127.0.0.1:8443/relay/ https://{{ printf $hostname }}/relay/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /presence {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/presence/;
+   #proxy_redirect https://127.0.0.1:8443/presence/ https://{{ printf $hostname }}/presence/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /admin-console {
+   root /data/tomcat/frontend/;
+# rewrite ^/(.*) /$1 break;
+#   proxy_ignore_client_abort on;
+#   proxy_buffering off;
+#   proxy_pass https://127.0.0.1:8443/admin-console/;
+#   #proxy_redirect https://127.0.0.1:8443/admin-console/ https://{{ printf $hostname }}/admin-console/;
+#   proxy_set_header  X-Real-IP  $remote_addr;
+#   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+#   proxy_set_header  Host $http_host;
+#   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /admin {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/admin/;
+   #proxy_redirect https://127.0.0.1:8443/admin/ https://{{ printf $hostname }}/admin/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /retention {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/retention/;
+   #proxy_redirect https://127.0.0.1:8443/retention/ https://{{ printf $hostname }}/retention/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+   proxy_read_timeout 1800s;
+  }
+   location /search {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/search/;
+   #proxy_redirect https://127.0.0.1:8443/search/ https://{{ printf $hostname }}/search/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /maestro {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/maestro/;
+   #proxy_redirect https://127.0.0.1:8443/maestro/ https://{{ printf $hostname }}/maestro/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /pubnub {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/pubnub/;
+   #proxy_redirect https://127.0.0.1:8443/pubnub/ https://{{ printf $hostname }}/pubnub/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /ingestor {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/ingestor/;
+   #proxy_redirect https://127.0.0.1:8443/ingestor/ https://{{ printf $hostname }}/ingestor/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /messageprocessor {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/messageprocessor/;
+   #proxy_redirect https://127.0.0.1:8443/messageprocessor/ https://{{ printf $hostname }}/messageprocessor/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+
+   location /pod {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/pod/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+
+   location /sessionauth {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/sessionauth/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+
+   location /keyauth {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/keyauth/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+
+   location /settings-web {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/settings-web/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+
+   location /keystore {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/keystore/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+
+   location /esquery {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/esquery/;
+   #proxy_redirect https://127.0.0.1:8443/esquery/ https://{{ printf $hostname }}/esquery/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /index {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/index/;
+   #proxy_redirect https://127.0.0.1:8443/index/ https://{{ printf $hostname }}/index/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /dataquery {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/dataquery/;
+   #proxy_redirect https://127.0.0.1:8443/dataquery/ https://{{ printf $hostname }}/dataquery/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+   proxy_read_timeout 1800s;
+  }
+   location /infobarrier-remediation {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://{{ key_or_default $remediation_host "127.0.0.1" }}:8443/infobarrier-remediation/;
+   #proxy_redirect https://127.0.0.1:8443/infobarrier/ https://{{ printf $hostname }}/infobarrier/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+  
+   location /infobarrier {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/infobarrier/;
+   #proxy_redirect https://127.0.0.1:8443/infobarrier/ https://{{ printf $hostname }}/infobarrier/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /profanityfilter {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/profanityfilter/;
+   #proxy_redirect https://127.0.0.1:8443/profanityfilter/ https://{{ printf $hostname }}/profanityfilter/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /disclaimer {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/disclaimer/;
+   #proxy_redirect https://127.0.0.1:8443/disclaimer/ https://{{ printf $hostname}}/disclaimer/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /firehose {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://{{ key_or_default $firehose_host "127.0.0.1"}}:8443/firehose/;
+   #proxy_redirect https://{{ key_or_default $firehose_host "127.0.0.1" }}/firehose/ https://{{ printf $hostname}}/firehose/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /usersearch {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/usersearch/;
+   #proxy_redirect https://127.0.0.1:8443/usersearch/ https://{{ printf $hostname}}/usersearch/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /cloud-log-harvester {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/cloud-log-harvester/;
+   #proxy_redirect https://127.0.0.1:8443/cloud-log-harvester/ https://{{ printf $hostname}}/cloud-log-harvester/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /appstore {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/appstore/;
+   #proxy_redirect https://127.0.0.1:8443/appstore/ https://{{ printf $hostname}}/appstore/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+   location /efmanager {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/efmanager/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+ 
+   location /configurator-app {
+   root /data/;
+   rewrite ^/(.*) /$1 break;
+  }
+
+   location /jira {
+   proxy_pass http://{{ key_or_default $jira_host "127.0.0.1" }}:8186/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header Connection 'upgrade';
+   proxy_set_header  Host host;
+   proxy_set_header Upgrade $http_upgrade;
+   proxy_http_version 1.1;
+  }
+
+ location /avatars/ {
+   proxy_set_header       Authorization '';
+   proxy_set_header       Host '{{ key $global_avatar_bucket }}';
+   proxy_hide_header      Set-Cookie;
+   proxy_ignore_headers   "Set-Cookie";
+   proxy_hide_header      x-amz-id-2;
+   proxy_hide_header      x-amz-request-id;
+   expires 1y;
+   proxy_intercept_errors on;
+   proxy_buffering off;
+   proxy_pass https://{{ key $global_avatar_bucket }}.s3.amazonaws.com/;
+   proxy_http_version 1.1;
+}
+
+   location /avatars/small{
+   proxy_set_header       Authorization '';
+   proxy_set_header       Host 'user-pics-demo';
+   proxy_hide_header      Set-Cookie;
+   proxy_ignore_headers   "Set-Cookie";
+   proxy_hide_header      x-amz-id-2;
+   proxy_hide_header      x-amz-request-id;
+   expires 1y;
+   proxy_intercept_errors on;
+   proxy_buffering off;
+   proxy_pass https://user-pics-demo.s3.amazonaws.com/small;
+   proxy_http_version 1.1;
+  }
+
+   location /avatars/creepy{
+   proxy_set_header       Authorization '';
+   proxy_set_header       Host 'user-pics-demo';
+   proxy_hide_header      Set-Cookie;
+   proxy_ignore_headers   "Set-Cookie";
+   proxy_hide_header      x-amz-id-2;
+   proxy_hide_header      x-amz-request-id;
+   expires 1y;
+   proxy_intercept_errors on;
+   proxy_buffering off;
+   proxy_pass https://user-pics-demo.s3.amazonaws.com/creepy;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+
+  location /service {
+   rewrite ^/(.*) /$1 break;
+   proxy_ignore_client_abort on;
+   proxy_buffering off;
+   proxy_pass https://127.0.0.1:8443/service/;
+   proxy_set_header  X-Real-IP  $remote_addr;
+   proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+   proxy_set_header  Host $http_host;
+   proxy_http_version 1.1;
+   proxy_set_header X-Forwarded-Proto https;
+  }
+
+}
+

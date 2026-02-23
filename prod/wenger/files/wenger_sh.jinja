@@ -1,0 +1,43 @@
+#!/bin/bash
+
+#this configuration is default for all in one boxes where zookeeper is running in the box
+
+# do not forget to copy the hsm.jck in the box from location i.e. /data/tomcat/config/qa3-qa-hsm.jck
+# to wenger/conf/ folder
+
+if [ -z "$KEYSTORE" ]; then
+KEYSTORE="{{ keystore }}"
+fi
+
+if [ -z "$TRUSTSTORE" ]; then
+TRUSTSTORE="{{ truststore }}"
+fi
+
+KEYSTORE_PASS="{{ keystore_pw }}"
+TRUSTSTORE_PASS="{{ truststore_pw }}"
+CRYPTOLIBPATH="/opt/tomcat/native"
+
+ARGS="$@"
+echo "ARGS: $ARGS"
+
+ROOTDIR=$(dirname $0)/..
+BINDIR="${ROOTDIR}/bin"
+LIBDIR="${ROOTDIR}/lib"
+CONFDIR="${ROOTDIR}/conf"
+LOGDIR="${ROOTDIR}/logs"
+
+KAFKA_PROPERTIES="${CONFDIR}/client.security.properties"
+
+VMARGS="${VMARGS} -Dlivecurrent.env=$ENV {{ provider_vmargs }} -d64 -Xms2g -Xmx4g -Djavax.security.auth.useSubjectCredsOnly=false -Djava.io.tmpdir=/tmp -Dlog.dir=$LOGDIR -Djavax.net.ssl.trustStore=$TRUSTSTORE -Djavax.net.ssl.keyStore=$KEYSTORE -Djavax.net.ssl.keyStorePassword=$KEYSTORE_PASS -Djavax.net.ssl.trustStorePassword=$TRUSTSTORE_PASS -Dkafka.client.security.properties=$KAFKA_PROPERTIES -Djava.library.path=$CRYPTOLIBPATH"
+if [ -z "$ZKADDRESS" ]; then
+    echo "ZKADDRESS variable is not set. Wenger will be using the configuration in conf/ServiceConfigurationClient.properties"
+else
+    VMARGS="-DZKAddress=$ZKADDRESS $VMARGS"
+fi
+
+if [ -z "$MOCK_DIRECTORY" ]; then 
+    VMARGS="-DmockDirectory=true $VMARGS"
+fi
+
+
+exec $JAVA_HOME/bin/java $VMARGS -jar $BINDIR/wenger.jar "$@"

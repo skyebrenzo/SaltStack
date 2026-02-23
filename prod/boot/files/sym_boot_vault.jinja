@@ -1,0 +1,79 @@
+#!/bin/bash
+#
+# Requirements:
+#   - POD_NAME must be set in ENV
+#   - POD_ENV must be set in ENV
+#   - VAULT_USER_ID must be set in ENV
+#
+
+. /etc/profile.d/sym_boot_vault.sh
+
+# give Private Hosted Route53 enough time to setup the private DNS server
+sleep 60
+
+# boot app-id
+export APP_ID={{ app_id }}
+
+#export VAULT_BASE_URL="https://sym-infra-dev-ause1-vault1.symphony.com:8200"
+export VAULT_BASE_URL="https://vault-dev.symphony.com:8200"
+export VAULT_LOGIN_URL="$VAULT_BASE_URL/v1/auth/app-id/login"
+export OUT_DIR=/tmp/boot
+
+function init() {
+  mkdir -p $OUT_DIR
+}
+
+function get_access_token() {
+  echo "APP_ID: $APP_ID"
+  echo "USER_ID: $VAULT_USER_ID"
+  # get access token from vault
+  curl -o $OUT_DIR/login.json --silent --retry 50 --retry-delay 5 --tlsv1 -X POST -d '{"app_id":"'"$APP_ID"'", "user_id":"'"$VAULT_USER_ID"'"}' $VAULT_LOGIN_URL
+
+  # NOTE: wget caches the DNS/IP
+  #       if the wrong one is served up right after boot up, then wget will NEVER complete
+  #wget -O $OUT_DIR/login.json --post-data='{"app_id":"'"$APP_ID"'", "user_id":"'"$VAULT_USER_ID"'"}' $VAULT_LOGIN_URL
+
+  export VAULT_TOKEN=`jq -r '.auth.client_token' $OUT_DIR/login.json`
+  echo "VAULT_TOKEN: $VAULT_TOKEN"
+}
+
+function get_boot_data() {
+  # get boot_data key
+  curl -o $OUT_DIR/boot.json --silent --retry 50 --retry-delay 5 --tlsv1 -H "X-Vault-Token:$VAULT_TOKEN" $VAULT_BASE_URL/v1/secret/$POD_ENV/boot/$POD_NAME
+
+  # NOTE: wget caches the DNS/IP
+  #       if the wrong one is served up right after boot up, then wget will NEVER complete
+  #wget -O $OUT_DIR/boot.json --header "X-Vault-Token:$VAULT_TOKEN" $VAULT_BASE_URL/v1/secret/$POD_ENV/boot/$POD_NAME
+
+  export CRYPTSETUP_KEY=`jq -r '.data.cryptsetup_key' $OUT_DIR/boot.json`
+  echo "CRYPTSETUP_KEY: $CRYPTSETUP_KEY"
+}
+
+function cleanup() {
+  shred --remove $OUT_DIR/login.json
+  shred --remove $OUT_DIR/boot.json
+  rm -rf $OUT_DIR
+}
+
+function mount_data() {
+  if mount | grep /dev/mapper/data > /dev/null
+  then
+    echo "Warning: /data is already mounted"
+  else
+    echo "Info: mounting /data"
+    echo $CRYPTSETUP_KEY | cryptsetup luksOpen /dev/xvdf data
+    # can we run this without interactive terminal?
+    #e2fsck -f /dev/mapper/data
+    mount /dev/mapper/data /data
+  fi
+}
+
+function main() {
+  init
+  get_access_token
+  get_boot_data
+  mount_data
+  cleanup
+}
+
+main $*

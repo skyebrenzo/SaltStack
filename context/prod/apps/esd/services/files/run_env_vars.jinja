@@ -1,0 +1,45 @@
+# ===================================================================================
+# These are the variables used to pull the images from the docker registry and run the ES Dashboard application.
+#
+# Variables used by the esd_deploy state.
+#
+# Required pillars:
+#
+# - es_dashboard_profile:       The JVM arg (-Dprofile) that is used to load environment specific properties.
+#                               Currently available values are: local, demo, dev, uat.
+#
+# - aws_access_key:             The aws access key. Along with aws secret key. This credential must grant full access to the
+#                               SQS queue and DynamoDB tables object defined in the
+#                               es-common-config-${esd_dashboard_profile}.properties file.
+#                               This file is a shared config file used by and packed within puller.jar, collector.jar and
+#                               dashboard.jar.
+#
+# - aws_secret_key:             The aws secret key. Along with aws access key. This credential must grant full access to the
+#                               SQS queue and DynamoDB tables object defined in the
+#                               es-common-config-${esd_dashboard_profile}.properties file.
+#                               This file is a shared config file used by and packed within puller.jar, collector.jar and
+#                               dashboard.jar.
+#
+# Authors: add your name below.
+# - Francisco Portillo <fportillo@daitangroup.com>
+# - CFabri
+#
+# ===================================================================================
+
+{% from 'common/env_vars.sls' import pod_config %}
+
+
+{% set es_dashboard_profile  = salt['pillar.get'](pod_config + ':es_dashboard_profile') or 'dev' %}
+
+{% set max_log_files         = salt['pillar.get'](pod_config + ':max_log_files') or 10 %}
+{% set max_log_size          = salt['pillar.get'](pod_config + ':max_log_size') or '100m' %}
+
+# Mandatory pillars
+{% set aws_access_key        = salt['pillar.get'](pod_config + ':aws_access_key') %}
+{% set aws_secret_key        = salt['pillar.get'](pod_config + ':aws_secret_key') %}
+
+{%  if  salt['pillar.get'](pod_config + ':aws_elasticsearch_endpoint') %}
+    {% set aws_elasticsearch_proxy = 'proxy_pass https://{}/logstash-esdindex-*/'.format(salt['pillar.get'](pod_config + ':aws_elasticsearch_endpoint')) %}
+{%  else %}
+    {% set aws_elasticsearch_proxy = 'return 404' %}
+{% endif %}

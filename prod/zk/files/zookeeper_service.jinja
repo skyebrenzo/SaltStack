@@ -1,0 +1,27 @@
+[Unit]
+Description=Zookeeper distributed coordination server
+After=network.target
+
+[Service]
+User=zookeeper
+Group=zookeeper
+SyslogIdentifier=zookeeper
+EnvironmentFile=/data/zookeeper/config/environment.properties
+ExecStart=/usr/bin/java -server {{zk_opt}} ${JAVA_MIN_HEAP} ${JAVA_MAX_HEAP} \
+  -classpath /data/zookeeper/config/:/opt/zookeeper/lib/:/opt/zookeeper/lib/* \
+  ${LOG_DIR} \
+  ${LOG_LEVEL} \
+  -Dlog4j.configuration=file:/data/zookeeper/config/log4j.properties \
+  {% if enable_zk_metrics == True -%}
+  -javaagent:{{ jolokia_jar }}=port=7777,host=*,agentContext=/zookeeper \
+  {% endif -%}
+  {% if zk_dyn_config == True -%}
+  -Dzookeeper.skipACL=yes \
+  {% endif -%}
+  ${JMX} \
+  ${JMX_LOCAL} \
+  org.apache.zookeeper.server.quorum.QuorumPeerMain \
+  /data/zookeeper/config/zoo.cfg
+
+[Install]
+WantedBy=multi-user.target

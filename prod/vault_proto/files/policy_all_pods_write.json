@@ -1,0 +1,3 @@
+path "secret/pods/*" {
+    capabilities = ["create", "read", "update", "delete", "list"]
+}

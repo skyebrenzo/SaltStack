@@ -1,0 +1,10 @@
+{
+    "contacts": {
+        "rtc-team": {
+                "email": {
+                    "to": "rtc.be@symphony.com"
+
+                }
+        }
+    }
+}

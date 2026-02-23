@@ -1,0 +1,6 @@
+{% macro write(check) -%}
+    "{{ check.label }}": {
+    "command": "/etc/sensu/plugins/symphony/check-load.rb -p -w {{ check.warn[0] }},{{ check.warn[1] }},{{ check.warn[2] }} -c {{ check.crit[0] }},{{ check.crit[1] }},{{ check.crit[2] }}",
+    "occurrences": 3,
+    "refresh": 3600
+{%  endmacro -%}

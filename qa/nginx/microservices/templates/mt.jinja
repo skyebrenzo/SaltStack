@@ -1,0 +1,55 @@
+location {{ path }} {
+  proxy_ignore_client_abort on;
+  {%- if path != '/statics' %}
+  proxy_buffering off;
+  {%- endif %}
+  {%- if st %}
+  set $service_url https://{{ pod_name }}.{{ mt_env[0] }}.isym.io;
+  {%- elif api is defined and api %}
+  set $service_url https://{{ api_gateway }}.execute-api.us-east-1.amazonaws.com{{api_path}};
+  {%- elif custom_service is defined and custom_service %}
+  set $service_url {{ custom_service }};
+  {%- else %}
+  set $service_url https://{{ mtlb_subdomain|default('mtlb') }}.{{ mt_region_primary }}.{{ mt_env }}i.symphony.com;
+  {%- endif %}
+  proxy_pass $service_url;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_http_version 1.1;
+  proxy_set_header X-Forwarded-Proto https;
+  proxy_set_header Connection "";
+  proxy_set_header X-Forwarded-Host $http_host;
+  {%- if provider == 'aws' %}
+  proxy_set_header X-Symphony-Host {{ pod_name }}.{{ mt_env }}i.symphony.com;
+  {%- elif mt_env == 'dev' or mt_env == 'qa' %}
+  proxy_set_header X-Symphony-Host {{ vanity_name }}.{{ mt_env }}.symphony.com;
+  {%- else %}
+  proxy_set_header X-Symphony-Host {{ vanity_name }}.symphony.com;
+  {%- endif %}
+  proxy_set_header X-Symphony-PodName {{ pod_name }};
+  {%- if pod_eid is defined and pod_eid%}
+  proxy_set_header X-Symphony-ExternalPodId {{ pod_eid }};
+  {%- endif %}
+  {%- if custom_headers is defined and custom_headers %}
+  {%- for header in custom_headers %}
+  proxy_set_header {{ header }} {{ custom_headers[header] }};
+  {%- endfor %}
+  {%- endif %}
+
+  {%- if mt_cache_statics is defined and mt_cache_statics and path == '/statics' %}
+  proxy_cache            cache_statics;
+  proxy_intercept_errors on;
+  proxy_cache_use_stale  error timeout updating http_500 http_502 http_503 http_504;
+  proxy_cache_lock       on;
+  proxy_cache_valid      200 304 2h;
+  proxy_cache_min_uses   2;
+  add_header             X-Proxy-Cache $upstream_cache_status; 
+  proxy_set_header       Cache-Control "max-age=2592000, public";
+  proxy_ignore_headers   Expires;
+  proxy_ignore_headers   Set-Cookie;
+  proxy_ignore_headers   X-Accel-Expires;
+  proxy_hide_header      Expires;
+  proxy_hide_header      Set-Cookie;
+  proxy_hide_header      X-Accel-Expires;
+  {%- endif %}
+}

@@ -1,0 +1,22 @@
+filter {
+  if "kafka/server.log" == [source] or "kafka/state-change.log" == [source] or "kafka/controller.log" == [source] {
+
+    grok {
+      match => ["message" , "(?m)(\[%{TIMESTAMP_ISO8601:timestamp}\])%{SPACE}%{LOGLEVEL:loglevel}%{GREEDYDATA:logmsg}%{SPACE}\(%{JAVACLASS:class}\)", "message","(\[%{TIMESTAMP_ISO8601:timestamp8601}\])%{SPACE}%{LOGLEVEL:loglevel}%{GREEDYDATA:logmsg}%{SPACE}\(%{JAVACLASS:class}\)"]
+    }
+    date{
+      match => ["timestamp", "yyyy-MM-dd HH:mm:ss,SSS"]
+    }
+  }
+}
+output {
+  if "kafka/server.log" == [source] or "kafka/state-change.log" == [source] or "kafka/controller.log" == [source] { 
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "kafka-%{+YYYY.MM.dd}"
+    }
+  } 
+}

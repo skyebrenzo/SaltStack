@@ -1,0 +1,37 @@
+{{ $pod_env := env "POD_ENV" -}}
+{{ $pod_name := env "POD_NAME" -}}
+{{ $vault_pod_defaults := printf "secret/%s/pods/pod_defaults" $pod_env -}}
+{{ $pod_config := printf "salt/pillar/%s/pods/%s/%s" $pod_env $pod_name $pod_name -}}
+{{ $kafka_keystore := printf "%s/%s" $pod_config "kafka_keystore" -}}
+{{ $kafka_truststore := printf "%s/%s" $pod_config "kafka_truststore" -}}
+# Keystore file
+keystore.type=jks
+{{ if key $kafka_keystore -}}
+keystore={{ $kafka_keystore }}
+{{ else -}}
+keystore=/data/tomcat/certs/client.keystore
+{{ end -}}
+{{ with secret $vault_pod_defaults -}}
+{{ with $js_raw := .Data.keystore_pw -}}
+{{ with $js := $js_raw | replaceAll "'" "\"" | parseJSON -}}
+keystorePwd={{ $js.kafka }}
+keyPwd={{ $js.kafka }}
+{{ end -}}
+{{ end -}}
+{{ end -}}
+
+
+# Truststore file
+{{ if key $kafka_truststore -}}
+truststore={{ $kafka_truststore }}
+{{ else -}}
+truststore=/data/tomcat/certs/client.keystore
+{{ end -}}
+{{ with secret $vault_pod_defaults -}}
+{{ with $js_raw := .Data.truststore_pw -}}
+{{ with $js := $js_raw | replaceAll "'" "\"" | parseJSON -}}
+truststorePwd={{ $js.kafka }}
+{{ end -}}
+{{ end -}}
+{{ end -}}
+

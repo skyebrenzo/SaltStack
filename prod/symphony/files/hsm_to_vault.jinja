@@ -1,0 +1,31 @@
+#!/bin/bash
+#
+# Description
+#   - this script uploads the SoftHSM JCK file to Vault
+#   - we use the Vault REST API with curl
+#   - we use relaxed SSL options b/c of GoDaddy Cert and ELB issues
+#
+
+export HSM_FILE=$1
+export JSON_FILE=$2
+
+if [ -z $HSM_FILE ]
+then
+  echo "Error: HSM file not specified"
+  exit 1
+fi
+
+if [ -z $JSON_FILE ]
+then
+  echo "Error: JSON file not specified"
+  exit 1
+fi
+
+echo -n '{"value": "' > $JSON_FILE
+base64 -w 0 $HSM_FILE >> $JSON_FILE
+echo '"}' >> $JSON_FILE
+
+#curl -v -X PUT -H "X-Vault-Token: {{ vault_token }}" -H "Content-Type: application/json" -d @$JSON_FILE {{ vault_uri }}
+#curl -v --insecure -X PUT -H "X-Vault-Token: {{ vault_token }}" -H "Content-Type: application/json" -d @$JSON_FILE {{ vault_uri }}
+curl -v --tlsv1 --insecure -X PUT -H "X-Vault-Token: {{ vault_token }}" -H "Content-Type: application/json" -d @$JSON_FILE {{ vault_uri }}
+

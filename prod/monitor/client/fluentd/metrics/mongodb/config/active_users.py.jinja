@@ -1,0 +1,191 @@
+#!/bin/env python
+
+import logging
+import salt.client
+import salt.runner
+import json
+import os
+from pymongo import MongoReplicaSetClient
+import datetime
+import uuid
+from google.cloud import pubsub
+from google.oauth2 import service_account
+
+
+###############################################################################
+# Readme - Script that queries mongoDB on each pod and ships it to Pubsub     #
+###############################################################################
+# Script created from https://perzoinc.atlassian.net/browse/PA-318            #
+# Please contact Performance Analytics team for more information.             #
+#                                                                             #
+# Installation:                                                               #
+# 1. Move this script to desired folder on salt-master machine                #
+# 2. On script folder, add a service account json file named                  #
+#    performance_analytics_credentials.json that has privileges to publish    #
+#    into performance analytics-gce-dev pubsub                                #
+# 3. chmod a+x this script                                                    #
+# 4. Add the following lines to salt-master root crontab                      #
+#    # PA Script to gather information from mongo                             #
+#    5 * * * * <path>/active_users.py                                         #
+###############################################################################
+
+
+def create_json_payload(value, metric_type):
+    message = dict()
+    message['timestamp'] = str(datetime.datetime.utcnow().isoformat())
+    message['principal'] = 'kraken-analytics'
+    message['principalVersion'] = '1.1'
+    message['component'] = 'mongodb-metrics'
+    message['type'] = metric_type
+    message['count'] = value
+    message['eventId'] = str(uuid.uuid4())
+    return message
+
+
+def create_wire_format_v1(message, customer):
+    wire = {"jsonPayload": {"serviceContext": {}}, "resource": {"labels": {}}}
+    wire['jsonPayload']['customer'] = customer
+    wire['jsonPayload']['message'] = json.dumps(message)
+    wire['jsonPayload']['mFormat'] = 'json'
+    wire['jsonPayload']['serviceContext']['service'] = 'kraken'
+    wire['jsonPayload']['serviceContext']['version'] = '1.0'
+    wire['jsonPayload']['source'] = customer
+    wire['resource']['labels']['instance_id'] = ''
+    wire['resource']['labels']['project_id'] = ''
+    wire['resource']['labels']['region'] = ''
+    wire['resource']['type'] = ''
+    return wire
+
+
+def main():
+    project_id = "{{ performance_analytics_project_id }}"
+    pubsub_topic = "{{ pubsub_topic }}"
+    log_file = "active_users.log"
+    pubsub_credential = "performance_analytics_credentials.json"
+
+    logger = logging.getLogger('active_users')
+    logger.setLevel(logging.DEBUG)
+    fh = logging.FileHandler(log_file)
+    fh.setLevel(logging.DEBUG)
+    formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
+    fh.setFormatter(formatter)
+    logger.addHandler(fh)
+    logger.info('Execution Started\n\n')
+
+    os.environ["GOOGLE_CLOUD_PROJECT"] = project_id
+    credentials = service_account.Credentials.from_service_account_file(pubsub_credential)
+    scoped_credentials = credentials.with_scopes(['https://www.googleapis.com/auth/pubsub'])
+    publish_client = pubsub.PublisherClient(credentials=scoped_credentials)
+    topic = publish_client.topic_path(project_id, pubsub_topic)
+    local = salt.client.LocalClient()
+    pods_info = local.cmd('stype:mongo', 'grains.item', ['pod_name'], expr_form='grain')
+    queried_pods = set()
+
+    for customer, grain in pods_info.iteritems():
+        pod = customer.rsplit('-', 1)[0]
+        if pod not in queried_pods:
+            logger.info('Querying %s now: ', customer)
+            try:
+                customer2 = '{}.symphony.com'.format(customer)
+                pod_name = grain['pod_name']
+                client = MongoReplicaSetClient(customer2, 27017, ssl=True, replicaSet='rs0', readPreference='primaryPreferred')
+                db = client.maestro
+                query_0 = db.users.find({})
+                query_1 = db.users.find({"active": True, "person": True})
+                query_2 = db.users.find({"active": True, "person": False})
+                query_3 = db.companyconfiguration.find({"configurationType": "podInfo"})
+                for doc in query_3:
+                    pod_info = doc
+                    config = pod_info.get("config")
+                    pod_id = config.get("podId")
+                    logger.info('Results for %s ID: %s', pod_name, pod_id)
+
+                    # Entitlements to check
+                    entitlements = ['callEnabled', 'isExternalIMEnabled', 'canShareFilesExternally', 'isScreenSharingEnabled',
+                                    'isExternalRoomEnabled', 'sendFilesEnabled', 'isAudioVideoEnabled', 'canUseInternalAudio',
+                                    'canUseInternalVideo', 'canProjectInternalScreenShare', 'canViewInternalScreenShare',
+                                    'canCreateMultiLateralRoom', 'canJoinMultiLateralRoom']
+
+                    for field in entitlements:
+                        # Checking the total active users that have the entitlements
+                        try:
+                            total_active_metric_type = 'total_active_users_and_{}'.format(field)
+                            total_active_metric = db.users.find({ "active": True, "entitlement": { "$elemMatch":  {"name": field, "value": True } } }).count()
+                            total_active_metric_message = create_json_payload(total_active_metric, total_active_metric_type)
+                            total_active_metric_wire = create_wire_format_v1(total_active_metric_message, pod_name)
+                            logger.info(json.dumps(total_active_metric_wire))
+                            try:
+                                publish_client.publish(topic, json.dumps(total_active_metric_wire).encode('utf8'))
+                                logger.info('Published %s %s to pubsub', pod_name, total_active_metric_type)
+                            except Exception as ex:
+                                logger.error('Failed to publish  %s metric with error: %s', total_active_metric_type, ex)
+                        except Exception as ex:
+                            logger.error('Metric %s query failed with error error: %s', total_active_metric_type, ex)
+
+                        # Checking the total users that have the entitlements
+                        try:
+                            total_users_metric_type = 'total_users_and_{}'.format(field)
+                            total_users_metric = db.users.find({ "entitlement": { "$elemMatch": { "name": field, "value": True } } }).count()
+                            total_users_metric_message = create_json_payload(total_users_metric, total_users_metric_type)
+                            total_users_metric_wire = create_wire_format_v1(total_users_metric_message, pod_name)
+                            logger.info(json.dumps(total_users_metric_wire))
+                            try:
+                                publish_client.publish(topic, json.dumps(total_users_metric_wire).encode('utf8'))
+                                logger.info('Published %s %s to pubsub', pod_name, total_users_metric_type)
+                            except Exception as ex:
+                                logger.error('Failed to publish %s metric with error: %s', total_users_metric_type, ex)
+                        except Exception as ex:
+                            logger.error('Metric %s query failed with error error: %s', total_users_metric_type, ex)
+
+                    total_active_users = query_0.count()
+                    total_active_end_users = query_1.count()
+                    total_active_service_accounts = query_2.count()
+
+                    message1 = create_json_payload(total_active_users, 'users_total')
+                    message2 = create_json_payload(total_active_end_users, 'active_end_users_total')
+                    message3 = create_json_payload(total_active_service_accounts, 'active_service_accounts_total')
+
+                    wire1 = create_wire_format_v1(message1, pod_name)
+                    wire2 = create_wire_format_v1(message2, pod_name)
+                    wire3 = create_wire_format_v1(message3, pod_name)
+
+                    logger.info(json.dumps(wire1))
+                    logger.info(json.dumps(wire2))
+                    logger.info(json.dumps(wire3))
+
+                    try:
+                        publish_client.publish(topic, json.dumps(wire1).encode('utf8'))
+                        logger.info('Published %s total_active_users to pubsub', pod_name)
+                    except Exception as ex:
+                        logger.error(ex)
+
+                    try:
+                        publish_client.publish(topic, json.dumps(wire2).encode('utf8'))
+                        logger.info('Published %s total_active_end_users to pubsub', pod_name)
+                    except Exception as ex:
+                        logger.error(ex)
+
+                    try:
+                        publish_client.publish(topic, json.dumps(wire3).encode('utf8'))
+                        logger.info('Published %s total_active_service_accounts to pubsub\n', pod_name)
+                    except Exception as ex:
+                        logger.error(ex)
+
+                    try:
+                        for row in db.users.aggregate([{"$group": {"_id": "$company", "count": {"$sum": 1}}}]):
+                            count, company = row.get('count'), row.get('_id')
+                            payload = create_json_payload(count, 'users_count_by_company')
+                            payload['details'] = company
+                            event = create_wire_format_v1(payload, pod_name)
+                            event = json.dumps(event).encode('utf8')
+                            publish_client.publish(topic, event)
+                            logger.info("Published event for metric 'users_count_by_company': [%s]", event)
+                    except StandardError:
+                        logger.exception("Failed to publish event for metric 'users_count_by_company'")
+                    queried_pods.add(pod)
+            except Exception as ex:
+                logger.error('%s\n', ex)
+
+
+if __name__ == '__main__':
+    main()

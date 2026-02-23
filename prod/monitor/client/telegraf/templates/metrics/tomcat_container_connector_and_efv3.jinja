@@ -1,0 +1,42 @@
+{% macro container_connector() -%}
+
+ {% set mbean_root = "metrics:name=" %}
+
+  {% set mbean_meter_metrics = ["EF_SYSTEM_EXCEPTION_ERRORS", "EF_SYSTEM_EXCEPTION_ERRORS_1MB", "EF_SYSTEM_EXCEPTION_ERRORS_5MB", "EF_SYSTEM_EXCEPTION_ERRORS_MORE_THAN_5MB",
+  "EF_APPLICATION_EXCEPTION_ERRORS", "EF_APPLICATION_EXCEPTION_ERRORS_1MB", "EF_APPLICATION_EXCEPTION_ERRORS_5MB", "EF_APPLICATION_EXCEPTION_ERRORS_MORE_THAN_5MB", "TIMEOUT_EXCEPTION_ERRORS",
+  "TIMEOUT_EXCEPTION_ERRORS_1MB", "TIMEOUT_EXCEPTION_ERRORS_5MB", "TIMEOUT_EXCEPTION_ERRORS_MORE_THAN_5MB"] %}
+
+ {% set mbean_time_metrics = ["total_exec_time", "decrypt_exec_time",
+                                  "network_time", "policy_exec_time", "total_server_exec_time", "server_exec_time", "decrypt_exec_text_only_time", "decrypt_exec_with_files_1mb_time",
+                                 "decrypt_exec_with_files_5mb_time", "decrypt_exec_with_files_more_than_5mb_time", "total_exec_text_only_time", "total_exec_with_files_1mb_time",
+                                 "total_exec_with_files_5mb_time", "total_exec_with_files_more_than_5mb_time", "policy_exec_text_only_time", "policy_exec_with_files_1mb_time",
+                                 "policy_exec_with_files_5mb_time", "policy_exec_with_files_more_than_5mb_time", "total_server_text_only_time", "total_server_with_files_1mb_time",
+                                 "total_server_with_files_5mb_time", "total_server_with_files_more_than_5mb_time", "network_text_only_time", "network_with_files_1mb_time",
+                                 "network_with_files_5mb_time", "network_with_files_more_than_5mb_time", "rlp_request_queue_time", "rlp_request_queue_time_1MB", "rlp_request_queue_time_5MB",
+                                 "rlp_request_queue_time_MORE_THAN_5MB", "rlp_response_queue_time", "rlp_response_queue_time_1MB", "rlp_response_queue_time_5MB",
+                                 "rlp_response_queue_time_MORE_THAN_5MB", "rlp_service_process_time", "rlp_service_process_time_1MB", "rlp_service_process_time_5MB", "rlp_service_process_time_MORE_THAN_5MB"] %}
+
+ {% set mbean_gauge_metrics = ["HEALTHY_CONNECTIONS_COUNT", "UNHEALTHY_CONNECTIONS_COUNT"] %}
+
+ {% import "monitor/client/telegraf/templates/metrics/metrics_attributes.jinja" as builder -%}
+
+     {% for mbean_meter_metric in mbean_meter_metrics -%}
+        {% set mbean_name = mbean_root + mbean_meter_metric -%}
+        {% set attr_names_meter = ["Count","MeanRate","RateUnit","OneMinuteRate","FiveMinuteRate","FifteenMinuteRate"] -%}
+       {{ builder.build_conf(mbean_meter_metric, mbean_name, attr_names_meter ) }}
+     {% endfor -%}
+
+       {% for mbean_time_metric in mbean_time_metrics -%}
+          {% set mbean_name = mbean_root + mbean_time_metric -%}
+          {% set attr_names_time = ["Min","Max","Mean","StdDev","50thPercentile","75thPercentile","95thPercentile",
+          "98thPercentile","99thPercentile","999thPercentile","DurationUnit","Count","MeanRate","RateUnit","OneMinuteRate","FiveMinuteRate","FifteenMinuteRate"] -%}
+         {{ builder.build_conf(mbean_time_metric, mbean_name, attr_names_time ) }}
+       {% endfor -%}
+
+       {% for mbean_gauge_metric in mbean_gauge_metrics -%}
+          {% set mbean_name = mbean_root + mbean_gauge_metric -%}
+          {% set attr_names_time = ["Value"] -%}
+         {{ builder.build_conf(mbean_gauge_metric, mbean_name, attr_names_time ) }}
+       {% endfor -%}
+
+{% endmacro %}

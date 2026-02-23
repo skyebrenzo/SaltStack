@@ -1,0 +1,14 @@
+#-------------------------------------------------------------------------------
+# Xpod Server Group
+#-------------------------------------------------------------------------------
+
+{{ av1_profile_prefix }}_xpod:
+  - {{ hostname_prefix }}-xpod1:
+      grains:
+        xpod_server: True
+
+{{ av2_profile_prefix }}_xpod:
+  - {{ hostname_prefix }}-xpod2:
+      grains:
+        xpod_server: True
+

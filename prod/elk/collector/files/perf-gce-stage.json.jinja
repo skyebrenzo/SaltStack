@@ -1,0 +1,13 @@
+{% from 'elk/collector/inc.sls' import stage_perf_x509_cert_url, stage_perf_project_id, stage_perf_private_key_id, stage_perf_private_key, stage_perf_client_email, stage_perf_auth_uri, stage_perf_client_id, stage_perf_auth_x509_cert_url, stage_perf_token_uri %}
+{
+  "type": "service_account",
+  "project_id": "{{ stage_perf_project_id }}",
+  "private_key_id": "{{ stage_perf_private_key_id }}",
+  "private_key": {{ stage_perf_private_key|json }},
+  "client_email": "{{ stage_perf_client_email }}",
+  "client_id": "{{ stage_perf_client_id }}",
+  "auth_uri": "{{ stage_perf_auth_uri }}",
+  "token_uri": "{{ stage_perf_token_uri }}",
+  "auth_provider_x509_cert_url": "{{ stage_perf_auth_x509_cert_url }}",
+  "client_x509_cert_url": "{{ stage_perf_x509_cert_url }}"
+}

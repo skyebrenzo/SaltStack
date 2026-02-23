@@ -1,0 +1,30 @@
+- type: udp
+  max_message_size: 100KiB
+  host: "localhost:12111"
+  enabled: true
+  fields_under_root: true
+  fields:
+    type: {{ path }}
+    pipeline: {{domain_id}}
+    pod_name: {{pod_name}}
+    env: {{ env }}
+    region: {{region}}
+    cloud_provider: {{ cloud_provider }}
+    pod_type: {{pod_type}}
+    pod_eid: {{ pod_eid }}
+{% if domain_id == "tomcat" %}
+  processors:
+  - drop_event:
+      when:
+        contains:
+          message: "PullMsgObserver"
+{% endif %}{% if domain_id == "nginx" %}
+  processors:
+   - drop_event:
+       when:
+        or:
+         - contains:
+              message: "/datafeed/push/heartbeat"
+        - contains:
+              message: "/webcontroller/HealthCheck"
+  {% endif %}

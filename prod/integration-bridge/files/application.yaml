@@ -1,0 +1,90 @@
+{% from 'integration-bridge/inc.sls' import agent_host, agent_port, apps, 
+    apps_enabled, integration_bridge_host, integration_bridge_port, key_manager_auth_host,
+    key_manager_auth_port, key_manager_host, key_manager_port, passwords, pod_host,
+    pod_port, provisioning_user, session_manager_host, session_manager_port,
+    truststore_file, vanity_name %}
+{% from 'zk/vers.sls' import vers_major, vers_minor, vers_patch %}
+
+{% set podversion = vers_major|string + '.' + vers_minor|string + '.' + vers_patch|string %}
+
+admin_user:
+  keystore_file: /data/symphony/ib/certs/{{ provisioning_user }}.p12
+  {% set keystore_password = passwords['key_store'] -%}
+  keystore_password: {{ keystore_password }}
+
+pod:
+  host: {{ pod_host }}
+  port: {{ pod_port }}
+
+agent:
+  host: {{ agent_host }}
+  port: {{ agent_port }}
+
+pod_session_manager:
+  host: {{ session_manager_host }}
+  port: {{ session_manager_port }}
+
+key_manager:
+  host: {{ key_manager_host }}
+  port: {{ key_manager_port }}
+
+key_manager_auth:
+  host: {{ key_manager_auth_host }}
+  port: {{ key_manager_auth_port }}
+
+server:
+  port: {{ integration_bridge_port }}
+
+integration_bridge:
+  {% if truststore_file -%}
+    {% set truststore_password = passwords['trusted_store'] -%}
+  truststore_file: /data/symphony/ib/certs/{{ truststore_file }}
+  truststore_type: jks
+  truststore_password: {{ truststore_password }}
+  {%- endif %}
+  domain: .symphony.com
+  host: {{ integration_bridge_host }}
+  rpm:
+
+cloud_logging:
+  enabled: false
+
+http_client_config:
+  connect_timeout: 5000
+  read_timeout: 15000
+
+applications:
+{% for app, appinfo in apps.iteritems() %}
+  {% if not (app == 'salesforce-symphony-integration' and podversion > '1.55.3') %}
+  {% set app_name = app.split('-')[0] -%}
+  {% set keystore_password = passwords['output_cert'] -%}
+  {{ app_name }}:
+    state: PROVISIONED
+    enabled: {{ apps_enabled|lower }}
+    visible: true
+    keystore:
+      file: {{ app_name }}.p12
+      password: {{ keystore_password }}
+      type: pkcs12
+    app_keystore:
+      file: {{ app_name }}_app.p12
+      password: {{ keystore_password }}
+      type: pkcs12
+    rpm:
+    {% if ('allowed_origin_hosts' in appinfo) or ('allowed_origin_addresses' in appinfo) -%}
+    allowed_origins:
+      {% if 'allowed_origin_hosts' in appinfo %}
+        {% for host in appinfo.allowed_origin_hosts -%}
+      - host: {{ host }}
+        {% endfor %}
+      {% endif -%}
+      {% if 'allowed_origin_addresses' in appinfo -%}
+        {% for address in appinfo.allowed_origin_addresses -%}
+      - address: {{ address }}
+        {% endfor %}
+      {% endif -%}
+    {% endif -%}
+  {% endif %}
+{% endfor -%}
+
+

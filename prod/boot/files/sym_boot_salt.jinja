@@ -1,0 +1,22 @@
+#!/bin/bash
+#
+# Description
+#   - use salt-call to invoke the boot.up state
+#   - the boot state should setup /data and configure instance
+#
+
+# give time for salt-minion to connect with salt-master
+sleep 30
+
+function boot_using_salt() {
+  echo "inside boot_using_salt()"
+  echo "about to call:"
+  echo "salt-call state.sls boot.up saltenv={{ env }}"
+  salt-call state.sls boot.up saltenv={{ env }}
+}
+
+function main() {
+  boot_using_salt
+}
+
+main $*

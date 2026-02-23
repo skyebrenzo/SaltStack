@@ -1,0 +1,4 @@
+{% macro write(check) -%}
+  "{{  check.label }}": {
+    "command": "/etc/sensu/plugins/symphony/check-agent-aggregate.sh -u https://:::vanity_name:::.symphony.com/agent/v3/health/extended -j '(.services.pod.status|tostring)+\" \"+(.users.ceservice.status|tostring)+\" \"+(.users.agentservice.status|tostring)+\" \"+(.services.key_manager.status|tostring)' -m \"UP UP UP UP\""
+{% endmacro -%}

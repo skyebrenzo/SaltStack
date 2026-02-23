@@ -1,0 +1,17 @@
+# These are the variables used to build and deploy the ES Dashboard application.
+#
+# Variables used by the esd_build state.
+#
+# Required pillars:
+#
+# - artifactory_user:           The artifactory user related to where the jar are uploaded to, e.g., cip.user
+#
+# - artifactory_password:       The artifactory user's password.
+#
+
+{% from 'common/env_vars.sls' import pod_config, pod_defaults,env %}
+
+# Mandatory pillars
+{% set artifactory_user     = salt['pillar.get'](pod_config + ':artifactory_user') %}
+{% set artifactory_password = salt['pillar.get'](pod_config + ':artifactory_password') %}
+

@@ -1,0 +1,4 @@
+{%  macro write(check) -%}
+    "{{ check.label }}": {
+      "command": "/etc/sensu/plugins/symphony/check-tail.rb -f {{ check.file }} -l {{ check.line }} -P {{ check.pattern }} -a"
+{%  endmacro -%}

@@ -1,0 +1,9 @@
+{% from 'common/env_vars.sls' import stype, hostname -%}
+{% if stype == 'support_portal' or 'support_portal' in stype -%}
+  {% from 'common/jolokia.sls' import supportportal -%}
+
+  {% import "monitor/client/telegraf/templates/base/procstat_body.jinja" as proc -%}
+  {{ proc.write(supportportal) }}
+
+
+{%  endif -%}

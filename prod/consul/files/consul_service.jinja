@@ -1,0 +1,21 @@
+
+[Unit]
+Description=Consul
+After=network.target
+
+[Service]
+User=consul
+Group=consul
+SyslogIdentifier=consul
+LimitNOFILE=65535
+ExecStart=/opt/consul/bin/consul agent -config-dir /data/consul/conf
+Restart=always
+# sleep 1 min before restarting
+RestartSec=60
+# give up after 30 attempts in 30+ mins
+StartLimitInterval=2000
+StartLimitBurst=30
+
+[Install]
+WantedBy=multi-user.target
+

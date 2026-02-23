@@ -1,0 +1,91 @@
+{% from 'common/env_vars.sls' import env,hostname,domain,
+                                     pod_defaults %}
+
+{% set user = 'root' %}
+{% set group = 'root' %}
+
+{% set consul_ip = '127.0.0.1' %}
+{% set vault_ip = salt['grains.get']('ipv4')[0] %}
+
+{% set ha_consul_addr = salt['grains.get']('ha_consul_addr') %}
+{% if ha_consul_addr is not defined or ha_consul_addr == '' %}
+{% set ha_consul_addr = salt['pillar.get'](pod_defaults + ':ha_consul_addr') %}
+{% endif %}
+{% if ha_consul_addr is not defined or ha_consul_addr == '' %}
+{% set ha_consul_addr = 'http://consul-' + env + '.' + domain %}
+{% endif %}
+
+{% set ha_vault_addr = salt['grains.get']('ha_vault_addr') %}
+{% if ha_vault_addr is not defined or ha_vault_addr == '' %}
+{% set ha_vault_addr = salt['pillar.get'](pod_defaults + ':ha_vault_addr') %}
+{% endif %}
+{% if ha_vault_addr is not defined or ha_vault_addr == '' %}
+{% set ha_vault_addr = 'https://vault-' + env + '.' + domain %}
+{% endif %}
+
+{% set tls_cert_file = '/data/vault/certs/elk-fe.crt' %}
+{% set tls_key_file = '/data/vault/certs/elk-fe.key' %}
+
+vault_certs:
+  file.recurse:
+    - name: /data/vault/certs
+    - source: salt://_a_binaries/certs/elk
+    - user: {{ user }}
+    - group: {{ group }}
+    - dir_mode: 0750
+    - file_mode: 0440
+    - include_empty: True
+
+vault_profile:
+  file.managed:
+    - name: /etc/profile.d/vault.sh
+    - source: salt://vault/files/vault_profile.jinja
+    - template: jinja
+    - defaults:
+        env: {{ env }}
+
+vault_config:
+  file.managed:
+    - name: /data/vault/conf/server.json
+    - source: salt://vault/files/conf_server.jinja
+    - user: {{ user }}
+    - group: {{ group }}
+    - mode: 644
+    - template: jinja
+    - defaults:
+        consul_ip: {{ consul_ip }}
+        vault_ip: {{ vault_ip }}
+        ha_consul_addr: {{ ha_consul_addr }}
+        ha_vault_addr: {{ ha_vault_addr }}
+        tls_cert_file: {{ tls_cert_file }}
+        tls_key_file: {{ tls_key_file }}
+
+vault_service:
+  file.managed:
+    - name: /etc/systemd/system/vault.service
+    - source: salt://vault/files/vault_service.jinja
+    - user: {{ user }}
+    - group: {{ group }}
+    - mode: 0644
+    - template: jinja
+
+vault_policy_all_pods_read:
+  file.managed:
+    - name: /data/vault/policies/all_pods_read.json
+    - source: salt://vault/files/policy_all_pods_read.json
+    - user: {{ user }}
+    - group: {{ group }}
+    - mode: 0644
+
+vault_policy_all_pods_write:
+  file.managed:
+    - name: /data/vault/policies/all_pods_write.json
+    - source: salt://vault/files/policy_all_pods_write.json
+    - user: {{ user }}
+    - group: {{ group }}
+    - mode: 0644
+
+vault_service_reload:
+  cmd.run:
+    - name: systemctl daemon-reload
+

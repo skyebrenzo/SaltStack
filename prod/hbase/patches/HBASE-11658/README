@@ -1,0 +1,19 @@
+Piped commands to hbase shell should return non-zero if shell command failed.
+https://issues.apache.org/jira/browse/HBASE-11658
+
+Srikanta Datta download the current hbase.x86_64 1:0.98.11-2
+and  applied the HBASE-11658 to these files:
+
+    /opt/hbase/bin/hirb.rb
+    /opt/hbase/lib/ruby/shell/commands.rb
+    /opt/hbase/lib/ruby/shell.rb
+
+This was need for the hbase replication project
+https://perzoinc.atlassian.net/wiki/display/ES/ES+Services+-+Hbase+-+Replication+-+Playbook+-+Saltized
+
+Currently plan is to patch pods as we eanble hbase.replication,
+but this should be applied to all pods in the future make our salt states
+more robust by allowing Piped commands to hbase shell should return non-zero
+if shell command failed.  Currently salt states report hbase shell commands as success
+even if there was a failure.
+

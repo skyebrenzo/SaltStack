@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE log4j:configuration SYSTEM "log4j.dtd">
+
+<log4j:configuration xmlns:log4j="http://jakarta.apache.org/log4j/">
+	<appender name="console" class="org.apache.log4j.ConsoleAppender">
+		<param name="Target" value="System.out" />
+		<param name="Threshold" value="DEBUG" />
+		<layout class="org.apache.log4j.PatternLayout">
+			<param name="ConversionPattern" value="%d{ISO8601} %-5p [%t] %20c{1} %M - %m%n" />
+		</layout>
+	</appender>
+
+	<appender name="error-rolling-file" class="org.apache.log4j.rolling.RollingFileAppender">
+		<param name="Threshold" value="WARN" />
+		<rollingPolicy class="org.apache.log4j.rolling.TimeBasedRollingPolicy">
+			<param name="ActiveFileName" value="${catalina.home}/logs/error-livecurrent.log" />
+			<param name="FileNamePattern" value="${catalina.home}/logs/error-livecurrent.%d{yyyy-MM-dd}.%i.log.gz" />
+			<param name="maxIndex" value="100" />
+                        <param name="MaxFileSize" value="1000000000" />
+		</rollingPolicy>
+		<layout class="org.apache.log4j.PatternLayout">
+			<param name="ConversionPattern" value="%d %-5p [%c] (%t) %m%n" />
+		</layout>
+	</appender>
+
+	<appender name="rolling-file" class="org.apache.log4j.rolling.RollingFileAppender">
+		<param name="Threshold" value="INFO" />
+		<rollingPolicy class="org.apache.log4j.rolling.TimeBasedRollingPolicy">
+			<param name="ActiveFileName" value="${catalina.home}/logs/livecurrent.log" />
+			<param name="FileNamePattern" value="${catalina.home}/logs/livecurrent.%d{yyyy-MM-dd}.%i.log.gz" />
+			<param name="maxIndex" value="10" />
+                         <param name="maxFileSize" value="1000000000" />
+		</rollingPolicy>
+		<layout class="org.apache.log4j.PatternLayout">
+			<param name="ConversionPattern" value="%d %-5p [%c] (%t) %m%n" />
+		</layout>
+	</appender>
+
+	<appender name="rolling-audit-file" class="org.apache.log4j.DailyRollingFileAppender">
+        	<param name="Threshold" value="INFO" />
+        	<param name="file" value="${catalina.home}/logs/audit.log"/>
+        	<param name="DatePattern" value="'.'yyyy-MM-dd"/>
+        	<layout class="org.apache.log4j.PatternLayout">
+            		<param name="ConversionPattern" value="%d %-5p [%c] (%t) %m%n" />
+        	</layout>
+        	<filter class="org.apache.log4j.filter.StringMatchFilter">
+            		<param name="StringToMatch" value="type=&quot;AUDIT&quot;"/>
+            		<param name="AcceptOnMatch" value="true"/>
+        	</filter>
+        	<filter class="org.apache.log4j.filter.DenyAllFilter"/>
+    	</appender>
+
+	<appender name="ASYNC-ERROR" class="org.apache.log4j.AsyncAppender">
+		<appender-ref ref="error-rolling-file" />
+	</appender>
+
+	<appender name="ASYNC-APP" class="org.apache.log4j.AsyncAppender">
+		<appender-ref ref="rolling-file" />
+	</appender>
+
+	<appender name="ASYNC-AUDIT" class="org.apache.log4j.AsyncAppender">
+        	<appender-ref ref="rolling-audit-file"/>
+    	</appender>
+
+	<logger name="com.gs">
+		<priority value="{{ log_level }}" />
+		<appender-ref ref="ASYNC-APP" />
+	</logger>
+
+	<logger name="com.symphony">
+		<priority value="{{ log_level }}" />
+		<appender-ref ref="ASYNC-APP" />
+	</logger>
+
+	<root>
+		<priority value="INFO" />
+		<appender-ref ref="ASYNC-ERROR" />
+		<appender-ref ref="ASYNC-AUDIT"/>
+	</root>
+</log4j:configuration>

@@ -1,0 +1,4 @@
+{% macro write(check) -%}
+  "{{  check.label }}": {
+  "command": "/etc/sensu/plugins/symphony/check-mtu.rb --mtu :::mtu::: --interface $(route |grep default |awk '{print $8}')"
+{% endmacro -%}

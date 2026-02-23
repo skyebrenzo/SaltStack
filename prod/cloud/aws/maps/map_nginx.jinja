@@ -1,0 +1,12 @@
+#-------------------------------------------------------------------------------
+# nginx proxy Server Group
+#-------------------------------------------------------------------------------
+
+{{ av1_profile_prefix }}_{{ app }}:
+  - {{ hostname_prefix }}-{{ app }}1:
+
+{{ av2_profile_prefix }}_{{ app }}:
+  - {{ hostname_prefix }}-{{ app }}2:
+
+{{ av3_profile_prefix }}_{{ app }}:
+  - {{ hostname_prefix }}-{{ app }}3:

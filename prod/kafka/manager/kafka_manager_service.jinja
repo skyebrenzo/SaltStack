@@ -1,0 +1,17 @@
+[Unit]
+Description=Kafka Manager
+After=network.target
+
+[Service]
+User={{ user }}
+Group={{ group }}
+SyslogIdentifier=kafka-manager
+#EnvironmentFile={{ environment_props }}
+WorkingDirectory={{ install_dir }}
+LimitNOFILE=65535
+Environment=JAVA_HOME=/usr/java/latest
+ExecStart=/bin/bash -c "{{ install_dir }}/bin/kafka-manager -Dconfig.file={{ install_dir }}/conf/application.conf -Dhttp.port={{ web_port }}"
+
+[Install]
+WantedBy=multi-user.target
+

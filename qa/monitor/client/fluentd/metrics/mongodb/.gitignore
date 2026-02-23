@@ -1,0 +1,2 @@
+# Ignoring virtual environment that might be used for development purposes
+venv*

@@ -1,0 +1,13 @@
+{% from 'monitor/datadog/inc.sls' import  min_collection_interval-%}
+{% from 'common/env_vars.sls' import env,pod_env,pod_name %}
+init_config:
+instances:
+
+  - command: "if (salt-call secrets.get datadog service=pods-common 2> /dev/null  > /dev/null) ; then echo \"0\";  else echo \"1\" ; fi"
+    metric_name: vault.can_get
+    metric_type: gauge
+    min_collection_interval: {{ min_collection_interval }}
+
+    tags:
+      - 'service:{{ service_name }}'
+      - 'env:{{ pod_env }}'

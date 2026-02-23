@@ -1,0 +1,36 @@
+input {
+  sqs {
+    access_key_id => "{{logstashv2_sqs_key}}"
+    secret_access_key => "{{logstashv2_sqs_token}}"
+    endpoint => "{{logstashv2_aws_url}}"
+    queue => "{{logstash_business_queue}}"
+    }
+}
+output {
+{% if env == 'prod' %}
+  if "sym-corp-stage-chat-glb-1" in [pod_name] {
+    google_pubsub {
+      project_id => "{{stage_perf_project_id}}"
+      topic => "{{stage_pubsub_bi_topic}}"
+      json_key_file => "/data/logstash/es_templates/perf-gce-stage.json"
+      # Options for configuring the upload
+      message_count_threshold => 1000
+      delay_threshold_secs => 15
+      request_byte_threshold => "10MB"
+      codec => line { format => "%{message}" }
+    }
+  }
+  else {
+{% endif %}
+    google_pubsub {
+      project_id => "{{perf_project_id}}"
+      topic => "{{pubsub_bi_topic}}"
+      json_key_file => "/data/logstash/es_templates/perf-gce.json"
+      # Options for configuring the upload
+      message_count_threshold => 1000
+      delay_threshold_secs => 15
+      request_byte_threshold => "10MB"
+      codec => line { format => "%{message}" }
+    }
+{% if env == 'prod' %}  }{% endif %}
+}

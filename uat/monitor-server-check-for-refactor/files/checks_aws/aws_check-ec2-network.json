@@ -1,0 +1,14 @@
+{
+	"checks": {
+		"aws_check-ec2-network": {
+			"command": "check-ec2-network.rb -r {{ ec2_region }} -i {{ ec2_instance }} --warning-over 1000000 --critical-over 1500000",
+			"subscribers": [
+				"monitor-server"
+			],
+			"handlers": [
+				"pagerduty"
+			],
+			"interval": 60
+		}
+	}
+}

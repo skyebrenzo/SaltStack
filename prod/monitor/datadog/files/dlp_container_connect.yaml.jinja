@@ -1,0 +1,58 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval-%}
+{% import "monitor/datadog/files/templates/base.jinja" as header -%}
+{% import "monitor/datadog/files/templates/jmx_metrics.jinja" as builder -%}
+  {{ header.write(hostname,jmx_port,service_name,min_collection_interval) }}
+
+{% set metric_format = "metrics:name=%s" -%}
+
+{% set mbean_meter_metrics = ["EF_SYSTEM_EXCEPTION_ERRORS",
+                                   "EF_SYSTEM_EXCEPTION_ERRORS_1MB", "EF_SYSTEM_EXCEPTION_ERRORS_5MB", "EF_SYSTEM_EXCEPTION_ERRORS_MORE_THAN_5MB",
+                                   "EF_APPLICATION_EXCEPTION_ERRORS", "EF_APPLICATION_EXCEPTION_ERRORS_1MB", "EF_APPLICATION_EXCEPTION_ERRORS_5MB",
+                                   "EF_APPLICATION_EXCEPTION_ERRORS_MORE_THAN_5MB", "TIMEOUT_EXCEPTION_ERRORS", "TIMEOUT_EXCEPTION_ERRORS_1MB", "TIMEOUT_EXCEPTION_ERRORS_5MB", "TIMEOUT_EXCEPTION_ERRORS_MORE_THAN_5MB", "SYMANTEC_DLP_ERRORS"] -%}
+
+{% set mbean_timer_metrics = ["total_exec_time", "decrypt_exec_time","network_time", "policy_exec_time", "total_server_exec_time", "server_exec_time", "decrypt_exec_text_only_time", 
+                                   "decrypt_exec_with_files_5mb_time", "decrypt_exec_with_files_more_than_5mb_time", "total_exec_text_only_time", "total_exec_with_files_1mb_time", "total_exec_with_files_5mb_time",
+                                   "total_exec_with_files_more_than_5mb_time", "policy_exec_text_only_time", "policy_exec_with_files_1mb_time", "policy_exec_with_files_5mb_time", "policy_exec_with_files_more_than_5mb_time",
+                                   "total_server_text_only_time", "total_server_with_files_1mb_time", "total_server_with_files_5mb_time", "total_server_with_files_more_than_5mb_time", "network_text_only_time", "network_with_files_1mb_time",
+                                   "network_with_files_5mb_time", "network_with_files_more_than_5mb_time", "rlp_request_queue_time", "rlp_request_queue_time_1MB", "rlp_request_queue_time_5MB", "rlp_request_queue_time_MORE_THAN_5MB",
+                                   "rlp_response_queue_time", "rlp_response_queue_time_1MB", "rlp_response_queue_time_5MB", "rlp_response_queue_time_MORE_THAN_5MB", "rlp_service_process_time", "rlp_service_process_time_1MB", 
+                                   "rlp_service_process_time_5MB", "rlp_service_process_time_MORE_THAN_5MB"] -%}
+
+{% set mbean_gauge_metrics = ["HEALTHY_CONNECTIONS_COUNT", "UNHEALTHY_CONNECTIONS_COUNT"] -%}
+
+{% set mbean_meter_metrics_names = [] -%}
+{% set mbean_time_metrics_names = [] -%}
+{% set mbean_gauge_metrics_names = [] -%}
+
+{% for mbean_meter_metric in mbean_meter_metrics -%}
+    {% set mbean_name = metric_format|format(mbean_meter_metric) -%}
+    {% do mbean_meter_metrics_names.append(mbean_name) -%}
+{% endfor -%}
+
+{% for mbean_time_metric in mbean_timer_metrics -%}
+    {% set mbean_name = metric_format|format(mbean_time_metric) -%}
+    {% do mbean_time_metrics_names.append(mbean_name) -%}
+{% endfor -%}
+
+{% for mbean_time_metric in mbean_gauge_metrics -%}
+    {% set mbean_name = metric_format|format(mbean_time_metric) -%}
+    {% do mbean_gauge_metrics_names.append(mbean_name) -%}
+{% endfor -%}
+
+{%  set mbean_metrics_attr = [
+    { "name": "Count", "label": "count","type": "gauge" }
+  ] -%}
+{%  set mbean_time_metrics_attr = [
+    { "name": "95thPercentile", "label": "95th_percentile","type": "gauge" },
+    { "name": "99thPercentile", "label": "99th_percentile","type": "gauge" }
+  ] -%}
+{%  set mbean_gauge_metrics_attr = [
+    { "name": "Value", "label": "value","type": "gauge" }
+  ] -%}
+
+init_config:
+  is_jmx: true
+  conf:
+    {{ builder.write(mbean_meter_metrics_names,service_name,'metrics',mbean_metrics_attr) }}
+    {{ builder.write(mbean_time_metrics_names,service_name,'metrics',mbean_time_metrics_attr) }}
+    {{ builder.write(mbean_gauge_metrics_names,service_name,'metrics',mbean_gauge_metrics_attr) }}

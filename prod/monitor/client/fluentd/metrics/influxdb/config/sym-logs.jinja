@@ -1,0 +1,42 @@
+{% from 'common/env_vars.sls' import env,pod_defaults,hostname_prefix,pod_region,pod_short,pod_group,pod_instance,pod_type,pod_config,stype,pod_name,hostname, pod_logical_region -%}
+{% from 'monitor/client/telegraf/templates/inc.sls' import monitoring_host, influx_host, component_node_type -%}
+
+<source>
+  @type tail
+  rotate_wait 86410
+  format json
+  path /data/tomcat/logs/symphony-client-logs.log
+  pos_file /var/lib/google-fluentd/pos/sym-logs.pos
+  read_from_head true
+  tag "symlogs"
+</source>
+
+<filter symlogs*>
+  @type grep
+  <exclude>
+    key principal
+    pattern (?:SFE|Android|EF-WORKFLOW|POD-API|SESSION-API|SYMPHONY-AGENT|iOS)
+  </exclude>
+</filter>
+
+## For SYMPROXY Specific Metrics
+<filter symlogs*>
+  @type json_transform
+  transform_script custom
+  script_path /opt/google-fluentd/embedded/lib/ruby/gems/2.1.0/gems/fluent-plugin-json-transform-0.0.2/lib/transform/custom.rb
+</filter>
+
+<filter symlogs*>
+  @type record_transformer
+  <record>
+    group "{{ pod_group }}"
+    client "{{ pod_short }}"
+    instanceCount "{{ pod_instance }}"
+    ptype "{{ pod_type }}"
+    logicalRegion "{{ pod_logical_region }}"
+    env "{{ env }}"
+    region "{{ pod_region }}"
+    node_type "{{ component_node_type }}"
+    hostname "{{ hostname }}.symphony.com"
+  </record>
+</filter>

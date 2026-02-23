@@ -1,0 +1,8 @@
+{% import "monitor/datadog/files/templates/check_ping.jinja" as builder -%}
+{% from 'monitor/datadog/inc.sls' import  check_ping_response_time,check_ping_target, min_collection_interval-%}
+init_config:
+instances:
+{% for target in check_ping_target -%}
+{{ builder.write( target, check_ping_response_time, min_collection_interval ) }}
+{% endfor %}
+

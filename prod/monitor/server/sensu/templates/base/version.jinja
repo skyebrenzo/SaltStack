@@ -1,0 +1,20 @@
+{% from 'common/env_vars.sls' import old_pod,pod_id,pod_eid,pod_region,pod_defaults,pod_config %}
+{% set sbeVer = salt['pillar.get'](pod_defaults + ':sbe_vers') %}
+{% set adminVer = salt['pillar.get'](pod_defaults + ':sfe_admin_vers') %}
+{% set loginVer = salt['pillar.get'](pod_defaults + ':sfe_login_vers') %}
+{% set clientVer = salt['pillar.get'](pod_defaults + ':sfe_client_vers') %}
+  #sbe_vers: '0.11.0-*'
+  #sfe_admin_vers: '8.*'
+  #sfe_login_vers: '5.*'
+  #sfe_client_vers: '11.*'
+
+{
+  "checks": {
+    "installed_version_check": {
+      "command": "/etc/sensu/plugins/symphony/check-installed-version.py --sbeVersion {{sbeVer}} --adminVersion {{adminVer}} --clienVersion {{clientVer}} --loginVersion {{loginVersion}}"
+      "subscribers": [ "tomcat" ],
+      "handlers": ["pagerduty"],
+      "interval": 60
+    }
+  }
+}

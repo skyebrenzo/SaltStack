@@ -1,0 +1,14 @@
+{#  default handler if no others installed -#}
+{
+  "handlers": {
+    "default": {
+      "severities": [
+        "critical",
+        "ok",
+        "unknown"
+      ],
+      "command": "cat > /dev/null",
+      "type": "pipe"
+    }
+  }
+}

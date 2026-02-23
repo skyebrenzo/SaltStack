@@ -1,0 +1,55 @@
+{%
+  from 'esd/logstash/vars.jinja' import
+    docker_registry,
+    docker_repo,
+    host_esd_log_dir,
+    esd_tmp_dir,
+    esd_logstash_version,
+    logstash_heap_size,
+    max_log_size,
+    max_log_files,
+    with context
+%}
+
+# Default version - starts the version with the 'current' tag.
+{% set esd_logstash_version = esd_logstash_version or 'current' %}
+
+version: '2'
+services:
+  esd_logstash_dynamodb:
+    image: {{ docker_registry }}/{{ docker_repo }}/esd_logstash:{{ esd_logstash_version }}
+    container_name: esd_logstash_dynamodb
+    build:
+      dockerfile: Dockerfile
+      context: .
+    command:
+      - logstash
+      - -f
+      - /data/logstash-dynamodb.conf
+    volumes:
+      - .:/data
+    environment:
+      - LS_HEAP_SIZE={{ logstash_heap_size }}
+    logging:
+      options:
+        max-size: {{ max_log_size }}
+        max-file: '{{ max_log_files }}'
+  esd_logstash_logs:
+    image: {{ docker_registry }}/{{ docker_repo }}/esd_logstash:{{ esd_logstash_version }}
+    container_name: esd_logstash_logs
+    build:
+      dockerfile: Dockerfile
+      context: .
+    command:
+      - logstash
+      - -f
+      - /data/logstash-logs.conf
+    volumes:
+      - .:/data
+      - {{ host_esd_log_dir }}:{{ esd_tmp_dir }}/logstash/esd_logs
+    environment:
+      - LS_HEAP_SIZE={{ logstash_heap_size }}
+    logging:
+      options:
+        max-size: {{ max_log_size }}
+        max-file: '{{ max_log_files }}'

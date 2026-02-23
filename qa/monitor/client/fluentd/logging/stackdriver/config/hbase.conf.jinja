@@ -1,0 +1,53 @@
+<source>
+  @type tail
+  format none
+  path /data/hbase/logs/hbase-hbase-master-{{ fqdn }}.out
+  pos_file /var/lib/google-fluentd/pos/hbase-hbase-master-{{ fqdn }}-out.pos
+  read_from_head true
+  tag "{{ fqdn }}_hbase-master.out"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/hbase/logs/hbase-hbase-master-{{ fqdn }}.gc
+  pos_file /var/lib/google-fluentd/pos/hbase-hbase-master-{{ fqdn }}-gc.pos
+  read_from_head true
+  tag "{{ fqdn }}_hbase-master.gc"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/hbase/logs/hbase-hbase-master-{{ fqdn }}.log
+  pos_file /var/lib/google-fluentd/pos/hbase-hbase-master-{{ fqdn }}-log.pos
+  read_from_head true
+  tag "{{ fqdn }}_hbase-master.log"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/hbase/logs/hbase-hbase-regionserver-{{ fqdn }}.out
+  pos_file /var/lib/google-fluentd/pos/hbase-hbase-regionserver-{{ fqdn }}-out.pos
+  read_from_head true
+  tag "{{ fqdn }}_hbase-regionserver.out"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/hbase/logs/hbase-hbase-regionserver-{{ fqdn }}.gc
+  pos_file /var/lib/google-fluentd/pos/hbase-hbase-regionserver-{{ fqdn }}-gc.pos
+  read_from_head true
+  tag "{{ fqdn }}_hbase-regionserver.gc"
+</source>
+
+<source>
+  @type tail
+  format none
+  path /data/hbase/logs/hbase-hbase-regionserver-{{ fqdn }}.log
+  pos_file /var/lib/google-fluentd/pos/hbase-hbase-regionserver-{{ fqdn }}-log.pos
+  read_from_head true
+  tag "{{ fqdn }}_hbase-regionserver.log"
+</source>

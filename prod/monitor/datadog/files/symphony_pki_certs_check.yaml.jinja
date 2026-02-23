@@ -1,0 +1,41 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval,pod_region,pod_topology,pod_id,vanity_name,cloudprovider,target_group %}
+{% from 'common/env_vars.sls' import env,pod_env,pod_name,hostname %}
+
+## All options defined here are available to all instances.
+#
+init_config:
+
+instances:
+
+    - name: tomcat-port-check
+      url: localhost
+      port: 8443
+      min_collection_interval: {{ min_collection_interval }}
+      tags:
+       - 'podID:{{ pod_id }}'
+       - 'vanityname:{{ vanity_name }}.symphony.com'
+       - 'env:{{ pod_env }}'
+       - 'pod_region:{{ pod_region }}'
+       - 'service_name:tomcat'
+       - 'ingressType:pki'
+       - 'podTopology:{{ pod_topology }}'
+       - 'cloud_provider:{{ cloudprovider }}'
+       - 'podName:{{ pod_name }}'
+       - 'pod_tier:{{ target_group }}'
+       - 'hostname: {{ hostname}}'
+
+    - name: solr-port-check
+      url: localhost
+      port: 8883
+      min_collection_interval: {{ min_collection_interval }}
+      tags:
+       - 'podID:{{ pod_id }}'
+       - 'vanityname:{{ vanity_name }}.symphony.com'
+       - 'env:{{ pod_env }}'
+       - 'pod_region:{{ pod_region }}'
+       - 'service_name:solr'
+       - 'ingressType:pki'
+       - 'podTopology:{{ pod_topology }}'
+       - 'cloud_provider:{{ cloudprovider }}'
+       - 'podName:{{ pod_name }}'
+       - 'pod_tier:{{ target_group }}'

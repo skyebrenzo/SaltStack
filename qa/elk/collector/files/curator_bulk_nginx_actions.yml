@@ -1,0 +1,45 @@
+actions:
+  1:
+    action: shrink
+    description: >-
+      Shrink monitoring and watcher-history indices older than 1 day on the node with the most available space.
+      Delete source index after successful shrink, then reroute the shrunk
+      index with the provided parameters.
+    options:
+      disable_action: False
+      ignore_empty_list: True
+
+      # The shrinking will take place on the node identified by shrink_node,
+      # unless DETERMINISTIC is specified, in which case Curator will evaluate
+      # all of the nodes to determine which one has the most free space.
+      # If multiple indices are identified for shrinking by the filter block,
+      # and DETERMINISTIC is specified, the node selection process will be
+      # repeated for each successive index, preventing all of the space being
+      # consumed on a single node.
+      shrink_node: DETERMINISTIC
+
+      node_filters:
+        # If you have a small cluster with only master/data nodes, you must set permit_masters to True in order to select one of those nodes as a potential shrink_node.
+        permit_masters: False
+      number_of_shards: 3
+      number_of_replicas: 1
+      shrink_prefix:
+      shrink_suffix: '-shrink'
+      delete_after: True
+      wait_for_active_shards: 3
+      extra_settings:
+        settings:
+          index.codec: best_compression
+      wait_for_completion: True
+      wait_interval: 15
+      max_wait: -1
+    filters:
+      - filtertype: pattern
+        kind: regex
+        value: '^(nginxaccess).*$'
+      - filtertype: age
+        source: name
+        direction: older
+        timestring: '%G.%V'
+        unit: weeks
+        unit_count: 1

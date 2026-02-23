@@ -1,0 +1,17 @@
+# Macro to build the catalina jmx mbeans
+{% macro write(mbeans,service,domain,attrs) %}
+    - include:
+        domain: {{ domain }}
+        bean:
+        {% for mbean in mbeans %}
+            - {{ mbean }}
+        {% endfor %}
+        attribute:
+        {%  for row in attrs %}
+          {{ row.name }}:
+            {% if row.type is defined %}
+               metric_type: {{ row.type }}
+            {% endif %}
+               alias: "jmx.{{ service }}_{{ row.label }}"
+            {% endfor %}
+{% endmacro %}

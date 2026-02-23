@@ -1,0 +1,33 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval %}
+instances:
+  - url: http://localhost:11503/xpod-server/read/
+    name: xpod_server
+    metrics:
+        - name: threadcount
+          mbean: java.lang:type=Threading
+          attribute: ThreadCount
+          type: counter
+        - name: edenspace
+          mbean: java.lang:name=PS Eden Space,type=MemoryPool
+          attribute: Usage
+          path: used
+        - name: oldspace
+          mbean: java.lang:name=PS Old Gen,type=MemoryPool
+          attribute: Usage
+          path: used
+        - name: xpod_retry_count
+          mbean: com.symphony.jmx:name=RetryCountMBean
+          attribute: RetryCount
+          type: counter
+        - name: xpod_cb_retry_count
+          mbean: com.symphony.jmx:name=CircuitBreaker
+          attribute: RetryCount
+          type: counter
+        - name: xpod_rate_limit
+          mbean: com.symphony.jmx:name=RetryRateMBean
+          attribute: RateLimit
+          type: counter
+    min_collection_interval: {{ min_collection_interval }}
+    tags:
+        - service:xpod-server
+

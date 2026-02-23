@@ -1,0 +1,4 @@
+{% macro write(check) -%}
+  "{{  check.label }}": {
+    "command": "/etc/sensu/plugins/symphony/check-agent-aggregate.sh -u https://:::vanity_name:::.symphony.com/rtc/cs/debug/info -j '(.sipbrs.connected|tostring)+\" \"+(.mbrs.connected|tostring)' -m \"false true\""
+{% endmacro -%}

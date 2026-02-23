@@ -1,0 +1,2 @@
+kafka-manager:
+  service.dead: []

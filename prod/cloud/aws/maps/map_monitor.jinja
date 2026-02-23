@@ -1,0 +1,9 @@
+#-------------------------------------------------------------------------------
+# Monitoring Server Group
+#-------------------------------------------------------------------------------
+
+{{ av1_profile_prefix }}_monitor:
+  - {{ hostname_prefix }}-mon1:
+      grains:
+        elb_external: {{ vanity_name }}
+        elb_internal: {{ vanity_name }}

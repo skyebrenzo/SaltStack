@@ -1,0 +1,8 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval -%}
+{% import "monitor/datadog/files/templates/sbe_aggregate_base.jinja" as sbe_check -%}
+
+instances:
+    {% for ac in aggregate_checks -%}
+    {{ sbe_check.write(ac,hostname,domain,min_collection_interval) }}
+    {% endfor -%}
+

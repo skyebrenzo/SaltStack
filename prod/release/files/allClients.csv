@@ -1,0 +1,5 @@
+# allClients.csv
+# /path/to/input_filename,client_name,output_file_format
+# output_file_format: Actiance, Symphony, EML
+# Ex.: /data/utils/sbin/citi/citi.csv,Citi,Actiance
+

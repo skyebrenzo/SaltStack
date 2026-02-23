@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+
+# Check first if Hadoop is running locally
+# Wait for Hadoop/HDFS to become available, before starting HBase
+# This assumes the config file has only one entry for the HDFS file system.
+HDFS_URL=`cat /data/hbase/config/hbase-site.xml | grep "<value>hdfs://"`
+HOST_NAME=`hostname`
+
+if [[ $HDFS_URL == *"$HOST_NAME"* ]]
+then
+    echo "Hadoop HDFS seems to be on the machine!"
+    count=0
+    runningHadoop=0
+    # wait for hadoop to start at most 5 minutes
+    while [ "$runningHadoop" == "0" ] && [ "$count" != "300" ]; do
+        runningHadoop=`netstat -ltpn | grep :9000 | wc | awk '{print $1}'`
+        sleep 1
+        count=$(($count + 1))
+    done
+    # if timeout exit
+    if [ "$count" == "300" ]; then
+        echo "Hadoop failed to start"
+        exit 0
+    fi
+    echo "Hadoop is running; calling start HBase scripts:"
+fi
+
+. ~/.bashrc
+/opt/hbase/bin/start-hbase.sh
+
+running=1
+while [ "$running" != "0" ]; do
+    running=`ps -e -o pid,cmd=ABCDEFGHIJKLMNOPQRSTVABCDEFGHIJKLMNOPQRSTV,user | grep -v grep | grep -e "java.*hbase$" | wc -l`
+    sleep 5
+done
+
+echo "Exited the start HBase script!"

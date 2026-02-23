@@ -1,0 +1,128 @@
+#!/bin/sh
+# this an altered copy of https://github.com/SymphonyOSF/DevOps-boto/blob/master/symphony/tools/migration/hbase-tables-count-p.sh
+
+export POD_EX_ID={{ pod_eid }}
+. /data/hbase/.bashrc
+
+# list comes from https://github.com/SymphonyOSF/sbe-migration-legacy-helm/blob/main/templates/_helpers.tpl
+TABLES=(
+bookmark-content
+ce-metrics-manifest
+hashtag-typeahead-suggestions
+last-activity-date
+lc-threadindex-v2
+symphony-message-ef-violation
+s2-object
+session
+session-user-index
+symphony-attachments
+symphony-cem
+symphony-cev
+symphony-delivery-record
+symphony-external-msg
+symphony-keystore-accountkeys-info
+symphony-keystore-cached-entities
+symphony-keystore-certs-info
+symphony-keystore-clientcerts
+symphony-keystore-contentkeys-info
+symphony-keystore-rsawrappedcontentkeys
+symphony-keystore-wrappedaccountkeys
+symphony-keystore-wrappedaccountkeys-v2
+symphony-keystore-wrappedcontentkeys
+symphony-last-read
+symphony-message-receipts
+symphony-message
+symphony-metadata-message
+symphony-notification
+symphony-presence
+symphony-relations
+symphony-retention-streams
+symphony-retention
+symphony-user-receipts
+symphony-userthreadindex
+user-activethread-rotationid-index
+user-bookmark
+user-mentions-rev
+xpod-key-request-retry
+xpod-retry
+xpod_queue
+)
+CPU_LOAD="${1:-75%}"
+NOW=$(date +%Y%m%d-%H%M%S)
+export LOG_PATH="${2:-/tmp/hbase-table-count-$NOW.log}"
+[ -f "${LOG_PATH}" ] && mv "${LOG_PATH}" "${LOG_PATH}.lastrun"
+export HBASE_CONFIG_PATH="/opt/hbase/conf"
+MAPRED_DIR="/tmp/hbase/mapred"
+
+sanity_check () {
+
+  local HBASE_BUFFER=$(ps -ef | grep "/opt/hbase/bin/hbase-daemon.sh" | grep -v 'grep')
+  local HBASE_PROCESSES=$(echo "${HBASE_BUFFER}" | grep -o "/opt/hbase/bin/hbase-daemon.sh" | wc -l)
+
+  if [ "${HBASE_PROCESSES}" -lt "2" ] ;
+  then
+    echo "Hbase master and regional server process might have problem. Stopping..."
+    exit 2
+  fi
+
+  local HBASE_CONFIG_PATH_TMP=$(echo ${HBASE_BUFFER} | awk -F"config " '{print $2}' | awk '{print $1}')
+  if [[ ! -z "$HBASE_CONFIG_PATH_TMP" ]] ;
+  then
+    HBASE_CONFIG_PATH="$HBASE_CONFIG_PATH_TMP"
+  fi
+
+  mkdir -p ${MAPRED_DIR}
+  chown hadoop:hadoop -R ${MAPRED_DIR}
+}
+
+# Check if GNU parallel is installed
+check_gnu_parallel_installed () {
+
+  if yum list installed "parallel" >/dev/null 2>&1;
+  then
+    echo 'GNU parallel detected. Go to next step.'
+  else
+    echo 'GNU parallel not detected. Please install it with root.'
+    echo 'For example, yum install -y parallel'
+    exit 2
+  fi
+}
+
+# Count row itself
+count_row () {
+
+  local table=$1
+  local hbase_bin=/opt/hbase/bin/hbase
+  local T
+  local RESULT
+  if RESULT=$( ${hbase_bin} --config ${HBASE_CONFIG_PATH} org.apache.hadoop.hbase.mapreduce.RowCounter \
+                 -Dmapreduce.cluster.local.dir=${MAPRED_DIR}/local \
+                 -Dmapreduce.jobtracker.system.dir=${MAPRED_DIR}/systems \
+                 -Dmapreduce.jobtracker.staging.root.dir=${MAPRED_DIR}/staging \
+                 -Dmapreduce.cluster.temp.dir=${MAPRED_DIR}/temp \
+                 -Dmapreduce.local.map.tasks.maximum=16 \
+                 "${table}" 2>&1 ) ; then
+    T=$(awk -F'ROWS=' '/ROWS/ {print $2}'<<< "$RESULT")
+    [[ -z "$T" ]] && T="0"
+  else
+    T='error'
+  fi
+  echo "tenant=[${POD_EX_ID}] count=${T} table=$table" >> "$LOG_PATH"
+}
+
+# Count row parallelly
+parallel_count_row () {
+  export -f count_row
+  echo "${TABLES[@]}" | parallel --load $CPU_LOAD --will-cite -d ' ' --env LOG_PATH --env POD_EX_ID count_row
+}
+
+main () {
+  sanity_check
+  check_gnu_parallel_installed
+  parallel_count_row
+  BUFFER=$(cat "${LOG_PATH}" | sort -ur)
+  echo "${BUFFER}" | grep error
+  echo "${BUFFER}" | grep -v error | awk 'NR==1 || !a[$3]++' | sort -k3,3
+}
+
+main $@

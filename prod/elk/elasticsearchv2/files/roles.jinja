@@ -1,0 +1,43 @@
+# The required role for logstash users
+logstash_writer:
+  cluster: [ "manage_index_templates", "monitor" ]
+  indices:
+    - names: ['*']
+      privileges: ['write','delete', 'update', 'create_index']
+
+# All cluster rights
+# All operations on all indices
+admin:
+  cluster: all
+  indices:
+    '*':
+      privileges: all
+
+# monitoring cluster privileges
+# All operations on all indices
+power_user:
+  cluster: monitor
+  indices:
+    '*':
+      privileges: all
+
+# Read-only operations on indices
+user:
+  indices:
+    '*': read
+      privileges: all
+
+# Defines the required permissions for transport clients
+transport_client:
+  cluster:
+    - cluster:monitor/nodes/info
+    - cluster:monitor/state
+
+# The required role for kibana server
+sym_kibana:
+  cluster: all
+  indices:
+    '*': all
+
+watcher_admin:
+  cluster: manage_watcher

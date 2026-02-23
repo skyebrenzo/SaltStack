@@ -1,0 +1,26 @@
+{% from 'monitor/datadog/inc.sls' import min_collection_interval %}
+## All options defined here are available to all instances.
+#
+
+init_config:
+
+instances:
+
+    ## @param nginx_status_url - string - required
+    ## For every instance, you need an `nginx_status_url` and can optionally
+    ## supply a list of tags.  This plugin requires nginx to be compiled with
+    ## the nginx stub status module option, and activated with the correct
+    ## configuration stanza.  On debian/ubuntu, this is included in the
+    ## `nginx-extras` package.  For more details, see:
+    ##
+    ##   http://docs.datadoghq.com/integrations/nginx/
+    ##
+    ## For NGINX Plus API Release 13+ users using the http_api_module,
+    ## set nginx_status_url to the location of the `/api` endpoint.
+    ## E.g. `nginx_status_url: http://localhost:8080/api`
+    #
+  - nginx_status_url: http://{{ nginx_host }}:{{ nginx_status_port }}/nginx_status/
+    min_collection_interval: {{ min_collection_interval }}
+    tags:
+      - service:{{ service_name }}
+

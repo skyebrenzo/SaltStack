@@ -1,0 +1,24 @@
+  location /{{ webapp_name }} {
+{%- if cep and disable_for_cep %}
+    deny all;
+    return 403;
+{%- else %}
+{%- if  enable_cloud_watch_limit and webapp_name == 'cloud-log-harvester' %}
+    limit_req zone=cloudlog burst=500 nodelay;
+    limit_req_status 429;
+{%- endif %}
+    rewrite ^/(.*) /$1 break;
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    proxy_pass https://backend/{{ webapp_name }}/;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header Host $http_host;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+{%- if proxy_read_timeout is defined and proxy_read_timeout != '' %}
+    proxy_read_timeout {{ proxy_read_timeout }};
+{%- endif %}
+{%- endif %}
+  }

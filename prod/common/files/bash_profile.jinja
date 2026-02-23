@@ -1,0 +1,14 @@
+# .bash_profile
+
+
+# Get the aliases and functions
+if [ -f ~/.bashrc ]; then
+     . ~/.bashrc
+fi
+
+# User specific environment and startup programs
+
+# make everything readable by devops group, but no one else
+umask 0007
+
+PATH=$PATH:$HOME/.local/bin:$HOME/bin

@@ -1,0 +1,23 @@
+{
+  "checks": {
+    "vpn_check": {
+      "command": "/etc/sensu/plugins/symphony/check-process.rb -f /var/run/starter.charon.pid",
+      "interval": 30,
+      "enable_deprecated_filtering": "true",
+      "subscribers": [
+        "vpnswan"
+      ],
+      "handlers": [ "handler-pagerduty" ]
+    },
+    "vpnstatus_check": {
+      "playbook": "https://perzoinc.atlassian.net/wiki/display/ES/ES+Services+-+Sensu+-+Playbook+-+VPN",
+      "command": "sudo /etc/sensu/plugins/symphony/check-strongswan.rb",
+      "interval": 30,
+      "enable_deprecated_filtering": "true",
+      "subscribers": [
+        "vpnswan"
+      ],
+      "handlers": [ "handler-pagerduty" ]
+    }
+  }
+}

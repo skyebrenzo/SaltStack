@@ -1,0 +1,149 @@
+<hazelcast xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://www.hazelcast.com/schema/config
+                               https://www.hazelcast.com/schema/config/hazelcast-config-3.7.xsd"
+           xmlns="http://www.hazelcast.com/schema/config">
+
+    <map name="default">
+        <in-memory-format>BINARY</in-memory-format>
+        <backup-count>0</backup-count>
+        <async-backup-count>0</async-backup-count>
+        <time-to-live-seconds>0</time-to-live-seconds>
+        <max-idle-seconds>0</max-idle-seconds>
+        <eviction-policy>NONE</eviction-policy>
+        <max-size policy="PER_NODE">0</max-size>
+        <eviction-percentage>25</eviction-percentage>
+        <merge-policy>com.hazelcast.map.merge.LatestUpdateMapMergePolicy</merge-policy>
+        <read-backup-data>false</read-backup-data>
+    </map>
+
+    <map name="*symphonySession">
+        <in-memory-format>BINARY</in-memory-format>
+        <backup-count>0</backup-count>
+        <async-backup-count>0</async-backup-count>
+        <merge-policy>com.hazelcast.map.merge.LatestUpdateMapMergePolicy</merge-policy>
+        <read-backup-data>false</read-backup-data>
+        <max-size policy="PER_NODE">1000000</max-size>
+        <max-idle-seconds>600</max-idle-seconds>
+        <eviction-policy>LRU</eviction-policy>
+        <eviction-percentage>25</eviction-percentage>
+
+        <map-store enabled="true">
+            <factory-class-name>com.symphony.data.common.session.cache.SessionMapStoreFactory</factory-class-name>
+            <write-delay-seconds>0</write-delay-seconds>
+        </map-store>
+    </map>
+
+    <map name="*maestrouser">
+        <in-memory-format>BINARY</in-memory-format>
+        <backup-count>0</backup-count>
+        <async-backup-count>0</async-backup-count>
+        <merge-policy>com.hazelcast.map.merge.LatestUpdateMapMergePolicy</merge-policy>
+        <read-backup-data>false</read-backup-data>
+        <max-size policy="PER_NODE">30000</max-size>
+        <max-idle-seconds>3600</max-idle-seconds>
+        <time-to-live-seconds>86400</time-to-live-seconds>
+        <eviction-policy>LFU</eviction-policy>
+        <eviction-percentage>15</eviction-percentage>
+
+        <map-store enabled="true">
+            <factory-class-name>com.symphony.users.users.cache.UserMapStoreFactory</factory-class-name>
+            <write-delay-seconds>0</write-delay-seconds>
+        </map-store>
+    </map>
+
+    <map name="*extensionAppTokens">
+        <in-memory-format>BINARY</in-memory-format>
+        <backup-count>0</backup-count>
+        <async-backup-count>0</async-backup-count>
+        <merge-policy>com.hazelcast.map.merge.LatestUpdateMapMergePolicy</merge-policy>
+        <read-backup-data>false</read-backup-data>
+        <max-size policy="PER_PARTITION">10000</max-size>
+        <time-to-live-seconds>300</time-to-live-seconds>
+        <max-idle-seconds>300</max-idle-seconds>
+        <eviction-policy>NONE</eviction-policy>
+        <eviction-percentage>25</eviction-percentage>
+    </map>
+
+    <map name="*temporaryAuthorization">
+        <in-memory-format>BINARY</in-memory-format>
+        <backup-count>0</backup-count>
+        <async-backup-count>0</async-backup-count>
+        <merge-policy>com.hazelcast.map.merge.LatestUpdateMapMergePolicy</merge-policy>
+        <read-backup-data>false</read-backup-data>
+        <max-size policy="PER_NODE">1000</max-size>
+        <max-idle-seconds>600</max-idle-seconds>
+        <eviction-policy>LRU</eviction-policy>
+        <eviction-percentage>25</eviction-percentage>
+    </map>
+
+    <map name="*presenceInterestIMap">
+        <in-memory-format>OBJECT</in-memory-format>
+        <backup-count>0</backup-count>
+        <async-backup-count>0</async-backup-count>
+        <time-to-live-seconds>0</time-to-live-seconds>
+        <max-idle-seconds>0</max-idle-seconds>
+        <eviction-policy>NONE</eviction-policy>
+        <max-size policy="PER_NODE">0</max-size>
+        <eviction-percentage>25</eviction-percentage>
+        <merge-policy>com.hazelcast.map.merge.LatestUpdateMapMergePolicy</merge-policy>
+        <read-backup-data>false</read-backup-data>
+    </map>
+
+    <map name="*myPresenceInterestIMap">
+        <in-memory-format>OBJECT</in-memory-format>
+        <backup-count>0</backup-count>
+        <async-backup-count>0</async-backup-count>
+        <time-to-live-seconds>0</time-to-live-seconds>
+        <max-idle-seconds>0</max-idle-seconds>
+        <eviction-policy>NONE</eviction-policy>
+        <max-size policy="PER_NODE">0</max-size>
+        <eviction-percentage>25</eviction-percentage>
+        <merge-policy>com.hazelcast.map.merge.LatestUpdateMapMergePolicy</merge-policy>
+        <read-backup-data>false</read-backup-data>
+    </map>
+
+
+    <!-- Channel Filters are evaluated on the cluster, so must be OBJECT -->
+    <map name="*filter_channel_filters">
+        <in-memory-format>OBJECT</in-memory-format>
+        <backup-count>0</backup-count>
+        <async-backup-count>1</async-backup-count>
+        <time-to-live-seconds>0</time-to-live-seconds>
+        <max-idle-seconds>0</max-idle-seconds>
+        <eviction-policy>NONE</eviction-policy>
+        <max-size policy="PER_NODE">0</max-size>
+        <eviction-percentage>25</eviction-percentage>
+        <merge-policy>com.hazelcast.map.merge.LatestUpdateMapMergePolicy</merge-policy>
+        <read-backup-data>false</read-backup-data>
+    </map>
+
+    <!-- subscription manager subscriber to topic mapping-->
+    <map name="*_sm_s2t">
+        <in-memory-format>OBJECT</in-memory-format>
+        <backup-count>0</backup-count>
+        <async-backup-count>1</async-backup-count>
+        <time-to-live-seconds>0</time-to-live-seconds>
+        <max-idle-seconds>0</max-idle-seconds>
+        <eviction-policy>NONE</eviction-policy>
+        <max-size policy="PER_NODE">0</max-size>
+        <eviction-percentage>25</eviction-percentage>
+        <merge-policy>com.hazelcast.map.merge.LatestUpdateMapMergePolicy</merge-policy>
+        <read-backup-data>false</read-backup-data>
+    </map>
+
+    <!-- subscription manager topic to subscriber mapping -->
+    <map name="*_sm_t2s">
+        <in-memory-format>OBJECT</in-memory-format>
+        <backup-count>0</backup-count>
+        <async-backup-count>1</async-backup-count>
+        <time-to-live-seconds>0</time-to-live-seconds>
+        <max-idle-seconds>0</max-idle-seconds>
+        <eviction-policy>NONE</eviction-policy>
+        <max-size policy="PER_NODE">0</max-size>
+        <eviction-percentage>25</eviction-percentage>
+        <merge-policy>com.hazelcast.map.merge.LatestUpdateMapMergePolicy</merge-policy>
+        <read-backup-data>false</read-backup-data>
+    </map>
+
+
+</hazelcast>

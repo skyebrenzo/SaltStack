@@ -1,0 +1,42 @@
+
+function createDataDogUser(username,password) {
+    db.createUser({ 
+        "user": username, 
+        "pwd": password, 
+        "roles" : 
+            [ 
+                {role: 'read', db: 'admin' }, 
+                {role: 'clusterMonitor', db: 'admin'}, 
+                {role: 'read', db: 'local' } 
+            ] })
+  }
+  
+  function createNewDataDogUser(username,password) {
+    var datadoguser = db.getUser("datadog");
+    if (!datadoguser) {
+        createDataDogUser(username,password);
+    } else {
+      print("Datadig user already exist. skipping..... ");
+    }
+  }
+  
+  function error(message) {
+    printjson({"response" : false, "msg" : message, "data" : null});
+  }
+  
+  function success(message) {
+    printjson({"response" : true, "msg" : message, "data" : null});
+  }
+  
+  function validate() {
+    var datadoguser = db.getUser("datadog");
+    if (datadoguser) {
+      success("Datadog readonly user created successfully.");
+    } else {
+      error("Failed to create Datadog readonly user.");
+    }
+  }
+  
+  createNewDataDogUser("{{ username }}","{{ password }}");
+  validate();
+  

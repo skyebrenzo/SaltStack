@@ -1,0 +1,35 @@
+# ===================================================================================
+# This is the ES Dashboard Docker Compose YAML file associated with the two docker images
+# - esd_nginx
+# - esd_java
+#
+# This is a jinja template to be populated by variables from vars.jinja.
+# These variables may have default values that can be overridden by passing the related pillars in the command line.
+# Read the comments on vars.jinja for a detailed description on each one of them.
+#
+#
+# Authors:
+#   Francisco Portillo < fportillo@daitangroup.com >
+#   CFabri
+# ===================================================================================
+
+{% from 'apps/esd/common/files/docker_variables.jinja' import docker_registry, docker_repo with context %}
+{% from 'apps/esd/common/files/env_variables.jinja'    import dashboard_app_version_full with context %}
+
+version: '3'
+
+services:
+  esd_nginx:
+    image: {{docker_registry}}/{{docker_repo}}/esd_nginx:{{dashboard_app_version_full}}
+    container_name: esd_nginx
+    build:
+      dockerfile: NginxDockerfile
+      context: .
+    command: /bin/bash
+  esd_java:
+    image: {{docker_registry}}/{{docker_repo}}/esd_java:{{dashboard_app_version_full}}
+    container_name: esd_java
+    build:
+      dockerfile: ServicesDockerfile
+      context: .
+    command: /bin/bash

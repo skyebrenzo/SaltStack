@@ -1,0 +1,16 @@
+{% set common = { "category":"mds", "priority":"2", "interval":60, "levels":{
+  "1": [
+    { "name": "agent_aggregate", "type": "agent_aggregate", "groups": [ "agent_aggregate" ],"handler_type": "handler-logger" }
+   ],
+   "2": [
+   ],
+   "3": [
+   ],
+   "4": [
+   ],
+   "5": [
+   ]
+}} -%}
+
+{% import 'monitor/server/sensu/templates/checks/all_checks.jinja' as all_checks -%}
+{{ all_checks.write(common) }}

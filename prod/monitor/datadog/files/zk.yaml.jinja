@@ -1,0 +1,5 @@
+{% from 'monitor/datadog/inc.sls' import  min_collection_interval-%}
+init_config:
+
+{% import "monitor/datadog/files/templates/base.jinja" as header -%}
+  {{ header.write(hostname,zk_port,service_name,min_collection_interval) }}

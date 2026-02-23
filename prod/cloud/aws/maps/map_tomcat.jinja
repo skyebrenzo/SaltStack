@@ -1,0 +1,22 @@
+#-------------------------------------------------------------------------------
+# Tomcat Server Group
+#-------------------------------------------------------------------------------
+
+{{ av1_profile_prefix }}_tomcat:
+  - {{ hostname_prefix }}-tomcat1:
+      grains:
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+        tomcat_single_mode: False
+
+{{ av2_profile_prefix }}_tomcat:
+  - {{ hostname_prefix }}-tomcat2:
+      grains:
+        zookeepers:
+          - {{ hostname_prefix }}-zk1
+          - {{ hostname_prefix }}-zk2
+          - {{ hostname_prefix }}-zk3
+        tomcat_single_mode: False
+

@@ -1,0 +1,67 @@
+{
+  "checks": {
+    "keymanager_elb_health": {
+      "command": "/etc/sensu/plugins/symphony/check-http.rb --hostname pubmy.mykeymanager.com --port 443 -s -k --request-uri /relay/HealthCheck",
+      "subscribers": [
+        "keymanager"
+      ],
+      "handlers": [ "handler-pagerduty" ],
+      "interval": 60,
+      "enable_deprecated_filtering": "true"
+    },
+    "keymanager1_health": {
+      "command": "/etc/sensu/plugins/symphony/check-http.rb --hostname pubmy-km1.mykeymanager.com --port 8443 -s -k --request-uri /relay/HealthCheck",
+      "subscribers": [
+        "keymanager"
+      ],
+      "handlers": [ "handler-pagerduty" ],
+      "interval": 60,
+      "enable_deprecated_filtering": "true"
+    },
+    "keymanager2_health": {
+      "command": "/etc/sensu/plugins/symphony/check-http.rb --hostname pubmy-km2.mykeymanager.com --port 8443 -s -k --request-uri /relay/HealthCheck",
+      "subscribers": [
+        "keymanager"
+      ],
+      "handlers": [ "handler-pagerduty" ],
+      "interval": 60,
+      "enable_deprecated_filtering": "true"
+    },
+    "keymanager3_health": {
+      "command": "/etc/sensu/plugins/symphony/check-http.rb --hostname pubmy-km3.mykeymanager.com --port 8443 -s -k --request-uri /relay/HealthCheck",
+      "subscribers": [
+        "keymanager"
+      ],
+      "handlers": [ "handler-pagerduty" ],
+      "interval": 60,
+      "enable_deprecated_filtering": "true"
+    },
+    "keymanager4_health": {
+      "command": "/etc/sensu/plugins/symphony/check-http.rb --hostname pubmy-km4.mykeymanager.com --port 8443 -s -k --request-uri /relay/HealthCheck",
+      "subscribers": [
+        "keymanager"
+      ],
+      "handlers": [ "handler-pagerduty" ],
+      "interval": 60,
+      "enable_deprecated_filtering": "true"
+    },
+    "keymanager5_health": {
+      "command": "/etc/sensu/plugins/symphony/check-http.rb --hostname pubmy-km5.mykeymanager.com --port 8443 -s -k --request-uri /relay/HealthCheck",
+      "subscribers": [
+        "keymanager"
+      ],
+      "handlers": [ "handler-pagerduty" ],
+      "interval": 60,
+      "enable_deprecated_filtering": "true"
+    },
+    "keymanager6_health": {
+      "command": "/etc/sensu/plugins/symphony/check-http.rb --hostname pubmy-km6.mykeymanager.com --port 8443 -s -k --request-uri /relay/HealthCheck",
+      "subscribers": [
+        "keymanager"
+      ],
+      "handlers": [ "handler-pagerduty" ],
+      "interval": 60,
+      "enable_deprecated_filtering": "true"
+    }
+  }
+}

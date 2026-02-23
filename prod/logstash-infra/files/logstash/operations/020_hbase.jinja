@@ -1,0 +1,23 @@
+filter {
+  if "hbase.log" == [source] {
+    grok {
+      patterns_dir => {{ patterns_dir }}
+      match => ["message" , "(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{DATA:thread}\]%{SPACE}%{JAVACLASS:class}\:%{GREEDYDATA:logmsg}", "message","(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{DATA:thread}\]%{SPACE}%{JAVACLASS:class}\:%{GREEDYDATA:logmsg}",
+          "message" , "(?m)(%{HBASE_RS_TIME:timestamp})%{SPACE}%{GREEDYDATA:logmsg}"]
+    }
+    date{
+      match => ["timestamp", "yyyy-MM-dd HH:mm:ss,SSS"]
+    }    
+  } 
+}
+output {
+  if "hbase.log" == [source] {
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "hbase-%{+YYYY.MM.dd}"
+    }   
+  }
+}

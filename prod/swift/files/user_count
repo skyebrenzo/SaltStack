@@ -1,0 +1,14 @@
+var total_desktop_users = db.getCollection("settings").find({ "DESKTOP.enableElectronSearch":{$exists: true}}).count();
+var total_desktop_users_updated = db.getCollection("settings").find({"DESKTOP.enableElectronSearch":true}).count();
+
+var total_users = db.getCollection('users').find({}).count();
+var total_users_w_entitlement_updated = db.getCollection('users').find({"entitlement.name": {$eq:"enableSwiftSearch"}}).count();
+
+printjson({
+    response: true,
+    msg: "Swift search enabled report",
+    data: {
+      users_that_switch_was_updated: total_desktop_users_updated + "/"  +total_desktop_users,
+      users_that_entitlement_was_updated: total_users_w_entitlement_updated + "/" + total_users
+    }
+});

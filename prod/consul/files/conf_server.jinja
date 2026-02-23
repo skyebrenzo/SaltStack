@@ -1,0 +1,21 @@
+{
+  "datacenter": "{{ datacenter }}",
+  "node_name": "{{ node_name }}",
+  "data_dir": "{{ data_dir }}",
+  "enable_syslog": true,
+  "log_level": "{{ log_level }}",
+  "encrypt": "{{ encrypt_key }}",
+  "client_addr": "{{ client_ip }}",
+  "server": true,
+  "bootstrap_expect": 3,
+
+  "ports": {
+    "https": 8080
+  },
+  "key_file": "{{ key_file }}",
+  "cert_file": "{{ cert_file }}",
+  "ca_file": "{{ ca_file }}",
+  "verify_incoming_rpc": true,
+  "verify_incoming_https": false,
+  "verify_outgoing": true
+}

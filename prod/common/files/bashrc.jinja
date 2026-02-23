@@ -1,0 +1,19 @@
+# .bashrc
+
+# Source global definitions
+if [ -f /etc/bashrc ]; then
+     . /etc/bashrc
+fi
+
+# Uncomment the following line if you don't like systemctl's auto-paging feature:
+# export SYSTEMD_PAGER=
+
+# User specific environment and startup programs
+#
+# make everything readable by devops group, but no one else
+umask 0007
+
+# User specific aliases and functions
+#
+#
+alias lt='ls -lsat'

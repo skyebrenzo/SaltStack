@@ -1,0 +1,22 @@
+[Unit]
+Description=Solr 4.10.2 - Symphony Build
+After=network.target zookeeper.service
+
+[Service]
+User=solr
+Group=solr
+SyslogIdentifier=solr
+WorkingDirectory=/opt/solr/
+EnvironmentFile=/data/solr/resources/environment.properties
+ExecStart=/usr/bin/java -server ${ON_OOM} ${JAVA_MIN_HEAP} ${JAVA_MAX_HEAP} \
+    -DnumShards=${NUM_SHARDS} \
+    -DzkHost=${ZK_QUORUM} \
+    -Dcom.sun.management.jmxremote \
+    -javaagent:${JOLOKIA_JAR}=port=${JOLOKIA_PORT},host=*,agentContext=/solr \
+    -Djavax.net.ssl.trustStore=/data/solr/certs/symphony_truststore \
+    -Djavax.net.ssl.trustStorePassword={{truststore_pw}} \
+    -Dpidfile=${SOLR_PID_FILE} \
+    -jar start.jar
+
+[Install]
+WantedBy=multi-user.target

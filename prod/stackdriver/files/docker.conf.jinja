@@ -1,0 +1,27 @@
+<source docker.**>
+  @type forward
+  format none
+</source>
+
+# Logs from docker are filtered and multi-line logs are concatenated based on timestamp.
+<filter docker.**>
+  @type concat
+  key log
+  stream_identity_key container_id
+  multiline_start_regexp /^\d{4}-\d{1,2}-\d{1,2}/
+</filter>
+
+<match docker.**>
+  @type record_reformer
+  renew_record false
+  enable_ruby true
+  # Remove the container ID from the log file's tag.
+  tag ${cname=container_name[1..-1].split("-")[1..-2].join("-")+"_"; if record["log"] =~ /SYMPHONY-WENGER-EXTERNAL-PERFORMANCE/ then cname+"wenger-external-performance-symphony.log" elsif record["log"] =~ /SYMPHONY-WENGER-EXTERNAL/ then cname+"wenger-external-symphony.log" elsif record["log"] =~ /SYMPHONY-WENGER-INTERNAL-PERFORMANCE/ then cname+"wenger-internal-performance-symphony.log" elsif record["log"] =~ /SYMPHONY-WENGER-INTERNAL/ then cname+"wenger-internal-symphony.log" elsif record["log"] =~ /SYMPHONY-XPOD-AUDIT/ then cname+"xpod-audit-symphony.log" elsif record["log"] =~ /SYMPHONY-XPOD/ then cname+"xpod-symphony.log" elsif record["log"] =~ /SYMPHONY-CECL/ then cname+"symphony-cecl-server.log" elsif record["log"] =~ /SYMPHONY-ONPREM/ then cname+"symphony-onprem.log" elsif record["log"] =~ /SYMPHONY-CLIENT-EVENTS/ then cname+"symphony-client-events.log" elsif record["log"] =~ /SYMPHONY-CLIENT-LOGS/ then cname+"symphony-client-logs.log" elsif record["log"] =~ /SYMPHONY-OPS/ then cname+"ops-symphony.log" elsif record["log"] =~ /SYMPHONY-AUDIT/ then cname+"audit-symphony.log" elsif record["log"] =~ /SYMPHONY-ERROR/ then cname+"error-livecurrent.log" elsif record["log"] =~ /SYMPHONY/ then cname+"livecurrent.log" else cname+"stdout" end}
+  <record>
+    serviceContext '{ "service" : "{{ pod_name }}", "version" : "${container_name[1..-1]}" }'
+    severity ${if record["log"] =~ /ERROR/ then "ERROR" elsif record["log"] =~ /WARN/ then "WARNING" elsif record["log"] =~ /DEBUG/ then "DEBUG" else "INFO" end}
+    message ${log}
+    # Keep track of container name
+    ecs_container_name ${container_name[1..-1]}
+  </record>
+</match>

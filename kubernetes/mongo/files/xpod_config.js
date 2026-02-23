@@ -1,0 +1,1 @@
+db.companyconfiguration.update({"configurationType":"podInfo"}, { $set: { "config.externalPodId": NumberInt(<REPLACE_ME_POD_ID_EXTERNAL>), "config.publicPod": <REPLACE_ME_PUBLIC_POD> } })

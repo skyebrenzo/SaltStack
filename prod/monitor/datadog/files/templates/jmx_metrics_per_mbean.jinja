@@ -1,0 +1,21 @@
+{% macro write(mbeans,service,domain,attrs) %}
+    {% for mbean in mbeans -%}
+    {% set names = mbean.split('.') -%}
+        - include:
+            domain: {{ domain }}
+            bean:
+                - {{ mbean }}
+            attribute:
+               {%  for row in attrs %}
+               {{ row.name }}:
+                {% if row.type is defined -%}
+                  metric_type: {{ row.type }}
+                {% endif -%}
+                {% if names|length > 0 -%}
+                  alias: "jmx.{{ service }}_{{ row.label }}_{{ names | last }}"
+                {% else  %}
+                  alias: "jmx.{{ service }}_{{ row.label }}"
+                {% endif -%}
+                {% endfor %}
+    {% endfor %}
+{% endmacro %}

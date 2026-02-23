@@ -1,0 +1,1974 @@
+init_config:
+instances:
+    - name: pod-gs-na-prod-chat-glb-4
+      url: https://gs.symphony.com
+      podname: gs-na-prod-chat-glb-4
+      cloudaccount: symphony-aws-gs
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:gs-na-prod-chat-glb-4'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-gs'
+        - 'podID:1008'
+        - 'customerName:gs'
+        - 'podTopology:ca_7x5'
+    - name: pod-icap-na-prod-chat-glb-1
+      url: https://icap.symphony.com
+      podname: icap-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:icap-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1027'
+        - 'customerName:icap'
+        - 'podTopology:ca_1x3'
+    - name: pod-trow-na-prod-chat-glb-1
+      url: https://troweprice.symphony.com
+      podname: trow-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:trow-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1033'
+        - 'customerName:trow'
+        - 'podTopology:ca_1x3'
+    - name: pod-mrkt-na-prod-chat-glb-1
+      url: https://markit.symphony.com
+      podname: mrkt-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:mrkt-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1030'
+        - 'customerName:mrkt'
+        - 'podTopology:ca_1x3'
+    - name: pod-wonc-na-prod-chat-glb-1
+      url: https://williamoneil.symphony.com
+      podname: wonc-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:wonc-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1113'
+        - 'customerName:wonc'
+        - 'podTopology:ca_1x3'
+    - name: pod-tweb-na-prod-chat-glb-1
+      url: https://tradeweb.symphony.com
+      podname: tweb-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:tweb-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1022'
+        - 'customerName:tweb'
+        - 'podTopology:ca_1x1'
+    - name: pod-ab-na-prod-chat-glb-1
+      url: https://abglobal.symphony.com
+      podname: ab-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:ab-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1028'
+        - 'customerName:ab'
+        - 'podTopology:ca_1x3'
+    - name: pod-fset-na-prod-chat-glb-1
+      url: https://factset.symphony.com
+      podname: fset-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:fset-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1034'
+        - 'customerName:fset'
+        - 'podTopology:ca_1x3'
+    - name: pod-ubs-na-prod-chat-glb-1
+      url: https://ubs.symphony.com
+      podname: "ubs-na-prod-chat-glb-1-alb"
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:ubs-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1048'
+        - 'customerName:ubs'
+        - 'podTopology:ca_1x3'
+    - name: pod-gic-na-prod-chat-glb-1
+      url: https://gic.symphony.com
+      podname: gic-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-1'
+        - 'pod_name:gic-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1038'
+        - 'customerName:gic'
+        - 'podTopology:ca_1x1'
+    - name: pod-anz-na-prod-chat-glb-1
+      url: https://anz.symphony.com
+      podname: anz-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-1'
+        - 'pod_name:anz-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1044'
+        - 'customerName:anz'
+        - 'podTopology:ca_1x1'
+    - name: pod-ntxs-na-prod-chat-glb-1
+      url: https://natixis.symphony.com
+      podname: ntxs-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:ntxs-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1043'
+        - 'customerName:ntxs'
+        - 'podTopology:ca_1x3'
+    - name: pod-bnip-na-prod-chat-glb-1
+      url: https://bnpip.symphony.com
+      podname: bnip-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:bnip-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1065'
+        - 'customerName:bnip'
+        - 'podTopology:ca_1x1'
+    - name: pod-fis-na-prod-chat-glb-1
+      url: https://marketmap.symphony.com
+      podname: fis-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-central-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-central-1'
+        - 'pod_name:fis-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1071'
+        - 'customerName:fis'
+        - 'podTopology:ca_1x1'
+    - name: pod-symf-na-prod-chat-glb-1
+      url: https://foundation.symphony.com
+      podname: symf-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:symf-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1076'
+        - 'customerName:symf'
+        - 'podTopology:ca_1x3'
+    - name: pod-trad-na-prod-chat-glb-1
+      url: https://emeatradition.symphony.com
+      podname: trad-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:trad-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1078'
+        - 'customerName:trad'
+        - 'podTopology:ca_1x3'
+    - name: pod-dans-na-prod-chat-glb-1
+      url: https://danskebank.symphony.com
+      podname: dans-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:dans-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1083'
+        - 'customerName:dans'
+        - 'podTopology:ca_1x1'
+    - name: pod-capg-na-prod-chat-glb-1
+      url: https://capgroup.symphony.com
+      podname: capg-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:capg-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1086'
+        - 'customerName:capg'
+        - 'podTopology:ca_1x3'
+    - name: pod-brhw-na-prod-chat-glb-1
+      url: https://coremont.symphony.com
+      podname: brhw-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:brhw-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1087'
+        - 'customerName:brhw'
+        - 'podTopology:ca_1x1'
+    - name: pod-putn-na-prod-chat-glb-1
+      url: https://putnam.symphony.com
+      podname: putn-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:putn-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1089'
+        - 'customerName:putn'
+        - 'podTopology:ca_1x3'
+    - name: pod-clsa-na-prod-chat-glb-2
+      url: https://clsa.symphony.com
+      podname: clsa-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-1'
+        - 'pod_name:clsa-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1036'
+        - 'customerName:clsa'
+        - 'podTopology:ca_1x3'
+    - name: pod-ocbc-na-prod-chat-glb-1
+      url: https://ocbc.symphony.com
+      podname: ocbc-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-1'
+        - 'pod_name:ocbc-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1106'
+        - 'customerName:ocbc'
+        - 'podTopology:ca_1x3'
+    - name: pod-sym-preview-prod-chat-glb-1
+      url: https://preview.symphony.com
+      podname: sym-preview-prod-chat-glb-1
+      cloudaccount: symphony-aws-prod
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:sym-preview-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-prod'
+        - 'podID:1024'
+        - 'customerName:sym'
+        - 'podTopology:ca_1x3'
+    - name: pod-cs-na-prod-chat-glb-1
+      url: https://creditsuisse.symphony.com
+      podname: "creditsuisse"
+      cloudaccount: symphony-aws-creditsuisse
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:cs-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-creditsuisse'
+        - 'podID:1006'
+        - 'customerName:cs'
+        - 'podTopology:ca_1x3'
+    - name: pod-jef-na-prod-chat-glb-1
+      url: https://jefferies.symphony.com
+      podname: "jefferies"
+      cloudaccount: symphony-aws-jefferies
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:jef-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-jefferies'
+        - 'podID:1010'
+        - 'customerName:jef'
+        - 'podTopology:ca_1x3'
+    - name: pod-bk-na-prod-chat-glb-1
+      url: https://bnymellon.symphony.com
+      podname: "bk-na-prod-chat-glb-1-alb"
+      cloudaccount: symphony-aws-bnymellon
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:bk-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-bnymellon'
+        - 'podID:1003'
+        - 'customerName:bk'
+        - 'podTopology:ca_1x3'
+    - name: pod-sym-infra-prod-chat-glb-1
+      url: https://aws-prod-salt1.symphony.com
+      podname: sym-infra-prod-chat-glb-1
+      cloudaccount: symphony-aws-infra
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:sym-infra-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-infra'
+        - 'podID:2'
+        - 'customerName:sym'
+        - 'podTopology:ca_1x1'
+    - name: pod-gle-na-prod-chat-glb-1
+      url: https://socgen.symphony.com
+      podname: "socgen"
+      cloudaccount: symphony-aws-socgen
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:gle-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-socgen'
+        - 'podID:1016'
+        - 'customerName:gle'
+        - 'podTopology:ca_1x3'
+    - name: pod-drw-na-prod-chat-glb-1
+      url: https://drw.symphony.com
+      podname: drw-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-drw
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:drw-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-drw'
+        - 'podID:1020'
+        - 'customerName:drw'
+        - 'podTopology:ca_1x3'
+    - name: pod-cdel-na-prod-chat-glb-1
+      url: https://citadel.symphony.com
+      podname: "citadel"
+      cloudaccount: symphony-aws-citadel
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:cdel-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-citadel'
+        - 'podID:1004'
+        - 'customerName:cdel'
+        - 'podTopology:ca_1x3'
+    - name: pod-bac-na-prod-chat-glb-1
+      url: https://baml.symphony.com
+      podname: "baml"
+      cloudaccount: symphony-aws-baml
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:bac-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-baml'
+        - 'podID:1001'
+        - 'customerName:bac'
+        - 'podTopology:ca_1x3'
+    - name: pod-blk-na-prod-chat-glb-2
+      url: https://blackrock.symphony.com
+      podname: blk-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer2
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:blk-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer2'
+        - 'podID:1002'
+        - 'customerName:blk'
+        - 'podTopology:ca_7x5'
+    - name: pod-citi-na-prod-chat-glb-3
+      url: https://citi.symphony.com
+      podname: citi-na-prod-chat-glb-3
+      cloudaccount: symphony-aws-customer2
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:citi-na-prod-chat-glb-3'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer2'
+        - 'podID:1005'
+        - 'customerName:citi'
+        - 'podTopology:ca_6x5'
+    - name: pod-tcom-na-prod-chat-glb-1
+      url: https://techcombank.symphony.com
+      podname: tcom-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-1'
+        - 'pod_name:tcom-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1040'
+        - 'customerName:tcom'
+        - 'podTopology:ca_1x1'
+    - name: pod-brhw-na-prod-chat-glb-2
+      url: https://brevanhoward.symphony.com
+      podname: brhw-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:brhw-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1483'
+        - 'customerName:brhw'
+        - 'podTopology:ca_1x1'
+    - name: pod-caci-na-prod-chat-glb-1
+      url: https://ca-cib.symphony.com
+      podname: caci-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:caci-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1118'
+        - 'customerName:caci'
+        - 'podTopology:ca_1x3'
+    - name: pod-amun-na-prod-chat-glb-1
+      url: https://amundi.symphony.com
+      podname: amun-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:amun-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1121'
+        - 'customerName:amun'
+        - 'podTopology:ca_1x3'
+    - name: pod-fort-na-prod-chat-glb-1
+      url: https://fortress.symphony.com
+      podname: fort-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:fort-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1131'
+        - 'customerName:fort'
+        - 'podTopology:ca_1x3'
+    - name: pod-inst-na-prod-chat-glb-1
+      url: https://instinet.symphony.com
+      podname: inst-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:inst-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1148'
+        - 'customerName:inst'
+        - 'podTopology:allinone'
+    - name: pod-bmof-na-prod-chat-glb-1
+      url: https://bmo.symphony.com
+      podname: bmof-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:bmof-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1157'
+        - 'customerName:bmof'
+        - 'podTopology:aha-sm'
+    - name: pod-jpm-na-prod-chat-glb-2
+      url: https://jpm.symphony.com
+      podname: jpm-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer2
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:jpm-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer2'
+        - 'podID:1011'
+        - 'customerName:jpm'
+        - 'podTopology:ca_8x9'
+    - name: pod-dbsb-na-prod-chat-glb-1
+      url: https://dbsbank.symphony.com
+      podname: dbsb-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-1'
+        - 'pod_name:dbsb-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1170'
+        - 'customerName:dbsb'
+        - 'podTopology:ca_1x3'
+    - name: pod-hsbc-na-prod-chat-glb-2
+      url: https://hsbc.symphony.com
+      podname: hsbc-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer2
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:hsbc-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer2'
+        - 'podID:1009'
+        - 'customerName:hsbc'
+        - 'podTopology:ca_8x5'
+    - name: pod-nmr-na-prod-chat-glb-2
+      url: https://nomura.symphony.com
+      podname: nmr-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer2
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:nmr-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer2'
+        - 'podID:1014'
+        - 'customerName:nmr'
+        - 'podTopology:ca_8x5'
+    - name: pod-perp-na-prod-chat-glb-1
+      url: https://perpetual.symphony.com
+      podname: perp-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-2
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-2'
+        - 'pod_name:perp-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1195'
+        - 'customerName:perp'
+        - 'podTopology:ca_1x1'
+    - name: pod-bnpc-na-prod-chat-glb-2
+      url: https://bnppcib.symphony.com
+      podname: bnpc-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:bnpc-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1120'
+        - 'customerName:bnpc'
+        - 'podTopology:ca_8x5'
+    - name: pod-stan-na-prod-chat-glb-3
+      url: https://scb.symphony.com
+      podname: stan-na-prod-chat-glb-3
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:stan-na-prod-chat-glb-3'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1149'
+        - 'customerName:stan'
+        - 'podTopology:ca_1x3'
+    - name: pod-barc-na-prod-chat-glb-2
+      url: https://barclays.symphony.com
+      podname: barc-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:barc-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1188'
+        - 'customerName:barc'
+        - 'podTopology:ca_8x5'
+    - name: pod-wfc-na-prod-chat-glb-4
+      url: https://wellsfargo.symphony.com
+      podname: wfc-na-prod-chat-glb-4
+      cloudaccount: symphony-aws-customer2
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:wfc-na-prod-chat-glb-4'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer2'
+        - 'podID:1015'
+        - 'customerName:wfc'
+        - 'podTopology:ca_8x5'
+    - name: pod-db-na-prod-chat-glb-3
+      url: https://db.symphony.com
+      podname: db-na-prod-chat-glb-3
+      cloudaccount: symphony-aws-customer2
+      region: eu-central-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-central-1'
+        - 'pod_name:db-na-prod-chat-glb-3'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer2'
+        - 'podID:1063'
+        - 'customerName:db'
+        - 'podTopology:ca_8x5'
+    - name: pod-rbc-na-prod-chat-glb-2
+      url: https://rbc.symphony.com
+      podname: rbc-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:rbc-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1021'
+        - 'customerName:rbc'
+        - 'podTopology:ca_8x5'
+    - name: pod-jpm-cep-prod-chat-glb-1
+      url: https://jpm-cep.symphony.com
+      podname: jpm-cep-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer2
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:jpm-cep-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer2'
+        - 'podID:1343'
+        - 'customerName:jpm'
+        - 'podTopology:ca_1x1'
+    - name: pod-laza-na-prod-chat-glb-1
+      url: https://lazard.symphony.com
+      podname: laza-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer2
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:laza-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer2'
+        - 'podID:1408'
+        - 'customerName:laza'
+        - 'podTopology:ca_1x3'
+    - name: pod-aqr-na-prod-chat-glb-1
+      url: https://aqr.symphony.com
+      podname: aqr-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:aqr-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1431'
+        - 'customerName:aqr'
+        - 'podTopology:ca_1x1'
+    - name: pod-ms-na-prod-chat-glb-3
+      url: https://morganstanley.symphony.com
+      podname: ms-na-prod-chat-glb-3
+      cloudaccount: symphony-aws-customer2
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:ms-na-prod-chat-glb-3'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer2'
+        - 'podID:1013'
+        - 'customerName:ms'
+        - 'podTopology:ca_8x5'
+    - name: pod-ini-na-prod-chat-glb-1
+      url: https://insightinvestment.symphony.com
+      podname: ini-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-central-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-central-1'
+        - 'pod_name:ini-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1441'
+        - 'customerName:ini'
+        - 'podTopology:ca_1x1'
+    - name: pod-mofi-na-prod-chat-glb-1
+      url: https://morgans.symphony.com
+      podname: mofi-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-2
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-2'
+        - 'pod_name:mofi-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1446'
+        - 'customerName:mofi'
+        - 'podTopology:ca_1x1'
+    - name: pod-seb-na-prod-chat-glb-1
+      url: https://seb.symphony.com
+      podname: seb-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-central-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-central-1'
+        - 'pod_name:seb-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1447'
+        - 'customerName:seb'
+        - 'podTopology:ca_1x1'
+    - name: pod-miax-na-prod-chat-glb-1
+      url: https://miax.symphony.com
+      podname: miax-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:miax-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1448'
+        - 'customerName:miax'
+        - 'podTopology:ca_1x1'
+    - name: pod-alpc-na-prod-cep-glb-1
+      url: https://alpaca-cep.symphony.com
+      podname: alpc-na-prod-cep-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-northeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-northeast-1'
+        - 'pod_name:alpc-na-prod-cep-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1449'
+        - 'customerName:alpc'
+        - 'podTopology:ca_1x1'
+    - name: pod-bfam-na-prod-chat-glb-2
+      url: https://bfam.symphony.com
+      podname: bfam-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-1'
+        - 'pod_name:bfam-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1393'
+        - 'customerName:bfam'
+        - 'podTopology:ca_1x3'
+    - name: pod-sale-na-prod-chat-glb-1
+      url: https://salesdemo.symphony.com
+      podname: sale-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:sale-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1455'
+        - 'customerName:sale'
+        - 'podTopology:ca_1x1'
+    - name: pod-sig-na-prod-chat-glb-4
+      url: https://sig.symphony.com
+      podname: sig-na-prod-chat-glb-4
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:sig-na-prod-chat-glb-4'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1035'
+        - 'customerName:sig'
+        - 'podTopology:ca_1x3'
+    - name: pod-mufg-na-prod-chat-glb-1
+      url: https://mufgsec.symphony.com
+      podname: mufg-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:mufg-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1457'
+        - 'customerName:mufg'
+        - 'podTopology:ca_1x1'
+    - name: pod-poin-na-prod-chat-glb-6
+      url: https://point72.symphony.com
+      podname: poin-na-prod-chat-glb-6
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:poin-na-prod-chat-glb-6'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1094'
+        - 'customerName:poin'
+        - 'podTopology:ca_1x3'
+    - name: pod-isid-na-prod-chat-glb-2
+      url: https://isid.symphony.com
+      podname: isid-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: ap-northeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-northeast-1'
+        - 'pod_name:isid-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:2007'
+        - 'customerName:isid'
+        - 'podTopology:ca_1x1'
+    - name: pod-mufg-na-prod-chat-glb-2
+      url: https://mufgbk-jp.symphony.com
+      podname: mufg-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: ap-northeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-northeast-1'
+        - 'pod_name:mufg-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1464'
+        - 'customerName:mufg'
+        - 'podTopology:ca_1x1'
+    - name: pod-isp-na-prod-chat-glb-1
+      url: https://isp.symphony.com
+      podname: isp-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-central-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-central-1'
+        - 'pod_name:isp-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1475'
+        - 'customerName:isp'
+        - 'podTopology:ca_1x1'
+    - name: pod-citi-na-prod-cep-glb-2
+      url: https://citi-cep2.symphony.com
+      podname: citi-na-prod-cep-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:citi-na-prod-cep-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1476'
+        - 'customerName:citi'
+        - 'podTopology:ca_1x1'
+    - name: pod-smbk-na-prod-chat-glb-1
+      url: https://smbc.symphony.com
+      podname: "bk-na-prod-chat-glb-1-alb"
+      cloudaccount: symphony-aws-customer1
+      region: ap-northeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-northeast-1'
+        - 'pod_name:smbk-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1479'
+        - 'customerName:smbk'
+        - 'podTopology:ca_1x1'
+    - name: pod-mac-na-prod-chat-glb-1
+      url: https://macquarie.symphony.com
+      podname: mac-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-2
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-2'
+        - 'pod_name:mac-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1481'
+        - 'customerName:mac'
+        - 'podTopology:ca_1x1'
+    - name: pod-stt-na-prod-chat-glb-2
+      url: https://ssgs.symphony.com
+      podname: stt-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:stt-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1484'
+        - 'customerName:stt'
+        - 'podTopology:ca_1x1'
+    - name: pod-alpc-na-prod-chat-glb-2
+      url: https://alpaca.symphony.com
+      podname: alpc-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: ap-northeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-northeast-1'
+        - 'pod_name:alpc-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1344'
+        - 'customerName:alpc'
+        - 'podTopology:ca_1x1'
+    - name: pod-sym-infra5-prod-mt-glb-1
+      url: https://infra5.symphony.com
+      podname: sym-infra5-prod-mt-glb-1
+      cloudaccount: symphony-aws-prod
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:sym-infra5-prod-mt-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-prod'
+        - 'podID:1494'
+        - 'customerName:sym'
+        - 'podTopology:ca_1x1'
+    - name: pod-spx-na-prod-chat-glb-1
+      url: https://spx.symphony.com
+      podname: spx-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:spx-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1496'
+        - 'customerName:spx'
+        - 'podTopology:ca_1x1'
+    - name: pod-kaf-na-prod-chat-glb-1
+      url: https://kaf.symphony.com
+      podname: kaf-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-1'
+        - 'pod_name:kaf-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1498'
+        - 'customerName:kaf'
+        - 'podTopology:ca_1x1'
+    - name: pod-exo-na-prod-chat-glb-1
+      url: https://exoduspoint.symphony.com
+      podname: exo-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:exo-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1500'
+        - 'customerName:exo'
+        - 'podTopology:ca_1x1'
+    - name: pod-ncal-na-prod-chat-glb-1
+      url: https://nittan.symphony.com
+      podname: ncal-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-1'
+        - 'pod_name:ncal-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1503'
+        - 'customerName:ncal'
+        - 'podTopology:ca_1x1'
+    - name: pod-bfac-na-prod-chat-glb-1
+      url: https://bfam-pwc.symphony.com
+      podname: bfac-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-1'
+        - 'pod_name:bfac-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1510'
+        - 'customerName:bfac'
+        - 'podTopology:ca_1x1'
+    - name: pod-aptp-na-prod-chat-glb-1
+      url: https://aptp.symphony.com
+      podname: aptp-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-central-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-central-1'
+        - 'pod_name:aptp-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1512'
+        - 'customerName:aptp'
+        - 'podTopology:ca_1x1'
+    - name: pod-db-na-prod-cep-glb-2
+      url: https://db-cep.symphony.com
+      podname: db-na-prod-cep-glb-2
+      cloudaccount: symphony-aws-customer2
+      region: eu-central-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-central-1'
+        - 'pod_name:db-na-prod-cep-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer2'
+        - 'podID:1433'
+        - 'customerName:db'
+        - 'podTopology:ca_1x3'
+    - name: pod-cbkg-na-prod-chat-glb-4
+      url: https://commerzbank.symphony.com
+      podname: cbkg-na-prod-chat-glb-4
+      cloudaccount: symphony-aws-customer1
+      region: eu-central-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-central-1'
+        - 'pod_name:cbkg-na-prod-chat-glb-4'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1140'
+        - 'customerName:cbkg'
+        - 'podTopology:ca_1x3'
+    - name: pod-fsmy-na-prod-chat-glb-1
+      url: https://fsplatformsaccenture.symphony.com
+      podname: fsmy-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-central-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-central-1'
+        - 'pod_name:fsmy-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1518'
+        - 'customerName:fsmy'
+        - 'podTopology:ca_1x1'
+    - name: pod-merc-na-prod-chat-glb-1
+      url: https://mercuria.symphony.com
+      podname: merc-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:merc-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1519'
+        - 'customerName:merc'
+        - 'podTopology:ca_1x1'
+    - name: pod-riv-na-prod-chat-glb-1
+      url: https://riverandmercantile.symphony.com
+      podname: riv-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:riv-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1526'
+        - 'customerName:riv'
+        - 'podTopology:ca_1x1'
+    - name: pod-rbs-na-prod-chat-glb-2
+      url: https://natwestmarkets.symphony.com
+      podname: rbs-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:rbs-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1205'
+        - 'customerName:rbs'
+        - 'podTopology:ca_1x3'
+    - name: pod-mast-na-prod-chat-glb-1
+      url: https://mastertrust.symphony.com
+      podname: mast-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-northeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-northeast-1'
+        - 'pod_name:mast-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1532'
+        - 'customerName:mast'
+        - 'podTopology:ca_1x1'
+    - name: pod-jnst-na-prod-chat-glb-2
+      url: https://janestreet.symphony.com
+      podname: jnst-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:jnst-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1194'
+        - 'customerName:jnst'
+        - 'podTopology:ca_1x3'
+    - name: pod-nam-na-prod-chat-glb-2
+      url: https://nomura-am.symphony.com
+      podname: nam-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: ap-northeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-northeast-1'
+        - 'pod_name:nam-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1353'
+        - 'customerName:nam'
+        - 'podTopology:ca_1x1'
+    - name: pod-sym-cp2-prod-chat-glb-2
+      url: https://cp2.symphony.com
+      podname: sym-cp2-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: eu-central-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-central-1'
+        - 'pod_name:sym-cp2-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1490'
+        - 'customerName:sym'
+        - 'podTopology:ca_1x3'
+    - name: pod-barr-na-prod-chat-glb-1
+      url: https://barrenjoey.symphony.com
+      podname: barr-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-2
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-2'
+        - 'pod_name:barr-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1534'
+        - 'customerName:barr'
+        - 'podTopology:ca_1x1'
+    - name: pod-sym-fed-prod-chat-glb-2
+      url: https://federation.symphony.com
+      podname: sym-fed-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:sym-fed-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1502'
+        - 'customerName:sym'
+        - 'podTopology:ca_1x3'
+    - name: pod-ubs-na-prod-cep-glb-1
+      url: https://ubs-cep.symphony.com
+      podname: ubs-na-prod-cep-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:ubs-na-prod-cep-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1542'
+        - 'customerName:ubs'
+        - 'podTopology:ca_1x3'
+    - name: pod-smbc-na-prod-chat-glb-3
+      url: https://smbcnikko.symphony.com
+      podname: smbc-na-prod-chat-glb-3
+      cloudaccount: symphony-aws-customer1
+      region: ap-northeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-northeast-1'
+        - 'pod_name:smbc-na-prod-chat-glb-3'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1176'
+        - 'customerName:smbc'
+        - 'podTopology:ca_1x3'
+    - name: pod-lth-na-prod-chat-glb-1
+      url: https://lighthouse-canton.symphony.com
+      podname: lth-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-1'
+        - 'pod_name:lth-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1550'
+        - 'customerName:lth'
+        - 'podTopology:ca_1x1'
+    - name: pod-msjp-na-prod-chat-glb-1
+      url: https://mizuhosecurities-jp.symphony.com
+      podname: msjp-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-northeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-northeast-1'
+        - 'pod_name:msjp-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:2005'
+        - 'customerName:msjp'
+        - 'podTopology:ca_1x3'
+    - name: pod-mizu-na-prod-chat-glb-2
+      url: https://mizuho-banking.symphony.com
+      podname: mizu-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: ap-northeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-northeast-1'
+        - 'pod_name:mizu-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1256'
+        - 'customerName:mizu'
+        - 'podTopology:ca_1x3'
+    - name: pod-sxjp-na-prod-chat-glb-1
+      url: https://simplexinc.symphony.com
+      podname: sxjp-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-northeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-northeast-1'
+        - 'pod_name:sxjp-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1552'
+        - 'customerName:sxjp'
+        - 'podTopology:ca_1x1'
+    - name: pod-msu-na-prod-chat-glb-5
+      url: https://msusa.symphony.com
+      podname: msu-na-prod-chat-glb-5
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:msu-na-prod-chat-glb-5'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1122'
+        - 'customerName:msu'
+        - 'podTopology:ca_1x3'
+    - name: pod-bpwm-na-prod-chat-glb-1
+      url: https://bnppwm.symphony.com
+      podname: bpwm-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-1'
+        - 'pod_name:bpwm-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1555'
+        - 'customerName:bpwm'
+        - 'podTopology:ca_1x1'
+    - name: pod-evan-na-prod-chat-glb-1
+      url: https://evansandpartners.symphony.com
+      podname: evan-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-2
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-2'
+        - 'pod_name:evan-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1556'
+        - 'customerName:evan'
+        - 'podTopology:ca_1x1'
+    - name: pod-crai-na-prod-chat-glb-2
+      url: https://craigsip.symphony.com
+      podname: crai-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-2
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-2'
+        - 'pod_name:crai-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1557'
+        - 'customerName:crai'
+        - 'podTopology:ca_1x1'
+    - name: pod-flow-na-prod-chat-glb-3
+      url: https://ft.symphony.com
+      podname: flow-na-prod-chat-glb-3
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:flow-na-prod-chat-glb-3'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1558'
+        - 'customerName:flow'
+        - 'podTopology:ca_1x1'
+    - name: pod-bnpc-na-prod-cep-glb-3
+      url: https://bnppcib-cep.symphony.com
+      podname: bnpc-na-prod-cep-glb-3
+      cloudaccount: symphony-aws-customer1
+      region: eu-west-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:eu-west-1'
+        - 'pod_name:bnpc-na-prod-cep-glb-3'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1507'
+        - 'customerName:bnpc'
+        - 'podTopology:ca_1x3'
+    - name: pod-lcap-na-prod-chat-glb-1
+      url: https://laminarcapital.symphony.com
+      podname: lcap-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-2
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-2'
+        - 'pod_name:lcap-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1565'
+        - 'customerName:lcap'
+        - 'podTopology:ca_1x1'
+    - name: pod-lcap-na-prod-cep-glb-1
+      url: https://laminarcapital-cep.symphony.com
+      podname: lcap-na-prod-cep-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-2
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-2'
+        - 'pod_name:lcap-na-prod-cep-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1566'
+        - 'customerName:lcap'
+        - 'podTopology:ca_1x1'
+    - name: pod-jscc-na-prod-chat-glb-1
+      url: https://jscc.symphony.com
+      podname: jscc-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-northeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-northeast-1'
+        - 'pod_name:jscc-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1567'
+        - 'customerName:jscc'
+        - 'podTopology:ca_1x1'
+    - name: pod-eems-na-prod-chat-glb-1
+      url: https://eems.symphony.com
+      podname: eems-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-southeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-southeast-1'
+        - 'pod_name:eems-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1568'
+        - 'customerName:eems'
+        - 'podTopology:ca_1x1'
+    - name: pod-sym-plm1-prod-chat-glb-1
+      url: https://plm1.symphony.com
+      podname: sym-plm1-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:sym-plm1-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1564'
+        - 'customerName:sym'
+        - 'podTopology:ca_8x5'
+    - name: pod-gs-na-prod-cep-glb-3
+      url: https://marcus.symphony.com
+      podname: gs-na-prod-cep-glb-3
+      cloudaccount: symphony-aws-customer2
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:gs-na-prod-cep-glb-3'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer2'
+        - 'podID:1392'
+        - 'customerName:gs'
+        - 'podTopology:ca_1x3'
+    - name: pod-ntrs-na-prod-chat-glb-2
+      url: https://northerntrust.symphony.com
+      podname: ntrs-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:ntrs-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1571'
+        - 'customerName:ntrs'
+        - 'podTopology:ca_1x1'
+    - name: pod-nsay-na-prod-chat-glb-2
+      url: https://nissay-am.symphony.com
+      podname: nsay-na-prod-chat-glb-2
+      cloudaccount: symphony-aws-customer1
+      region: ap-northeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-northeast-1'
+        - 'pod_name:nsay-na-prod-chat-glb-2'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1572'
+        - 'customerName:nsay'
+        - 'podTopology:ca_1x1'
+    - name: pod-rgll-na-prod-chat-glb-1
+      url: https://ropesgray.symphony.com
+      podname: rgll-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer2
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:rgll-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer2'
+        - 'podID:1578'
+        - 'customerName:rgll'
+        - 'podTopology:ca_1x1'
+    - name: pod-amo-na-prod-chat-glb-1
+      url: https://amone.symphony.com
+      podname: amo-na-prod-chat-glb-1
+      cloudaccount: symphony-aws-customer1
+      region: ap-northeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-northeast-1'
+        - 'pod_name:amo-na-prod-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer1'
+        - 'podID:1581'
+        - 'customerName:amo'
+        - 'podTopology:ca_1x1'
+    - name: pod-cbj-na-prod-chat-glb-3
+      url: https://cbj.symphony.com
+      podname: cbj-na-prod-chat-glb-3
+      cloudaccount: symphony-aws-customer2
+      region: ap-northeast-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:ap-northeast-1'
+        - 'pod_name:cbj-na-prod-chat-glb-3'
+        - 'topology:legacy'
+        - 'cloud_provider:aws'
+        - 'cloudaccount:symphony-aws-customer2'
+        - 'podID:1583'
+        - 'customerName:cbj'
+        - 'podTopology:ca_1x1'
+    
+    - name: pod-sym-corp-stage-chat-glb-1
+      url: https://corporate.symphony.com
+      podname: sym-corp-stage-chat-glb-1
+      region: us-east-1
+      min_collection_interval: 300
+      check_certificate_expiration: true
+      tags:
+        - 'env:prod'
+        - 'pod_region:us-east-1'
+        - 'pod_name:sym-corp-stage-chat-glb-1'
+        - 'topology:legacy'
+        - 'cloud_provider:gcp'
+        - 'podID:1045'
+        - 'customerName:corporate'
+        - 'podTopology:ca_1x3'
+        - 'cloudaccount:symphony-gce-stage'

@@ -1,0 +1,17 @@
+{%- for dir in log_dirs %}
+{{ dir }}/*.log
+{%- endfor %}
+{
+    create 0644 nginx nginx
+    daily
+    rotate 10
+    maxsize 1G
+    missingok
+    dateext
+    dateformat -%Y%m%d-%s
+    compress
+    sharedscripts
+    postrotate
+        /bin/kill -USR1 `cat /run/nginx.pid 2>/dev/null` 2>/dev/null || true
+    endscript
+}

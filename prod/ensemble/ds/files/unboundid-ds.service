@@ -1,0 +1,16 @@
+[Unit]
+Description=UnboundID DS - Symphony Build
+After=network.target
+
+[Service]
+User=unboundid
+Group=unboundid
+SyslogIdentifier=unboundid-ds
+ExecStart=/opt/unboundid-ds/bin/start-ds
+ExecStop=/opt/unboundid-ds/bin/stop-ds
+Type=forking
+TimeoutSec=10min
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

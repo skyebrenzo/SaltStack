@@ -1,0 +1,7 @@
+{{ $pod_env := env "POD_ENV" -}}
+{{ $pod_name := env "POD_NAME" -}}
+{{ $tomcat_config := printf "gen/%s/pods/%s/tomcat" $pod_env $pod_name -}}
+{{ $value := printf "%s/%s" $tomcat_config "catalina_opts_top" -}}
+{{ if key $value -}}
+{{ key $value -}}
+{{ end -}}

@@ -1,0 +1,87 @@
+{% set pd_env = saltenv|upper -%}
+{% from 'common/env_vars.sls' import env,hostname,pod_config -%}
+
+{% set dlp_monitor_value = salt['pillar.get'](pod_config + ':micro_services:name', '') -%}
+{% if dlp_monitor_value == 'dlp' or 'dlp' in dlp_monitor_value -%}
+   {% set mail_to = "dlp-dev" -%}
+   {% set mail_from = "es-operations-pager" -%}
+{% else -%}
+   {% set mail_to = "testmail" %}
+   {% set mail_from = "no-reply" %}
+{% endif %}
+{
+  "handlers": {
+    "default": {
+      "severities": [
+      "critical",
+      "ok",
+      "unknown"
+    ],
+      "command": "cat > /dev/null",
+      "type": "pipe"
+    },
+    "handler-logger": {
+      "handle_flapping": true,
+      "severities": [
+        "critical",
+        "ok",
+        "unknown"
+      ],
+      "command": "python -m json.tool|rotatelogs -n 10 /data/sensu/log/handler-logger.log 50M",
+      "filters": [ "alert_only_every_other_event", "pass_directory_log_alerts" ],
+      "type": "pipe"
+    },
+    "handler-pagerduty": {
+      "handle_flapping": true,
+      "severities": [
+        "critical",
+        "unknown"
+      ],
+      "command": "/etc/sensu/handlers/handler-pagerduty.rb -j handler-pagerduty",
+      "filter": "alert_only_every_other_event",
+      "type": "pipe"
+    },
+    "remediator": {
+      "command": "/etc/sensu/handlers/handler-sensu.rb",
+      "type": "pipe",
+      "timeout": 60
+    },
+    "handler-mailer-rtc-microservices": {
+      "handle_flapping": true,
+      "severities": [
+        "critical",
+        "unknown"
+      ],
+      "command": "/etc/sensu/handlers/handler-mailer-rtc.rb -j mailer-rtc-microservices",
+      "filters": ["is_incident", "alert_only_first_event"],
+      "type": "pipe"
+    },
+    "handler-mailer": {
+      "handle_flapping": true,
+      "severities": [
+        "critical",
+        "unknown"
+      ],
+      "command": "/etc/sensu/handlers/handler-mailer.rb -j mailer",
+      "filter": "alert_only_every_other_event",
+      "type": "pipe"
+    }
+  },
+  "handler-pagerduty": {
+    "incident_key_prefix": "{{ pd_env }}-",
+    "description_prefix": "{{ pd_env }}",
+    "dedup_rules": {
+      "(.*)\/(.*)": "\\1"
+    }
+  },
+  "mailer" :  {
+    "admin_gui" : "http://grafana-{{ pd_env }}.symphony.com::3000/",
+    "mail_from": "{{ mail_from }}@symphony.com",
+    "mail_to": "{{ mail_to }}@symphony.com",
+    "delivery_method": "smtp"
+   },
+   "mailer-rtc-microservices" :  {
+    "delivery_method": "smtp",
+    "mail_from": "rtc-alerts@symphony.com"
+   }
+}

@@ -1,0 +1,21 @@
+filter {
+  if "solr.log" == [source] {
+    grok {
+      match => ["message" , "(?m)%{LOGLEVEL:loglevel}%{SPACE}-%{SPACE}(%{TIMESTAMP_ISO8601:timestamp});%{SPACE}%{JAVACLASS:class}; %{GREEDYDATA:logmsg}", "message","%{LOGLEVEL:loglevel}%{SPACE}-%{SPACE}(%{TIMESTAMP_ISO8601:timestamp});%{SPACE}%{JAVACLASS:class}; %{GREEDYDATA:logmsg}"]
+    }
+    date{
+      match => ["timestamp", "yyyy-MM-dd HH:mm:ss.SSS"]
+    }
+  } 
+}
+output {
+  if "solr.log" == [source] {
+    amazon_es {
+      hosts => "{{ elastic_search_hosts }}"
+      region =>  "{{ region }}"
+      aws_access_key_id =>  "{{ aws_access_key }}"
+      aws_secret_access_key =>  "{{ aws_secret_key }}"
+      index => "solr-%{+YYYY.MM.dd}"
+    }  
+  }
+}

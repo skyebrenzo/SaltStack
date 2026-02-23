@@ -1,0 +1,15 @@
+[Unit]
+Description=CloudFlare Go Keyless - Key Server
+After=syslog.target network.target
+[Service]
+WorkingDirectory=/usr/local/gokeyless/keyless
+ExecStart=/usr/local/gokeyless/go/bin/gokeyless -ca-file /usr/local/gokeyless/keyless/auth/keyless_cacert.pem -cert /usr/local/gokeyless/keyless/auth/keyless_auth.pem -key /usr/local/gokeyless/keyless/auth/keyless_auth.key -port 2407 -private-key-directory /usr/local/gokeyless/keyless/web/
+PIDFile=/var/run/gokeyless.pid
+Restart=always
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=gokeyless
+User=gokeyless
+Group=gokeyless
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,879 @@
+log_format  proxymain  '$remote_addr - $remote_user [$time_local] "$request" '
+                   '$status $body_bytes_sent "$http_referer" '
+                    '"$http_user_agent" "$http_x_forwarded_for"'
+                    ' $request_time $upstream_response_time "$http_x_client_uuid" $request_length $upstream_cache_status';
+
+limit_req_zone {{ limit_req_key }} zone=all:10m rate={{ zone_all_rate_limit }}r/s;
+limit_req_zone global zone=cloudlog:1m rate=100r/s;
+limit_conn_zone $server_name zone=dwllmt:1m;
+
+#Cache used for attachments with signed URL
+proxy_cache_path   /data/nginx/cache_attachments/ levels=1:2 keys_zone=cache_attachments:10m max_size=500m
+                    inactive=2h use_temp_path=off;
+
+{% if mt_cache_statics == True -%}
+# cache for startpage static content
+proxy_cache_path   /data/nginx/cache_statics/ levels=1:2 keys_zone=cache_statics:10m max_size=100m
+                    inactive=24h use_temp_path=off;
+{%- endif %}
+
+upstream backend {
+  server 127.0.0.1:8443;
+  keepalive 200;
+}
+
+geo $white_list {
+    default 0;
+    {% if admin_whitelist_enable == True -%}
+    {% for ip in admin_whitelist -%}
+      {{ ip }} 1;
+    {% endfor -%}
+    {% endif -%}
+
+ }
+
+geo $healthcheck_white_list {
+    default 0;
+    {% if healthcheck_whitelist_enable == True -%}
+    {% for ip in healthcheck_whitelist -%}
+      {{ ip }} 1;
+    {% endfor -%}
+    {% endif -%}
+
+ }
+
+map $request_method $attachment_api  {
+    GET     https://backend/maestro/api/v1/attachments/url;
+    default https://backend/maestro/api/v1/attachments;
+}
+
+server {
+  listen                *:443 ssl http2;
+
+  gzip             on;
+  gzip_comp_level  6;
+  gzip_buffers 16 8k;
+  gzip_vary on;
+  gzip_http_version 1.1;
+  gzip_min_length  1000;
+  gzip_proxied     expired no-cache no-store private auth;
+  gzip_types text/plain text/html text/css application/json application/x-javascript text/xml application/xml application/xml+rss text/javascript application/javascript text/x-js;
+  client_body_timeout 12;
+  client_header_timeout 12;
+  keepalive_timeout {{ keepalive_timeout }};
+  send_timeout 10;
+  add_header "X-UA-Compatible" "IE=Edge";
+ # add_header X-Frame-Options "SAMEORIGIN";
+  add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+  add_header X-Content-Type-Options nosniff always;
+  add_header X-XSS-Protection "1; mode=block" always;
+  {% if enable_xframe == true %}
+  add_header X-Frame-Options SAMEORIGIN always;
+  {% endif %}
+  real_ip_header X-Forwarded-For;
+  set_real_ip_from 10.0.0.0/8;
+  server_tokens off;
+
+  {% if nameserver != None and nameserver != '' %}
+  resolver {{ nameserver }};
+  {% endif %}
+
+  server_name             127.0.0.1
+                          .symphony.com
+                           {{ host_ip }}
+                           {% for a_domain in allowed_domains %}
+                           .{{ a_domain }}
+                           {{ a_domain }}
+                           {% endfor %}
+                           ;
+  access_log            /data/nginx/log/proxy-access.log proxymain;
+  error_log             /data/nginx/log/proxy-error.log;
+
+  ssl on;
+  ssl_protocols  TLSv1.2; # Remove SSLv3 & SSLv2 because of security holes!
+  ssl_ciphers EECDH+ECDSA+AESGCM:EECDH+aRSA+AESGCM:EECDH+ECDSA+SHA512:EECDH+ECDSA+SHA384:EECDH+ECDSA+SHA256:ECDH+AESGCM:ECDH+AES256:DH+AESGCM:DH+AES256:RSA+AESGCM:!aNULL:!eNULL:!LOW:!RC4:!3DES:!MD5:!EXP:!PSK:!SRP:!DSS;
+  ssl_prefer_server_ciphers   on;
+  ssl_certificate {{ vanity_name_cert }};
+  ssl_certificate_key {{ vanity_name_key }};
+  client_max_body_size {{ client_max_body_size }};
+  limit_req zone=all burst={{ zone_all_burst_limit }} nodelay;
+
+
+  set $cors_origin "";
+  proxy_hide_header "Access-Control-Allow-Origin";
+
+  {%- for c_domain in cors_domains -%}
+    {%- if "symphony.com" in c_domain %}
+  if ($http_origin ~* (^https:\/\/[a-z0-9\.-]+\.{{ c_domain|replace(".", "\\.") }}\:*[0-9]*+$)) {
+    set $cors_origin "$http_origin";
+  }
+    {%- endif -%}
+    {%- if "symphony.com" not in c_domain %}
+  if ($http_origin ~* (^https:\/\/([a-z0-9\.-]+\.)*{{ c_domain|replace(".", "\\.") }}\:*[0-9]*+$)) {
+    set $cors_origin "$http_origin";
+  }
+    {%- endif -%}
+  {% endfor %}
+
+  add_header 'Access-Control-Allow-Origin' "$cors_origin" always;
+
+  {% if login_page_startpage_redirect_enabled == True %}
+  location = /version.json {
+    return 301 /apps/login/default/version.json;
+  }
+
+  location = / {
+    {% if admin_whitelist_enable == True -%}
+      if ($args ~ "admin") {
+        set $white_list_conditional A;
+      }
+      if ($white_list = "0") {
+        set $white_list_conditional  "${white_list_conditional}B" ;
+      }
+      if ( $white_list_conditional = AB ){
+        return 403;
+      }
+    {% endif -%}
+    {% if cep == True -%}
+      {% if cep_whitelist_enable == True -%}
+        if ($args ~ "admin") {
+          set $white_list_conditional A;
+        }
+        if ($white_list = "0") {
+          set $white_list_conditional  "${white_list_conditional}B" ;
+        }
+        if ( $white_list_conditional = AB ){
+          return 403;
+        }
+      {% endif -%}
+    {% endif -%}
+    return 301 /apps/login/default$is_args$args;
+  }
+  {% else %}
+  location / {
+    root /data/tomcat/frontend/login/;
+     {% if admin_whitelist_enable == True -%}
+         if ($args ~ "admin") {
+          set $white_list_conditional A;
+         }
+         if ($white_list = "0") {
+          set $white_list_conditional  "${white_list_conditional}B" ;
+          }
+         if ( $white_list_conditional = AB ){
+           return 403;
+         }
+      {% endif -%}
+        {% if cep == True -%}
+     {% if cep_whitelist_enable == True -%}
+         if ($args ~ "admin") {
+          set $white_list_conditional A;
+         }
+         if ($white_list = "0") {
+          set $white_list_conditional  "${white_list_conditional}B" ;
+          }
+         if ( $white_list_conditional = AB ){
+           return 403;
+         }
+      {% endif -%}
+      {% endif -%}
+  }
+
+  location /index.html {
+    root /data/tomcat/frontend/login/;
+    expires -1;
+  }
+  {% endif %}
+
+  location ~ /rtc/cs/.*actuator/.* {
+    deny all;
+  }
+
+  location /escm {
+    root /data/tomcat/frontend/escm;
+  }
+
+  location /login {
+    rewrite ^/(.*) /$1 break;
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    proxy_pass https://backend;
+    #proxy_redirect http://127.0.0.1:8443 https://{{ hostname }}.symphony.com/;
+    proxy_set_header  X-Real-IP  $remote_addr;
+    proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header  Host $http_host;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+
+  location /client {
+    root /data/tomcat/frontend/;
+    location /client/index.html {
+     root /data/tomcat/frontend/;
+     expires -1;
+    }
+
+  }
+
+  {% if embed_startpage_redirect_enabled == True %}
+
+  location = /embed/ {
+    return 301 /apps/embed/default$is_args$args;
+  }
+
+  location /embed/index.html {
+    return 301 /apps/embed/default$is_args$args;
+  }
+
+  location /embed/sandbox.html {
+    return 301 /apps/embed/default/sandbox.html$is_args$args;
+  }
+
+  location /embed/sdk.js {
+    return 301 /apps/embed/default/sdk.js;
+  }
+
+  location /embed/version.json {
+    return 301 /apps/embed/default/version.json;
+  }
+
+  {% else %}
+
+  {% if embed_bff == true %}
+  location = /embed/ {
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    set $service_url https://{{ mtlb_subdomain }}.{{ mt_region_primary }}.{{ env }}i.symphony.com;
+    proxy_pass $service_url/client-bff/embed/index.html$is_args$args;
+    add_header Set-Cookie "allowiFrame=true; expires=Tue, 19 Jan 2038 03:14:07 UTC; SameSite=None; Secure";
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Symphony-Host {{ pod_name }}.{{ env }}i.symphony.com;
+    proxy_set_header X-Symphony-PodName {{ pod_name }};
+  }
+
+  location /embed/ {
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    set $service_url https://{{ mtlb_subdomain }}.{{ mt_region_primary }}.{{ env }}i.symphony.com;
+    proxy_pass $service_url/client-bff/static$request_uri;
+    add_header Set-Cookie "allowiFrame=true; expires=Tue, 19 Jan 2038 03:14:07 UTC; SameSite=None; Secure";
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Symphony-Host {{ pod_name }}.{{ env }}i.symphony.com;
+    proxy_set_header X-Symphony-PodName {{ pod_name }};
+  }
+
+  location /embed/index.html {
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    set $service_url https://{{ mtlb_subdomain }}.{{ mt_region_primary }}.{{ env }}i.symphony.com;
+    proxy_pass $service_url/client-bff$request_uri;
+    add_header Set-Cookie "allowiFrame=true; expires=Tue, 19 Jan 2038 03:14:07 UTC; SameSite=None; Secure";
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Symphony-Host {{ pod_name }}.{{ env }}i.symphony.com;
+    proxy_set_header X-Symphony-PodName {{ pod_name }};
+  }
+
+  location /embed/sandbox.html {
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    set $service_url https://{{ mtlb_subdomain }}.{{ mt_region_primary }}.{{ env }}i.symphony.com;
+    proxy_pass $service_url/client-bff$request_uri;
+    add_header Set-Cookie "allowiFrame=true; expires=Tue, 19 Jan 2038 03:14:07 UTC; SameSite=None; Secure";
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Symphony-Host {{ pod_name }}.{{ env }}i.symphony.com;
+    proxy_set_header X-Symphony-PodName {{ pod_name }};
+  }
+
+  location /embed/sdk.js {
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    set $service_url https://{{ mtlb_subdomain }}.{{ mt_region_primary }}.{{ env }}i.symphony.com;
+    proxy_pass $service_url/client-bff$request_uri;
+    add_header Set-Cookie "allowiFrame=true; expires=Tue, 19 Jan 2038 03:14:07 UTC; SameSite=None; Secure";
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Symphony-Host {{ pod_name }}.{{ env }}i.symphony.com;
+    proxy_set_header X-Symphony-PodName {{ pod_name }};
+  }
+
+  location /embed/version.json {
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    set $service_url https://{{ mtlb_subdomain }}.{{ mt_region_primary }}.{{ env }}i.symphony.com;
+    proxy_pass $service_url/client-bff$request_uri;
+    add_header Set-Cookie "allowiFrame=true; expires=Tue, 19 Jan 2038 03:14:07 UTC; SameSite=None; Secure";
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Symphony-Host {{ pod_name }}.{{ env }}i.symphony.com;
+    proxy_set_header X-Symphony-PodName {{ pod_name }};
+  }
+
+  location /embed-classic/ {
+    alias /data/tomcat/frontend/embed/;
+    add_header Set-Cookie "allowiFrame=true; expires=Tue, 19 Jan 2038 03:14:07 UTC; SameSite=None; Secure";
+  }
+  {% else %}
+  location /embed {
+    root /data/tomcat/frontend/;
+  }
+  {% endif %}
+
+  {% endif %}
+
+  location ~ ^/email {
+    root /data/tomcat/frontend/popout/;
+    try_files $uri $uri/ /email/index.html;
+	location ~ /index.html {
+      expires -1;
+    }
+  }
+
+
+  location /webcontroller/HealthCheck/version/full {
+     {% if healthcheck_whitelist_enable == True -%}
+         if ($args ~ "admin") {
+          set $healthcheck_white_list_conditional A;
+         }
+         if ($white_list = "0") {
+          set $healthcheck_white_list_conditional  "${healthcheck_white_list_conditional}B" ;
+          }
+         if ( $healthcheck_white_list_conditional = AB ){
+           return 403;
+         }
+      {% endif -%}
+
+    rewrite ^/(.*) /$1 break;
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    proxy_pass https://backend/webcontroller/;
+    proxy_set_header  X-Real-IP  $remote_addr;
+    proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header  Host $http_host;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+}
+
+  location /webcontroller/HealthCheck/version/aggregated {
+     {% if healthcheck_whitelist_enable == True -%}
+         if ($args ~ "admin") {
+          set $healthcheck_white_list_conditional A;
+         }
+         if ($white_list = "0") {
+          set $healthcheck_white_list_conditional  "${healthcheck_white_list_conditional}B" ;
+          }
+         if ( $healthcheck_white_list_conditional = AB ){
+           return 403;
+         }
+      {% endif -%}
+
+    rewrite ^/(.*) /$1 break;
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    proxy_pass https://backend/webcontroller/;
+    proxy_set_header  X-Real-IP  $remote_addr;
+    proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header  Host $http_host;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+}
+
+
+  location /webcontroller/maestro/UserResolver {
+    rewrite ^/(.*) /$1 break;
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    proxy_pass https://backend/maestro/UserSearch?$args;
+    proxy_redirect https://127.0.0.1:8443/webcontroller/ https://{{ hostname }}.symphony.com/webcontroller/;
+    proxy_set_header  X-Real-IP  $remote_addr;
+    proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header  Host $http_host;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+  }
+
+  location /webcontroller {
+    rewrite ^/(.*) /$1 break;
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    proxy_pass https://backend/webcontroller/;
+    #proxy_redirect https://127.0.0.1:8443/webcontroller/ https://{{ hostname }}.symphony.com/webcontroller/;
+    proxy_set_header  X-Real-IP  $remote_addr;
+    proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header  Host $http_host;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+  }
+
+  {% if admin_console_startpage_redirect_enabled == True %}
+
+  location = /admin-console/version.json {
+      return 301 /apps/admin-console/default/version.json;
+  }
+
+  location /admin-console {
+    {% if admin_whitelist_enable == True -%}
+      if ($args ~ "admin") {
+        set $white_list_conditional A;
+      }
+      if ($white_list = "0") {
+        set $white_list_conditional  "${white_list_conditional}B" ;
+      }
+      if ( $white_list_conditional = AB ){
+        return 403;
+      }
+    {% endif -%}
+    {% if cep == True -%}
+      {% if cep_whitelist_enable == True -%}
+        if ($args ~ "admin") {
+          set $white_list_conditional A;
+        }
+        if ($white_list = "0") {
+          set $white_list_conditional  "${white_list_conditional}B" ;
+        }
+        if ( $white_list_conditional = AB ){
+          return 403;
+        }
+      {% endif -%}
+    {% endif -%}
+    return 301 /apps/admin-console/default$is_args$args;
+  }
+
+  {% else %}
+
+  location /admin-console {
+    root /data/tomcat/frontend/;
+     {% if admin_whitelist_enable == True -%}
+         if ($args ~ "admin") {
+          set $white_list_conditional A;
+         }
+         if ($white_list = "0") {
+          set $white_list_conditional  "${white_list_conditional}B" ;
+          }
+         if ( $white_list_conditional = AB ){
+           return 403;
+         }
+      {% endif -%}
+     {% if cep == True -%}
+     {% if cep_whitelist_enable == True -%}
+         if ($args ~ "admin") {
+          set $white_list_conditional A;
+         }
+         if ($white_list = "0") {
+          set $white_list_conditional  "${white_list_conditional}B" ;
+          }
+         if ( $white_list_conditional = AB ){
+           return 403;
+         }
+      {% endif -%}
+      {% endif -%}
+  }
+
+  {% endif %}
+
+  location /admin {
+     {% if admin_whitelist_enable == True -%}
+         if ($args ~ "admin") {
+          set $white_list_conditional A;
+         }
+         if ($white_list = "0") {
+          set $white_list_conditional  "${white_list_conditional}B" ;
+          }
+         if ( $white_list_conditional = AB ){
+           return 403;
+         }
+      {% endif -%}
+     {% if cep == True -%}
+     {% if cep_whitelist_enable == True -%}
+         if ($args ~ "admin") {
+          set $white_list_conditional A;
+         }
+         if ($white_list = "0") {
+          set $white_list_conditional  "${white_list_conditional}B" ;
+          }
+         if ( $white_list_conditional = AB ){
+           return 403;
+         }
+      {% endif -%}
+      {% endif -%}
+    rewrite ^/(.*) /$1 break;
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    proxy_pass https://backend/admin/;
+    #proxy_redirect https://127.0.0.1:8443/admin/ https://{{ hostname }}.symphony.com/admin/;
+    proxy_set_header  X-Real-IP  $remote_addr;
+    proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header  Host $http_host;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+  }
+
+  location /firehose {
+    rewrite ^/(.*) /$1 break;
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    proxy_pass https://{{ firehose_host }}:8443/firehose/;
+    #proxy_redirect https://{{ firehose_host }}/firehose/ https://{{ hostname }}.symphony.com/firehose/;
+    proxy_set_header  X-Real-IP  $remote_addr;
+    proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header  Host $http_host;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+  }
+
+  location /rtc-event-handler {
+    rewrite ^/(.*) /$1 break;
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    proxy_pass https://backend/rtc-event-handler/;
+    #proxy_redirect https://127.0.0.1:8443/rtc-event-handler/ https://{{ hostname }}.symphony.com/rtc-event-handler/;
+    proxy_set_header  X-Real-IP  $remote_addr;
+    proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header  Host $http_host;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+  }
+
+  location /infobarrier-remediation {
+    rewrite ^/(.*) /$1 break;
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    proxy_pass https://{{ remediation_host }}:8443/infobarrier-remediation/;
+    proxy_set_header  X-Real-IP  $remote_addr;
+    proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header  Host $http_host;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+  }
+
+  location /integrations {
+    root /data/;
+    rewrite ^/(.*) /$1 break;
+  }
+
+  {% if legacy_integration_bridge_enabled == True %}
+  location /integration {
+    proxy_pass http://{{ integration_host }}:8186/integration;
+    proxy_set_header  X-Real-IP  $remote_addr;
+    proxy_set_header Connection 'upgrade';
+    proxy_set_header  Host host;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+  }
+  {% endif %}
+
+  location /integrationapi {
+    rewrite ^/(.*) /$1 break;
+    proxy_ignore_client_abort on;
+    proxy_buffering off;
+    proxy_pass https://backend/integrationapi/;
+    proxy_set_header  X-Real-IP  $remote_addr;
+    proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header  Host $http_host;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+
+  location ~ ^/apps/(jira|universal|zapier|github)/ {
+    proxy_pass http://{{ integration_host }}:8186;
+    proxy_set_header  X-Real-IP  $remote_addr;
+    proxy_set_header Connection 'upgrade';
+    proxy_set_header  Host host;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+  }
+
+  location /avatars/ {
+    set $upstream_endpoint https://{{ global_avatar }}.s3.amazonaws.com;
+    proxy_set_header       Authorization '';
+    proxy_set_header       Host '{{ global_avatar }}';
+    proxy_hide_header      Set-Cookie;
+    proxy_ignore_headers   "Set-Cookie";
+    proxy_hide_header      x-amz-id-2;
+    proxy_hide_header      x-amz-request-id;
+    expires 1y;
+    proxy_intercept_errors on;
+    proxy_buffering off;
+
+    rewrite ^/avatars/(.*) /$1 break;
+    proxy_pass $upstream_endpoint;
+
+    proxy_http_version 1.1;
+  }
+
+  location /avatars/small {
+    set $upstream_endpoint https://user-pics-demo.s3.amazonaws.com;
+    proxy_set_header       Authorization '';
+    proxy_set_header       Host 'user-pics-demo';
+    proxy_hide_header      Set-Cookie;
+    proxy_ignore_headers   "Set-Cookie";
+    proxy_hide_header      x-amz-id-2;
+    proxy_hide_header      x-amz-request-id;
+    expires 1y;
+    proxy_intercept_errors on;
+    proxy_buffering off;
+
+    rewrite ^/avatars/(.*) /$1 break;
+    proxy_pass $upstream_endpoint;
+
+    proxy_http_version 1.1;
+  }
+
+  location /avatars/creepy {
+    set $upstream_endpoint https://user-pics-demo.s3.amazonaws.com;
+    proxy_set_header       Authorization '';
+    proxy_set_header       Host 'user-pics-demo';
+    proxy_hide_header      Set-Cookie;
+    proxy_ignore_headers   "Set-Cookie";
+    proxy_hide_header      x-amz-id-2;
+    proxy_hide_header      x-amz-request-id;
+    expires 1y;
+    proxy_intercept_errors on;
+    proxy_buffering off;
+
+    rewrite ^/avatars/(.*) /$1 break;
+    proxy_pass $upstream_endpoint;
+
+    proxy_set_header  X-Real-IP  $remote_addr;
+    proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header  Host $http_host;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+
+  location /avatar_auth {
+    internal;
+    proxy_pass https://backend/pod/v1/sessioninfo;
+    proxy_pass_request_body off;
+  }
+
+   #Redirection to the new attachment API. In case of failure, we redirect to the old API
+  location = /maestro/api/v1/attachments {
+    proxy_intercept_errors on;
+    error_page 303 405 502 504 = @attachment_fallback;
+    proxy_pass $attachment_api?$args;
+  }
+
+  #Fallback to the old attachment API
+  location @attachment_fallback {
+    proxy_pass https://backend/maestro/api/v1/attachments?$args;
+  }
+
+  #Nginx redirection to aws s3 storage
+  location ~ ^/url_attachment_redirect_aws {
+    # Only allow internal redirects, without this the Client will be able to access this redirect location.
+    internal;
+
+    #SSE-C Customer Keys for S3
+    set $algorithm "AES256";
+    set $customerkey "{{ storage_key_base64 }}";
+    set $keymd5 "{{ storage_key_md5 }}";
+
+    limit_conn dwllmt {{ download_attachment_limit_conn }};
+    limit_conn_status 429;
+
+    #Retrieving the S3 URL from response headers
+    set $download_url "$upstream_http_redirection_url";
+    set $provider_host "$upstream_http_storage_provider_host";
+
+    #Cache for the file content
+    proxy_cache cache_attachments;
+    proxy_intercept_errors on;
+    proxy_cache_use_stale  error timeout updating http_500 http_502 http_503 http_504;
+    proxy_cache_lock       on;
+    proxy_cache_valid      200 304 2h;
+    proxy_cache_min_uses   2;
+
+    #Increasing the proxy headers size
+    proxy_headers_hash_max_size 512;
+    proxy_headers_hash_bucket_size 128;
+
+    # Setting AWS headers (first three are SSE-C Customer Key Headers that will be used by S3 to decrypt the file)
+    proxy_set_header x-amz-server-side-encryption-customer-algorithm $algorithm;
+    proxy_set_header x-amz-server-side-encryption-customer-key $customerkey;
+    proxy_set_header x-amz-server-side-encryption-customer-key-MD5 $keymd5;
+    proxy_set_header Host $provider_host;
+    proxy_set_header Authorization '';
+
+    # Adding missing response headers
+    #
+    # We are adding these to ensure the reponse headers when using signed url is as
+    # similar as possible to when using regular endpoint to avoid any possible issues
+    # caused by missing headers. Since there is no way to add all headers from upstream
+    # dynamically, we need to hardcode them
+    set $upstream_acac          "$upstream_http_access_control_allow_credentials";
+    set $upstream_acam          "$upstream_http_access_control_allow_methods";
+    set $upstream_acma          "$upstream_http_access_control_max_age";
+    set $upstream_p3p           "$upstream_http_p3p";
+    set $upstream_pragma        "$upstream_http_pragma";
+    set $upstream_sttls         "$upstream_http_session_ttl_seconds";
+    set $upstream_sts           "$upstream_http_strict_transport_security";
+    set $upstream_xtid          "$upstream_http_x_trace_id";
+
+    add_header Access-Control-Allow-Credentials $upstream_acac;
+    add_header Access-Control-Allow-Methods     $upstream_acam;
+    add_header Access-Control-Max-Age           $upstream_acma;
+    add_header P3P                              $upstream_p3p;
+    add_header Pragma                           $upstream_pragma;
+    add_header session-ttl-seconds              $upstream_sttls;
+    add_header Strict-Transport-Security        $upstream_sts;
+    add_header X-Trace-Id                       $upstream_xtid;
+    add_header X-UA-Compatible                  "IE=Edge";
+    add_header X-XSS-Protection                 "1; mode=block" always;
+    add_header X-Cache-Status                   $upstream_cache_status;
+
+    #Hidding the AWS headers to the Client response
+    proxy_hide_header x-amz-id-2;
+    proxy_hide_header x-amz-request-id;
+    proxy_hide_header Set-Cookie;
+    proxy_hide_header x-amz-server-side-encryption-customer-algorithm;
+    proxy_hide_header x-amz-server-side-encryption-customer-key;
+    proxy_hide_header x-amz-server-side-encryption-customer-key-MD5;
+    proxy_hide_header x-amz-meta-encryption_version;
+    proxy_hide_header x-amz-meta-owner;
+    proxy_hide_header x-amz-meta-name;
+    proxy_hide_header x-amz-meta-description;
+    proxy_hide_header x-amz-meta-isencrypted;
+    proxy_hide_header ETag;
+
+    # Proxy the S3 URL request file through to the client
+    proxy_pass $download_url;
+  }
+
+  #Nginx redirection to gcp storage
+  location ~ ^/url_attachment_redirect_gcp {
+   # Only allow internal redirects, without this the Client will be able to access this redirect location.
+    internal;
+
+    {% if nameserver != None and nameserver != '' %}
+    resolver {{ nameserver }} ipv6=off;
+    {% endif %}
+
+    #Retrieving the GCP URL from response headers
+    set $download_url "$upstream_http_redirection_url";
+    set $provider_host "$upstream_http_storage_provider_host";
+
+    limit_conn dwllmt {{ download_attachment_limit_conn }};
+    limit_conn_status 429;
+
+    #Cache for the file content
+    proxy_cache cache_attachments;
+    proxy_intercept_errors on;
+    proxy_cache_use_stale  error timeout updating http_500 http_502 http_503 http_504;
+    proxy_cache_lock       on;
+    proxy_cache_valid      200 304 2h;
+    proxy_cache_min_uses   2;
+
+    #Setting GCP headers
+    proxy_set_header Host $provider_host;
+    proxy_set_header Authorization '';
+
+    # Adding missing response headers
+    #
+    # We are adding these to ensure the reponse headers when using signed url is as
+    # similar as possible to when using regular endpoint to avoid any possible issues
+    # caused by missing headers. Since there is no way to add all headers from upstream
+    # dynamically, we need to hardcode them
+    set $upstream_acac          "$upstream_http_access_control_allow_credentials";
+    set $upstream_acam          "$upstream_http_access_control_allow_methods";
+    set $upstream_acma          "$upstream_http_access_control_max_age";
+    set $upstream_p3p           "$upstream_http_p3p";
+    set $upstream_pragma        "$upstream_http_pragma";
+    set $upstream_sttls         "$upstream_http_session_ttl_seconds";
+    set $upstream_sts           "$upstream_http_strict_transport_security";
+    set $upstream_xtid          "$upstream_http_x_trace_id";
+
+    add_header Access-Control-Allow-Credentials $upstream_acac;
+    add_header Access-Control-Allow-Methods     $upstream_acam;
+    add_header Access-Control-Max-Age           $upstream_acma;
+    add_header P3P                              $upstream_p3p;
+    add_header Pragma                           $upstream_pragma;
+    add_header session-ttl-seconds              $upstream_sttls;
+    add_header Strict-Transport-Security        $upstream_sts;
+    add_header X-Trace-Id                       $upstream_xtid;
+    add_header X-UA-Compatible                  "IE=Edge";
+    add_header X-XSS-Protection                 "1; mode=block" always;
+    add_header X-Cache-Status                   $upstream_cache_status;
+
+    #Hidding the GCP headers to the Client response
+    proxy_hide_header x-goog-generation;
+    proxy_hide_header x-goog-metageneration;
+    proxy_hide_header x-goog-stored-content-encoding;
+    proxy_hide_header x-goog-stored-content-length;
+    proxy_hide_header x-goog-meta-encryption_version;
+    proxy_hide_header x-goog-meta-name;
+    proxy_hide_header x-goog-meta-owner;
+    proxy_hide_header x-goog-meta-content_length;
+    proxy_hide_header x-goog-meta-isencrypted;
+    proxy_hide_header x-goog-hash;
+    proxy_hide_header x-goog-storage-class;
+    proxy_hide_header X-GUploader-UploadID ;
+    proxy_hide_header ETag;
+
+    #Removing GCP header related to cache. Nginx is responsible to cache file content
+    proxy_ignore_headers Expires;
+    proxy_ignore_headers Set-Cookie;
+    proxy_ignore_headers X-Accel-Expires;
+    proxy_ignore_headers Cache-Control;
+
+    proxy_hide_header Expires;
+    proxy_hide_header Set-Cookie;
+    proxy_hide_header X-Accel-Expires;
+    proxy_hide_header Cache-Control;
+
+    # Proxy the GCP URL request file through to the client
+    proxy_pass $download_url;
+  }
+
+  include /etc/nginx/webapps/webapp_*.conf;
+  include /etc/nginx/micros/micros_*.conf;
+  include /etc/nginx/overrides.conf;
+}
+
+server {
+    listen      443 ssl http2 default_server;
+    server_name "";
+    ssl on;
+    ssl_protocols  TLSv1.2; # Remove SSLv3 & SSLv2 because of security holes!
+    ssl_ciphers EECDH+ECDSA+AESGCM:EECDH+aRSA+AESGCM:EECDH+ECDSA+SHA512:EECDH+ECDSA+SHA384:EECDH+ECDSA+SHA256:ECDH+AESGCM:ECDH+AES256:DH+AESGCM:DH+AES256:RSA+AESGCM:!aNULL:!eNULL:!LOW:!RC4:!3DES:!MD5:!EXP:!PSK:!SRP:!DSS;
+    ssl_prefer_server_ciphers   on;
+    ssl_certificate {{ vanity_name_cert }};
+    ssl_certificate_key {{ vanity_name_key }};
+    server_tokens off;
+    return      403;
+}

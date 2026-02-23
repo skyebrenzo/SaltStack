@@ -1,0 +1,24 @@
+<hazelcast-client xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://www.hazelcast.com/schema/client-config
+                                      https://hazelcast.com/schema/client-config/hazelcast-client-config-3.7.xsd"
+                  xmlns="http://www.hazelcast.com/schema/client-config">
+
+    <import resource="hazelcast-client-config.xml"/>
+
+    <network>
+        <aws enabled="true">
+            <inside-aws>true</inside-aws>
+            <!--<access-key>replaced-at-runtime</access-key>-->
+            <!--<secret-key>replaced-at-runtime</secret-key>-->
+            <!--<region>replaced-at-runtime</region>-->
+            <!--<tag-key>replaced-at-runtime</tag-key>-->
+            <!--<tag-value>replaced-at-runtime</tag-value>-->
+        </aws>
+
+        <!-- Integer.MAX_VALUE is a good approximation of infinity -->
+        <connection-attempt-limit>2147483647</connection-attempt-limit>
+        <connection-attempt-period>20000</connection-attempt-period>
+
+    </network>
+
+</hazelcast-client>

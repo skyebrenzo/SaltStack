@@ -1,0 +1,11 @@
+#!/bin/sh
+
+cd {{ cwd }}
+
+for ea in `ls 0-3-*/*.js | grep -v ROLLBACK | grep -v rollback`
+do
+  echo $ea
+  {{ mongo_exe }} --ssl localhost:27017/maestro $ea
+done
+
+exit 0

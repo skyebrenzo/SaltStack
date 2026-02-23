@@ -1,0 +1,17 @@
+{% from 'common/env_vars.sls' import env,pod_defaults,hostname_prefix -%}
+{% set sensu_pw = salt['pillar.get'](pod_defaults + ':sensu_pw', 'no_password') -%}
+
+
+{
+  "rabbitmq": {
+    "ssl": {
+      "cert_chain_file": "/etc/sensu/ssl/cert.pem",
+      "private_key_file": "/etc/sensu/ssl/key.pem"
+    },
+    "host": "127.0.0.1",
+    "port": 5671,
+    "vhost": "/sensu",
+    "user": "sensu",
+    "password": "{{ sensu_pw }}"
+  }
+}

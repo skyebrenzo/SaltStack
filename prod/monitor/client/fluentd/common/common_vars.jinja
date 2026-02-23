@@ -1,0 +1,137 @@
+#----------------------------------------------------------------------------
+# Common Stackdriver Account Configs
+#----------------------------------------------------------------------------
+
+{% from 'common/env_vars.sls' import pod_config %}
+
+# TODO: Import some of the data from global prod/common/env_vars.sls in next pass
+{% set pod_defaults = 'pod_defaults' %}
+{% set stype = salt['grains.get']('stype', 'base') %}
+{% set host = salt['grains.get']('host', grains['id']) %}
+{% set pod_name = salt['grains.get']('pod_name', grains['id']) %}  #Get pod hostname
+{% set fqdn = salt['grains.get']('fqdn', grains['id']) %}
+{% set user = 'root' -%}
+{% set group = 'root' -%}
+
+#------------------------------------------------------------------------------
+# cloud provider: gce aws
+#------------------------------------------------------------------------------
+{% set cloud_provider = salt['pillar.get'](pod_defaults + ':cloud_provider', 'aws') %}
+{% set cloud_provider = salt['pillar.get'](pod_config + ':cloud_provider', cloud_provider) %}
+{% set cloud_provider = salt['grains.get']('cloud_provider', cloud_provider) %}
+
+#-------------------------------------------------------------------------------------
+# Get the stackdriver account details from the pod_defaults
+# If its not at pod_defaults, get from 'stackdriver' pillar file
+# Default stackdriver pillar file will point to "symphony-logs-portal" project
+# NOTE: 'private key' is always derived from 'pod_defaults' pillar file.
+#
+# !!!!Disabled
+#
+#-------------------------------------------------------------------------------------
+{#
+{% set stackdriver_ec2_access_key = salt['pillar.get']('stackdriver:ec2_access_key', '') %}
+{% set stackdriver_ec2_access_key = salt['pillar.get'](pod_defaults + ':stackdriver:ec2_access_key', stackdriver_ec2_access_key ) %}
+{% set stackdriver_ec2_access_secret = salt['pillar.get']('stackdriver:ec2_access_secret', '') %}
+{% set stackdriver_ec2_access_secret = salt['pillar.get'](pod_defaults + ':stackdriver:ec2_access_secret', stackdriver_ec2_access_secret ) %}
+{% set stackdriver_type = salt['pillar.get']('stackdriver:type', '') %}
+{% set stackdriver_type = salt['pillar.get'](pod_defaults + ':stackdriver:type', stackdriver_type ) %}
+{% set stackdriver_project_id = salt['pillar.get']('stackdriver:project_id', '') %}
+{% set stackdriver_project_id = salt['pillar.get'](pod_defaults + ':stackdriver:project_id', stackdriver_project_id ) %}
+{% set stackdriver_private_key_id = salt['pillar.get']('stackdriver:private_key_id', '') %}
+{% set stackdriver_private_key_id = salt['pillar.get'](pod_defaults + ':stackdriver:private_key_id', stackdriver_private_key_id ) %}
+{% set stackdriver_private_key = salt['pillar.get'](pod_defaults + ':stackdriver:private_key', '') %}
+{% set stackdriver_client_email = salt['pillar.get']('stackdriver:client_email', '') %}
+{% set stackdriver_client_email = salt['pillar.get'](pod_defaults + ':stackdriver:client_email', stackdriver_client_email ) %}
+{% set stackdriver_client_id = salt['pillar.get']('stackdriver:client_id', '') %}
+{% set stackdriver_client_id = salt['pillar.get'](pod_defaults + ':stackdriver:client_id', stackdriver_client_id ) %}
+{% set stackdriver_token_uri = salt['pillar.get']('stackdriver:token_uri', '') %}
+{% set stackdriver_token_uri = salt['pillar.get'](pod_defaults + ':stackdriver:token_uri', stackdriver_token_uri ) %}
+{% set stackdriver_auth_uri = salt['pillar.get']('stackdriver:auth_uri', '') %}
+{% set stackdriver_auth_uri = salt['pillar.get'](pod_defaults + ':stackdriver:auth_uri', stackdriver_auth_uri ) %}
+{% set stackdriver_auth_provider_x509_cert_url = salt['pillar.get']('stackdriver:auth_provider_x509_cert_url', '') %}
+{% set stackdriver_auth_provider_x509_cert_url = salt['pillar.get'](pod_defaults + ':stackdriver:auth_provider_x509_cert_url', stackdriver_auth_provider_x509_cert_url ) %}
+{% set stackdriver_client_x509_cert_url = salt['pillar.get']('stackdriver:client_x509_cert_url', '') %}
+{% set stackdriver_client_x509_cert_url = salt['pillar.get'](pod_defaults + ':stackdriver:client_x509_cert_url', stackdriver_client_x509_cert_url ) %}
+{% set zk_logs_dir = salt['pillar.get'](pod_defaults + ':zk_logs_dir', '/data*/zookeeper/logs') %}
+{% set pubsub_topic = salt['pillar.get']('stackdriver:pubsub_topic', 'global_logs_dev') %}
+{% set pubsub_topic = salt['pillar.get'](pod_defaults + ':stackdriver:pubsub_topic', pubsub_topic ) %}
+{% set pubsub_topic_audit = salt['pillar.get']('stackdriver:pubsub_topic_audit', 'global-audit-logs') %}
+{% set pubsub_topic_audit = salt['pillar.get'](pod_defaults + ':stackdriver:pubsub_topic_audit', pubsub_topic_audit ) %}
+#}
+
+#-------------------------------------------------------------------------------------
+# Get the Performance Analytics service account details from the pod_defaults
+# If its not at pod_defaults, get from 'performance_analytics' pillar file
+# NOTE: 'private key' is always derived from 'pod_defaults' pillar file.
+#-------------------------------------------------------------------------------------
+{% set performance_analytics_private_key = salt['pillar.get'](pod_defaults + ':performance_analytics:private_key', '') %}
+{% set performance_analytics_project_id = salt['pillar.get']('performance_analytics:project_id', '') %}
+{% set performance_analytics_project_id = salt['pillar.get'](pod_defaults + ':performance_analytics:project_id', performance_analytics_project_id ) %}
+{% set performance_analytics_private_key_id = salt['pillar.get']('performance_analytics:private_key_id', '') %}
+{% set performance_analytics_private_key_id = salt['pillar.get'](pod_defaults + ':performance_analytics:private_key_id', performance_analytics_private_key_id ) %}
+{% set performance_analytics_client_email = salt['pillar.get']('performance_analytics:client_email', '') %}
+{% set performance_analytics_client_email = salt['pillar.get'](pod_defaults + ':performance_analytics:client_email', performance_analytics_client_email ) %}
+{% set performance_analytics_client_id = salt['pillar.get']('performance_analytics:client_id', '') %}
+{% set performance_analytics_client_id = salt['pillar.get'](pod_defaults + ':performance_analytics:client_id', performance_analytics_client_id ) %}
+{% set performance_analytics_token_uri = salt['pillar.get']('performance_analytics:token_uri', '') %}
+{% set performance_analytics_token_uri = salt['pillar.get'](pod_defaults + ':performance_analytics:token_uri', performance_analytics_token_uri ) %}
+{% set performance_analytics_auth_uri = salt['pillar.get']('performance_analytics:auth_uri', '') %}
+{% set performance_analytics_auth_uri = salt['pillar.get'](pod_defaults + ':performance_analytics:auth_uri', performance_analytics_auth_uri ) %}
+{% set performance_analytics_auth_provider_x509_cert_url = salt['pillar.get']('performance_analytics:auth_provider_x509_cert_url', '') %}
+{% set performance_analytics_auth_provider_x509_cert_url = salt['pillar.get'](pod_defaults + ':performance_analytics:auth_provider_x509_cert_url', performance_analytics_auth_provider_x509_cert_url ) %}
+{% set performance_analytics_client_x509_cert_url = salt['pillar.get']('performance_analytics:client_x509_cert_url', '') %}
+{% set performance_analytics_client_x509_cert_url = salt['pillar.get'](pod_defaults + ':performance_analytics:client_x509_cert_url', performance_analytics_client_x509_cert_url ) %}
+{% set pubsub_topic = salt['pillar.get']('performance_analytics:pubsub_topic', 'global_logs_dev') %}
+{% set pubsub_topic = salt['pillar.get'](pod_defaults + ':performance_analytics:pubsub_topic', pubsub_topic ) %}
+{% set pubsub_bi_topic = salt['pillar.get']('performance_analytics:pubsub_bi_topic', 'bi_events_dev') %}
+{% set pubsub_bi_topic = salt['pillar.get'](pod_defaults + ':performance_analytics:pubsub_bi_topic', pubsub_bi_topic ) %}
+{% set pubsub_msg_trace_topic = salt['pillar.get']('performance_analytics:pubsub_msg_trace_topic', 'global_msg_trace_dev') %}
+{% set pubsub_msg_trace_topic = salt['pillar.get'](pod_defaults + ':performance_analytics:pubsub_msg_trace_topic', pubsub_msg_trace_topic ) %}
+{% set pubsub_topic_audit = salt['pillar.get']('performance_analytics:pubsub_topic_audit', 'global-audit-logs') %}
+{% set pubsub_topic_audit = salt['pillar.get'](pod_defaults + ':performance_analytics:pubsub_topic_audit', pubsub_topic_audit ) %}
+
+
+#------------------------------------------------------------------------------
+# artifactory / repo
+#------------------------------------------------------------------------------
+{% set services_repo = 'symphony_services' %}
+{% set base_repo = 'base' %}
+
+{% set repo_user = salt['pillar.get'](pod_defaults + ':repo_user', 'services') %}
+{% set repo_user = salt['pillar.get'](pod_config + ':repo_user', repo_user) %}
+
+{% set repo_pw = salt['pillar.get'](pod_defaults + ':repo_pw', 'Services123456') %}
+{% set repo_pw = salt['pillar.get'](pod_config + ':repo_pw', repo_pw) %}
+
+{% set repo_base_url = 'https://' + repo_user + ':' + repo_pw + '@' + 'repo.symphony.com' %}
+{% set repo_base_url = salt['pillar.get'](pod_defaults + ':repo_base_url', repo_base_url) %}
+{% set repo_base_url = salt['pillar.get'](pod_config + ':repo_base_url', repo_base_url) %}
+
+#----------------------------------------------------------------------------
+# Monitored services version
+#----------------------------------------------------------------------------
+{% set cloud_log_version = salt['cmd.run']('rpm -q  --queryformat "%{VERSION}-%{RELEASE}-%{ARCH}\n" cloud-log-harvester') %}
+{% if cloud_log_version == "package cloud-log-harvester is not installed" %}
+  {% set cloud_log_version = None %}
+{% endif %}
+
+{% set nginx_version = salt['cmd.run']('rpm -q  --queryformat "%{VERSION}-%{RELEASE}-%{ARCH}\n" nginx') %}
+{% if nginx_version == "package nginx is not installed" %}
+  {% set nginx_version = None %}
+{% endif %}
+
+{% set directory_version = salt['cmd.run']('rpm -q  --queryformat "%{VERSION}-%{RELEASE}-%{ARCH}\n" markit-directory-api') %}
+{% if directory_version == "package markit-directory-api is not installed" %}
+  {% set directory_version = None %}
+{% endif %}
+
+{% set tomcat_version = salt['cmd.run']('rpm -q  --queryformat "%{VERSION}-%{RELEASE}-%{ARCH}\n" tomcat') %}
+{% if tomcat_version == "package tomcat is not installed" %}
+  {% set tomcat_version = None %}
+{% endif %}
+
+{% set sbe_version = salt['cmd.run']('rpm -q  --queryformat "%{VERSION}-%{RELEASE}-%{ARCH}\n" symphony-shared-messageprocessor') %}
+{% if sbe_version == "package symphony-shared-messageprocessor is not installed" %}
+  {% set sbe_version = None %}
+{% endif %}

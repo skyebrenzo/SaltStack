@@ -1,0 +1,52 @@
+input {
+  pipeline {
+    address => "hbase"
+  }
+}
+filter {
+  grok {
+    patterns_dir => '/data/logstash/patterns'
+    match => ["message" , "^(?m)(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{DATA:thread}\]%{SPACE}%{JAVACLASS:class}\:%{GREEDYDATA:logmsg}$",
+              "message","^(%{TIMESTAMP_ISO8601:timestamp})%{SPACE}%{LOGLEVEL:loglevel}%{SPACE}\[%{DATA:thread}\]%{SPACE}%{JAVACLASS:class}\:%{GREEDYDATA:logmsg}$"
+        ]
+  }
+  date {
+    match => ["timestamp", "yyyy-MM-dd HH:mm:ss,SSS"]
+  }
+  if [host] {
+    mutate {
+      remove_field => "host"
+      add_field => {
+        "host" => "%{beat.hostname}"
+      }
+    }
+  }
+  ruby {
+    code => "event.set('epoch', event.get('@timestamp').to_f.to_s)"
+  }
+}
+output {
+  elasticsearch {
+    id => "hbase-{{env}}"
+    hosts => ['{{elastic_cloud_url}}']
+    index => "%{type}-%{+xxxx.ww}"
+    manage_template => true
+    template_name => "bulk-template"
+    template => "{{ template_dir }}bulk-template.json"
+    template_overwrite => true
+  }
+  http {
+    http_method => "post"
+    url => "https://http-inputs-symphony.splunkcloud.com:443/services/collector"
+    headers => ["Authorization", "Splunk {{splunk_hec_token_hbase}}"]
+    mapping => {
+      "time" => "%{epoch}"
+      "host" => "%{beat[hostname]}"
+      "source" => "%{source}"
+      "event" => "%{message}"
+      "fields" => {
+        "pod_name" => "%{pod_name}"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{% macro metrics() -%}
+  {%  set xpod_metrics = [
+    { "mbean": '"kafka.consumer":name="LiveCurrent.internalmessage.xpodClient-AllTopicsMessagesPerSec",type="ConsumerTopicMetrics"', "name": "FiveMinuteRate", "label": "mess_per_Sec" },
+    { "mbean": "com.symphony.jmx:name=CircuitBreaker", "name": "RetryCount", "label": "cb_retry_count" },
+    { "mbean": "com.symphony.jmx:name=RetryCountMBean", "name": "RetryCount", "label": "retry_count" },
+    { "mbean": "com.symphony.jmx:name=RetryRateMBean", "name": "RateLimit", "label": "rate_limit" }
+  ] -%}
+
+{% import "monitor/client/telegraf/templates/base/metrics_body.jinja" as builder -%}
+{{ builder.build_conf(xpod_metrics, 'xpod') }}
+
+{%  endmacro -%}
